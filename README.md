@@ -78,8 +78,9 @@ Tests on real data skip automatically when the cleaned data isn't present.
 | `sql/m06_measurements.sql`, `src/day06_measure.py` | Day 6 read-only measurements (cart→purchase delay, removals, price changes) |
 | `docs/day06_report_outline.md` | Design of the Day 6 abandonment / leakage report |
 | `sql/09`–`sql/11`, `src/abandonment.py` | Cart abandonment (first cart per user × product, 14-day window, censored carts never abandoned), revenue leakage (value at risk), cart removals (upgrade 1A) |
-| `reports/day06_abandonment_report.md` | Day 6 results, confidence intervals, tests and validations *(after the real-data run is reviewed)* |
-| `reports/day06_findings.md` | Day 6 findings: abandonment, leakage, segments, removals, recommendations, limitations *(written from the real outputs once pushed)* |
+| `reports/day06_measurements_report.md` | Day 6 read-only measurements behind the abandonment decisions (delay distribution, censoring, removals, price changes) |
+| `reports/day06_abandonment_report.md` | Day 6 results, confidence intervals, tests and validations (51/51 on real data) |
+| `reports/day06_findings.md` | Day 6 findings: abandonment, conversion timing, value at risk, price bands, removals, hypotheses to test, limitations |
 
 ## Data
 REES46 eCommerce events, cosmetics shop — Kaggle: `mkechinov/ecommerce-events-history-in-cosmetics-shop`.
