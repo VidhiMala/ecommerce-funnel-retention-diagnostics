@@ -91,6 +91,15 @@ def validate_sql(con, dirs: dict[str, Path | None]) -> list[Check]:
     add("removals: 2x2 table sums to eligible pairs", True, _one(con, """
         SELECT removed_converted + removed_abandoned + not_removed_converted + not_removed_abandoned = eligible
            AND removed_then_bought_after_removal <= removed_converted FROM q_rm_summary"""))
+    add("removal order: after + same second + before = removed and converted", True, _one(con, """
+        SELECT bought_after_first_removal + bought_same_second_as_first_removal + bought_before_first_removal = removed_converted
+           AND removed_converted + removed_abandoned = removed FROM q_rm_purchase_order"""))
+    add("removal order: reconciles with rm_summary (removed, converted, bought after removal)", True, _one(con, """
+        SELECT o.removed = s.removed AND o.removed_converted = s.removed_converted
+           AND o.bought_after_first_removal = s.removed_then_bought_after_removal
+        FROM q_rm_purchase_order o, q_rm_summary s"""))
+    add("removal order: removed before any purchase = bought after removal + abandoned", True, _one(con, """
+        SELECT removed_before_any_purchase = bought_after_first_removal + removed_abandoned FROM q_rm_purchase_order"""))
 
     # segment tables reconcile with the summary
     tot = _one(con, "SELECT eligible || '/' || abandoned FROM q_ab_summary")
@@ -149,7 +158,7 @@ def build_rates(con):
         bases.append(stats.Base(name, idx[keep], val[keep]))
 
     u = con.execute("SELECT * FROM q__ab_user_counts ORDER BY u_pos").fetchnumpy()
-    for c in ["elig", "aband", "rem", "rem_conv", "norem", "norem_conv"]:
+    for c in ["elig", "aband", "rem", "rem_conv", "norem", "norem_conv", "rem_first", "rem_first_conv"]:
         add_base(f"u_{c}", u["u_pos"], u[c])
     rates: list[stats.Rate] = []
     R = lambda n, num, den, g: rates.append(stats.Rate(n, num, den, g))  # noqa: E731
@@ -158,6 +167,9 @@ def build_rates(con):
     R("conversion_if_removed", {"u_rem_conv": 1}, {"u_rem": 1}, "overall")
     R("conversion_if_not_removed", {"u_norem_conv": 1}, {"u_norem": 1}, "overall")
     pairs = [("conversion: removed vs not removed", 2, 3, "removal:conversion")]
+    # temporally ordered (added 2026-12-06): only pairs whose first removal came before any purchase
+    R("conversion_after_removal", {"u_rem_first_conv": 1}, {"u_rem_first": 1}, "overall")
+    pairs.append(("conversion: removed before any purchase vs not removed", 4, 3, "removal:conversion_ordered"))
     untested: list[str] = []
 
     seg = con.execute("SELECT * FROM q__ab_user_segment_counts ORDER BY family, seg_order, u_pos").df()
@@ -242,6 +254,7 @@ SECTIONS = [
     ("3. Leakage by brand", "lk_by_brand"),
     ("3. Leakage by cart month (UTC)", "lk_by_month"),
     ("4. Cart removals (upgrade 1A): overall", "rm_summary"),
+    ("4. Removed carts: purchase BEFORE vs AFTER the removal (temporal order)", "rm_purchase_order"),
     ("4. Time from first cart to first removal", "rm_timing"),
     ("4. Removals by price band", "rm_by_price_band"),
     ("4. Removals by category", "rm_by_category"),
@@ -257,6 +270,7 @@ These notes explain what each measure can and can't support. The **specific find
 - **Conversion timing:** the delay distribution of carts that *did* convert shows when buying usually happens. That frames *when* a reminder could matter (before most organic conversions or after them), as a hypothesis for a test, not a proven effect.
 - **Revenue leakage:** the value of abandoned carts at the price shown when they were carted. It's an **upper bound on value at risk**, not recoverable revenue: estimating recovery needs an assumed recovery rate, which belongs to the Day 9 what-if model and the Day 11 A/B test plan. The latest-price column shows how much the valuation depends on price changes after the cart.
 - **Removals (1A):** a removal is an explicit "not now" signal. Compare conversion of removed vs not-removed carts, and look at how quickly removals happen: that shows whether there's a window to intervene (e.g. a reminder or alternative offer) *before* the product leaves the cart. Removal is a signal, not a cause; reasons (price, comparison shopping, basket editing) aren't observable here.
+- **Temporal order of removals:** "conversion when removed" counts removal and purchase in *either* order within the 14 days. Carts bought before (or in the same second as) their first removal are conversions that a later removal can't explain, so the temporally valid measure is **conversion after removal**: among carts removed *before* any purchase, the share bought afterwards. Both the removed and the not-removed groups are defined by what happens during the whole window, so neither comparison is an effect of removing. Treat both as associations.
 - **Statistics:** user-clustered bootstrap (B = 1,000, fixed seed). Segment comparisons are **segment vs the other segments' carts**; each carted product belongs to exactly one segment, so the Day 5 session-engagement bias doesn't apply. Users still differ between segments, so differences are associations, not effects. Meaningful = BH-adjusted p < 0.05 **and** \\|difference\\| ≥ 1 percentage point. p < 0.0001 is shown as "<0.0001".
 - All times UTC. No causes are claimed.
 """
@@ -264,7 +278,7 @@ These notes explain what each measure can and can't support. The **specific find
 
 def _key_facts(t: dict, summary: pd.DataFrame, comps: pd.DataFrame) -> list[str]:
     """Factual sentences generated from the computed tables only (no interpretation)."""
-    s, lk, rm = t["ab_summary"].iloc[0], t["lk_summary"].iloc[0], t["rm_summary"].iloc[0]
+    s, lk, rm, ro = t["ab_summary"].iloc[0], t["lk_summary"].iloc[0], t["rm_summary"].iloc[0], t["rm_purchase_order"].iloc[0]
     r = summary.set_index("metric")
     ci = lambda m: f"95% CI {100 * r.loc[m, 'ci_low']:.2f}–{100 * r.loc[m, 'ci_high']:.2f}%"  # noqa: E731
     facts = [
@@ -275,8 +289,12 @@ def _key_facts(t: dict, summary: pd.DataFrame, comps: pd.DataFrame) -> list[str]
         f"Leakage at cart price: **{lk.leakage_at_cart_price:,.2f}** over {int(lk.valued_pairs):,} abandoned carts "
         f"(latest-price sensitivity: {lk.leakage_at_latest_price:,.2f}); "
         f"{int(lk.excluded_pairs_nonvalid_cart_price):,} carts with a non-valid cart price excluded.",
-        f"Removal rate: **{rm.removal_rate_pct:.2f}%** ({ci('removal_rate')}). Conversion when removed: "
+        f"Removal rate: **{rm.removal_rate_pct:.2f}%** ({ci('removal_rate')}). Conversion when removed (either order): "
         f"{rm.conversion_if_removed_pct:.2f}% vs not removed: {rm.conversion_if_not_removed_pct:.2f}%.",
+        f"Of {int(ro.removed_converted):,} removed-and-converted carts, {int(ro.bought_after_first_removal):,} were bought "
+        f"AFTER the first removal, {int(ro.bought_before_first_removal):,} BEFORE it and "
+        f"{int(ro.bought_same_second_as_first_removal):,} in the same second. Temporally valid conversion after removal "
+        f"(removal before any purchase): **{ro.conversion_after_removal_pct:.2f}%** ({ci('conversion_after_removal')}).",
     ]
     if len(comps):
         for fam in ["price_band:abandonment_rate", "category:abandonment_rate", "brand:abandonment_rate"]:
@@ -308,7 +326,7 @@ def write_report(path: Path, ok: bool, checks, tables, summary, comps, secs, B, 
                       .rename(columns={"rate": "rate_pct", "ci_low": "ci_low_pct", "ci_high": "ci_high_pct"}).round(4))]
         for title, key in SECTIONS:
             lines += ["", f"## {title}", "", df_to_markdown(tables[key])]
-        for fam in ["removal:conversion", "monthly:abandonment_rate", "price_band:abandonment_rate", "category:abandonment_rate",
+        for fam in ["removal:conversion", "removal:conversion_ordered", "monthly:abandonment_rate", "price_band:abandonment_rate", "category:abandonment_rate",
                     "brand:abandonment_rate", "price_band:removal_rate", "category:removal_rate", "brand:removal_rate"]:
             sub = comps[comps.family == fam][["comparison", "rate_a", "rate_b", "diff_pp", "diff_ci_low_pp", "diff_ci_high_pp",
                                               "p_value", "p_adj_bh", "significant_bh", "meaningful"]].copy()
@@ -345,7 +363,8 @@ def run_abandonment(clean_dir: Path, out_md: Path, csv_dir: Path, dirs: dict[str
         point_sql = {"abandonment_rate": _one(con, "SELECT abandonment_rate_pct FROM q_ab_summary"),
                      "removal_rate": _one(con, "SELECT removal_rate_pct FROM q_rm_summary"),
                      "conversion_if_removed": _one(con, "SELECT conversion_if_removed_pct FROM q_rm_summary"),
-                     "conversion_if_not_removed": _one(con, "SELECT conversion_if_not_removed_pct FROM q_rm_summary")}
+                     "conversion_if_not_removed": _one(con, "SELECT conversion_if_not_removed_pct FROM q_rm_summary"),
+                     "conversion_after_removal": _one(con, "SELECT conversion_after_removal_pct FROM q_rm_purchase_order")}
     finally:
         con.close()
     matrix, index, totals = stats.build_matrix(bases, n_users)

@@ -26,6 +26,30 @@ SELECT COUNT(*)                                                                 
                           AND next_purchase_utc > first_removal_utc)                     AS removed_then_bought_after_removal
 FROM q__ab_pairs WHERE eligible;
 
+-- name: rm_purchase_order
+-- TEMPORAL ORDER inside the "removed" pairs (added after the Day 6 real-data review, 2026-12-06).
+-- removed_converted in rm_summary counts removal and purchase in EITHER order within the window, so it
+-- mixes two different situations:
+--   bought AFTER the first removal   -> the shopper removed the product and came back to buy it
+--   bought BEFORE / in the SAME SECOND as the first removal -> the removal came after (or with) the
+--                                       conversion; it can't have preceded the decision to buy
+-- conversion_after_removal_pct is the temporally valid rate: among pairs whose first removal came
+-- BEFORE any purchase (removed and abandoned, or bought strictly after the removal), the share bought.
+-- Descriptive only: removal is not randomised, so this is an association, not an effect of removal.
+SELECT COUNT(*)                                                                               AS removed,
+       COUNT(*) FILTER (WHERE status = 'converted')                                           AS removed_converted,
+       COUNT(*) FILTER (WHERE status = 'converted' AND next_purchase_utc > first_removal_utc)  AS bought_after_first_removal,
+       COUNT(*) FILTER (WHERE status = 'converted' AND next_purchase_utc = first_removal_utc)  AS bought_same_second_as_first_removal,
+       COUNT(*) FILTER (WHERE status = 'converted' AND next_purchase_utc < first_removal_utc)  AS bought_before_first_removal,
+       COUNT(*) FILTER (WHERE status = 'abandoned')                                           AS removed_abandoned,
+       COUNT(*) FILTER (WHERE status = 'abandoned'
+                           OR (status = 'converted' AND next_purchase_utc > first_removal_utc)) AS removed_before_any_purchase,
+       ROUND(100.0 * COUNT(*) FILTER (WHERE status = 'converted' AND next_purchase_utc > first_removal_utc)
+             / NULLIF(COUNT(*) FILTER (WHERE status = 'abandoned'
+                           OR (status = 'converted' AND next_purchase_utc > first_removal_utc)), 0), 4)
+                                                                                              AS conversion_after_removal_pct
+FROM q__ab_pairs WHERE eligible AND removed_in_window;
+
 -- name: rm_timing
 -- Time from the first cart to the first removal (removed pairs): when an intervention could still act.
 SELECT COUNT(*)                                                   AS removed,
@@ -72,7 +96,11 @@ SELECT i.u_pos,
        COUNT(*) FILTER (WHERE removed_in_window)                               AS rem,
        COUNT(*) FILTER (WHERE removed_in_window AND status = 'converted')     AS rem_conv,
        COUNT(*) FILTER (WHERE NOT removed_in_window)                           AS norem,
-       COUNT(*) FILTER (WHERE NOT removed_in_window AND status = 'converted') AS norem_conv
+       COUNT(*) FILTER (WHERE NOT removed_in_window AND status = 'converted') AS norem_conv,
+       COUNT(*) FILTER (WHERE removed_in_window AND (status = 'abandoned'
+                            OR (status = 'converted' AND next_purchase_utc > first_removal_utc))) AS rem_first,
+       COUNT(*) FILTER (WHERE removed_in_window AND status = 'converted'
+                            AND next_purchase_utc > first_removal_utc)                     AS rem_first_conv
 FROM q__ab_pairs p JOIN q__ab_user_index i USING (user_id)
 WHERE p.eligible GROUP BY i.u_pos;
 

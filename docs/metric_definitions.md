@@ -228,11 +228,12 @@ Implemented in `sql/09_cart_abandonment.sql`, `sql/10_revenue_leakage.sql`, `sql
 - **Abandonment rate** = abandoned / eligible.
 - **Revenue leakage** = sum of first-cart prices of abandoned pairs (D6-4). It is **value at risk, an upper bound, not recoverable revenue**: no recovery rate is assumed (that belongs to the Day 9 what-if model and the Day 11 A/B plan).
 - **Removal (1A):** a `remove_from_cart` of the same user and product **at or after** the first cart and within its 14 days (eligible pairs only). Removals before the first cart, or after the window, are ignored. `removed_then_bought_after_removal` = removed pairs converted by a purchase after the first removal.
+- **Temporal order of removed pairs** (added 2026-12-06 after the real-data review): `conversion_if_removed_pct` counts removal and purchase in **either order** within the window. Some converted pairs were bought **before** (or in the **same second** as) their first removal, so the removal came after the conversion. `rm_purchase_order` splits the removed-and-converted pairs into after / before / same second. The **temporally valid** rate is `conversion_after_removal_pct` = bought strictly after the first removal ÷ pairs removed before any purchase (bought after removal + abandoned). Both removed and not-removed groups are defined over the whole window (they condition on later events), so every removal comparison is an **association, not an effect of removing**.
 - **Segments:** the Day 4/5 rules (top 10 categories / brands by estimated revenue, 'other', 'unknown' brand; price bands = product-median positive price, quintiles across products). Month = UTC month of the first cart.
-- **Statistics:** the Day 5 method (§3b S): user-clustered Poisson bootstrap, B = 1,000, seed 20191001; percentile CIs; Wald tests with bootstrap SE; log-space p-values; BH within each family; meaningful = BH-adjusted p < 0.05 **and** |difference| ≥ 1 pp (F7). Families: removed vs not removed (conversion); adjacent cart months; segment vs other segments for abandonment and removal rates.
+- **Statistics:** the Day 5 method (§3b S): user-clustered Poisson bootstrap, B = 1,000, seed 20191001; percentile CIs; Wald tests with bootstrap SE; log-space p-values; BH within each family; meaningful = BH-adjusted p < 0.05 **and** |difference| ≥ 1 pp (F7). Families: removed vs not removed (conversion, either order); removed before any purchase vs not removed (`removal:conversion_ordered`); adjacent cart months; segment vs other segments for abandonment and removal rates.
 
 ### Validation (any failure stops `src/abandonment.py`; nothing is published)
-47 checks on the full run (42 without the earlier-phase outputs), including:
+51 checks on the full run (46 without the earlier-phase outputs), including:
 - **Unit:** the window is 14; one first cart per carted user × product; no pair lost in joins; the first cart is the earliest.
 - **Matching:** methods A and B agree; no match at or before the cart; the match is the earliest later valid purchase.
 - **Censoring and status:**
@@ -241,7 +242,7 @@ Implemented in `sql/09_cart_abandonment.sql`, `sql/10_revenue_leakage.sql`, `sql
   - converted delays are within (0, 14 d]
   - abandoned pairs have no purchase within the window
   - bought-after-window pairs are a subset of abandoned
-- **Removals:** removals at or after the cart and within the window, eligible pairs only; the first removal is the earliest; the 2×2 table sums to eligible.
+- **Removals:** removals at or after the cart and within the window, eligible pairs only; the first removal is the earliest; the 2×2 table sums to eligible; the temporal-order split (after + same second + before) sums to removed-and-converted and reconciles with `rm_summary`.
 - **Additivity:** month and segment tables sum to the summary; leakage tables sum exactly (DECIMAL) to the total; valued + excluded = abandoned.
 - **Reconciliation:** Day 4 top-10 category and brand lists; Day 5 products per price band and users with a cart; Day 6.1 first carts and converted-by-data-end (unit B). Each runs whenever those outputs exist.
 - **Bootstrap:** the same checks as Day 5 (valid rates, all-ones reproduction, seed reproducibility, no failed replicates, finite CIs within [0, 1], log-space p-values, F7 flag, no p-value shown as zero, point estimates = SQL).
@@ -255,6 +256,7 @@ Implemented in `sql/09_cart_abandonment.sql`, `sql/10_revenue_leakage.sql`, `sql
 | `lk_summary` | `abandoned_pairs`, `valued_pairs`, `leakage_at_cart_price`, `leakage_at_latest_price`, excluded non-valid-price pairs and value, value bought after the window, mean value per pair, converted value (context) |
 | `lk_by_*` | Leakage per segment / month, `share_of_leakage_pct` |
 | `rm_summary` | Removed × converted 2×2, `removal_rate_pct`, `conversion_if_removed_pct`, `conversion_if_not_removed_pct`, `removed_then_bought_after_removal` |
+| `rm_purchase_order` | Removed pairs by order: `bought_after_first_removal`, `bought_same_second_as_first_removal`, `bought_before_first_removal`, `removed_abandoned`, `removed_before_any_purchase`, `conversion_after_removal_pct` (temporally valid) |
 | `rm_timing` | Minutes from the first cart to the first removal (percentiles), `same_second_as_cart` |
 | `rm_by_*` | Removal rate and conversion-if-removed per segment |
 | `rates_with_ci.csv`, `comparisons.csv` | As in Day 5 (§3b column dictionary) |
@@ -312,6 +314,7 @@ So "cart without purchase in the same session" will overstate abandonment by an 
 ## Change log
 | Date | Change |
 |---|---|
+| 2026-12-06 | Real-data review: `conversion_if_removed` mixes purchase-before and purchase-after removal. Added `rm_purchase_order`, `conversion_after_removal` (bootstrap CI) and the family `removal:conversion_ordered`; 51 validations. Existing outputs unchanged (byte-identical on the full-scale synthetic set). |
 | 2026-12-06 | Day 6 decisions D6-1..D6-6 approved; §3c added (abandonment, leakage, removals). §4 resolved: W2, N = 14 days, first cart per user × product, censored carts never abandoned. D6-6 proposal (E1–E3) and 1B pending decisions recorded. |
 | 2026-11-16 | Approved: UTC; order proxy; estimated revenue |
 | 2026-11-27 | Day 5 audit: "strict" funnel renamed **nested (presence-based)**, still primary, values unchanged. **Chronological session funnel** added alongside. Diagnostic relabelled **first-occurrence order** + chronological-path count. p-values in **log space** (log10 columns); display "<0.0001"; underflow documented. |

@@ -191,11 +191,45 @@ def test_removals(sqlres):
     assert (r.removed_converted, r.removed_abandoned, r.not_removed_converted, r.not_removed_abandoned) == (1, 1, 2, 6)
     assert (r.conversion_if_removed_pct, r.conversion_if_not_removed_pct) == (50.0, 25.0)
     assert r.removed_then_bought_after_removal == 1
+    o = one(con, "rm_purchase_order")
+    assert (o.removed, o.removed_converted, o.bought_after_first_removal, o.bought_same_second_as_first_removal,
+            o.bought_before_first_removal, o.removed_abandoned, o.removed_before_any_purchase) == (2, 1, 1, 0, 0, 1, 2)
+    assert o.conversion_after_removal_pct == 50.0
     t = one(con, "rm_timing")
     assert (t.removed, t.p50_minutes, t.same_second_as_cart) == (2, 32.5, 0)              # 5 and 60 minutes
     p = df(con, "_ab_pairs").set_index("user_id")
     assert str(p.loc[10, "first_removal_utc"]) == "2019-10-20 10:00:00" and not p.loc[10, "removed_in_window"]
     assert pd.isna(p.loc[11, "first_removal_utc"])                                         # removal before cart ignored
+
+
+def test_removal_temporal_order(tmp_path, monkeypatch):
+    """Converted-and-removed pairs split by order: purchase after, before, or in the same second as the removal.
+    Extra users on top of the base fixture:
+      u13 cart p1 Nov 1 10:00, purchase Nov 2 10:00, removal Nov 3 10:00 -> bought BEFORE the removal
+      u14 cart p2 Nov 1 10:00, removal and purchase both Nov 1 11:00     -> SAME SECOND
+    Removed pairs: u8 (after), u9 (abandoned), u13 (before), u14 (same second)."""
+    rows = {k: list(v) for k, v in ROWS.items()}
+    rows["2019-Nov.csv"] += [
+        E("2019-11-01 10:00:00", "cart", 1, "10.00", 13, 1301),
+        E("2019-11-02 10:00:00", "purchase", 1, "10.00", 13, 1302),
+        E("2019-11-03 10:00:00", "remove_from_cart", 1, "10.00", 13, 1303),
+        E("2019-11-01 10:00:00", "cart", 2, "8.00", 14, 1401),
+        E("2019-11-01 11:00:00", "remove_from_cart", 2, "8.00", 14, 1401),
+        E("2019-11-01 11:00:00", "purchase", 2, "8.00", 14, 1401),
+    ]
+    con = abandonment.connect(_clean(tmp_path, rows, monkeypatch), tmp_path / "t")
+    try:
+        run_sql_files(con, SQL_DIR, abandonment.SQL_FILES)
+        assert [c.name for c in abandonment.validate_sql(con, {}) if not c.passed] == []
+        r, o = one(con, "rm_summary"), one(con, "rm_purchase_order")
+        u = con.execute("SELECT SUM(rem_first), SUM(rem_first_conv) FROM q__ab_user_counts").fetchone()
+    finally:
+        con.close()
+    assert (r.removed, r.removed_converted, r.removed_then_bought_after_removal) == (4, 3, 1)
+    assert (o.bought_after_first_removal, o.bought_before_first_removal, o.bought_same_second_as_first_removal) == (1, 1, 1)
+    assert (o.removed_abandoned, o.removed_before_any_purchase, o.conversion_after_removal_pct) == (1, 2, 50.0)
+    assert r.conversion_if_removed_pct == 75.0                     # either order: overstates conversion after removal
+    assert tuple(int(v) for v in u) == (2, 1)
 
 
 def test_bootstrap_bases(sqlres):
@@ -326,8 +360,12 @@ def test_full_report(full):
     assert s.censored_not_classified > 0 and s.abandoned_but_bought_after_window > 0
     rates = pd.read_csv(full["tmp"] / "c1" / "rates_with_ci.csv").set_index("metric")
     assert abs(100 * rates.loc["abandonment_rate", "rate"] - s.abandonment_rate_pct) < 1e-4
+    o = pd.read_csv(full["tmp"] / "c1" / "rm_purchase_order.csv").iloc[0]
+    assert o.bought_after_first_removal + o.bought_before_first_removal + o.bought_same_second_as_first_removal == o.removed_converted
+    assert abs(100 * rates.loc["conversion_after_removal", "rate"] - o.conversion_after_removal_pct) < 1e-4
+    assert "Temporal order of removals" in rep and "AFTER the first removal" in rep
     comps = pd.read_csv(full["tmp"] / "c1" / "comparisons.csv")
-    assert set(comps.family) >= {"removal:conversion", "monthly:abandonment_rate", "category:abandonment_rate",
+    assert set(comps.family) >= {"removal:conversion", "removal:conversion_ordered", "monthly:abandonment_rate", "category:abandonment_rate",
                                  "brand:removal_rate", "price_band:abandonment_rate"}
     assert not comps.comparison.str.contains("no valid price").any()
     lk = pd.read_csv(full["tmp"] / "c1" / "lk_summary.csv").iloc[0]
