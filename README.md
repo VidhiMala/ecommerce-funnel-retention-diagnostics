@@ -74,6 +74,7 @@ Tests on real data skip automatically when the cleaned data isn't present.
 | `sql/05`–`sql/08` | Funnel queries: session/user funnels, cross-session recovery, monthly, category/brand/price-band funnels |
 | `src/stats.py` | User-clustered bootstrap, Benjamini–Hochberg, Wilson reference intervals |
 | `reports/day05_funnel_report.md` | Day 5 funnel results, confidence intervals, tests and validations |
+| `reports/day05_findings.md` | Day 5 findings: observed results vs interpretation, limitations |
 
 ## Data
 REES46 eCommerce events, cosmetics shop — Kaggle: `mkechinov/ecommerce-events-history-in-cosmetics-shop`.

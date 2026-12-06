@@ -30,29 +30,28 @@ Python (pandas, numpy, scipy, statsmodels, scikit-learn), DuckDB, SQL, Excel, Po
 7. **(DS)** Cart-session purchase-propensity model: logistic regression baseline vs gradient boosting, time-based split, calibration, feature importance, linked to recovery scenarios
 8. **(PA)** A/B test plan for the top recommendation: hypothesis, primary metric, guardrails, power/sample-size calculation
 
-## Timeline: deadline extended to **2026-12-05**, full scope (user decision 2026-11-24, Option A)
-Originally 12 days ending Nov 27 (Day 1 = 2026-11-16). On 2026-11-24 the project was at Day 4 (≈5 days behind); the user chose to **extend the deadline and keep the full scope and quality standards: nothing removed or simplified.**
+## Timeline: deadline **2026-12-20**, full scope (user decision 2026-12-06)
+History: originally 12 days ending Nov 27 (Day 1 = 2026-11-16). Extended on 2026-11-24 to Dec 5 (Option A). The Dec 5 deadline was missed with Day 5 complete, and the user set a **new deadline of 2026-12-20** on 2026-12-06. **Full scope and quality standards are kept: nothing removed or simplified.**
 "Deployed" means: a public GitHub repo with CI, a README with the executive summary, the dashboard (PDF + GIF, plus Publish to web if allowed), a live Streamlit app, and a reproducible pipeline.
-Every day ends with commit + push and an update to Status below. **Real data first:** every analysis day ends with the user's real-data run and Claude's verification; synthetic fixtures are only for tests.
+Every day ends with commit + push and an update to Status below. **Real data first:** every analysis day ends with the user's real-data run and Claude's verification; synthetic fixtures are only for tests. **No analytical threshold is assumed: each is chosen from real-data measurements and approved by the user.**
 
-| Day | Date | Tasks | Status |
+| Day | Dates | Tasks | Status |
 |---|---|---|---|
 | 1 | Nov 16 | GitHub repo; venv; download Oct–Jan; run profiler; data dictionary | ✅ |
 | 2 | Nov 17–18 | Quality audit | ✅ |
 | 3 | Nov 18 | Cleaning rules → Parquet → cleaning log; pipeline; tests; CI; metric definitions; data manifest | ✅ |
-| 4 | Nov 24 | SQL 01–04: KPIs and trends (month/weekday/hour), top categories/brands | ✅ (real data 47/47, commit 33d4f57) |
-| 5 | Nov 27 | SQL 05–08: session + user funnel, cross-session recovery, monthly funnel, category/brand/price-band funnels; user-clustered bootstrap, BH (chi-square dropped, decision S) | code ✅ · real-data run pending |
-| 6 | Nov 26 | SQL 09–11: cart abandonment (window decided from measured cart→purchase delay), revenue leakage; differentiating analysis (1A or 1B) | |
-| 7 | Nov 27 | SQL 12–16: cohort retention, repeat purchase, RFM segments + profiles | |
-| 8 | Nov 28 | Propensity model: features, time split, logistic vs gradient boosting, calibration, importance | |
-| 9 | Nov 29 | Bootstrap CIs on recovery; export tables; Excel what-if model; reconciliation check | |
-| 10 | Nov 30 | Power BI 4-page dashboard | |
-| — | Dec 1 | **Buffer** (Power BI overflow / catch-up) | |
-| 11 | Dec 2 | Insights report, executive one-pager, limitations, A/B test plan; README | |
-| 12 | Dec 3 | Streamlit app + deploy; PDF + GIF; Publish to web; v1.0 release candidate | |
-| — | Dec 4–5 | **Buffer + final review**; v1.0 release | |
+| 4 | Nov 24–27 | SQL 01–04: KPIs and trends, top categories/brands | ✅ real data 47/47 (33d4f57) |
+| 5 | Nov 27–Dec 6 | SQL 05–08: session/user funnels, chronological funnel, cross-session recovery, monthly, segment funnels; user-clustered bootstrap | ✅ real data 63/63 (0f8642e); findings `reports/day05_findings.md` |
+| 6 | Dec 7–8 | Measure cart → purchase delay and duplicate-copy semantics (read-only) → decide abandonment window and leakage valuation → SQL 09–11: cart abandonment, revenue leakage, differentiating analysis (1A / 1B) | next |
+| 7 | Dec 9–10 | SQL 12–16: cohort retention, repeat purchase, RFM segments + profiles | |
+| 8 | Dec 11–12 | Propensity model: features, time split, logistic vs gradient boosting, calibration, importance | |
+| 9 | Dec 13 | Bootstrap CIs on recovery; export tables; Excel what-if model; reconciliation check | |
+| 10 | Dec 14–15 | Power BI 4-page dashboard | |
+| 11 | Dec 16–17 | Insights report, executive one-pager, limitations, A/B test plan; README | |
+| 12 | Dec 18 | Streamlit app + deploy; PDF + GIF; Publish to web; v1.0 release candidate | |
+| — | Dec 19–20 | **Buffer + final review**; v1.0 release | |
 
-**Hard deadline: 2026-12-05.** Scope is fixed (user, 2026-11-24): if a day slips, use the buffer days first and raise it with the user before any cut. The original cut order (Streamlit → GIF → extra SQL beyond 15) applies only if the user approves a cut.
+**Hard deadline: 2026-12-20.** Scope is fixed: if a day slips, use the buffer days first and raise it with the user before any cut. The original cut order (Streamlit → GIF → extra SQL beyond 15) applies only if the user approves a cut.
 
 ## User profile (answered 2026-11-15)
 - Windows, 16 GB RAM, enough disk. Power BI Desktop is available.
@@ -72,7 +71,7 @@ Every day ends with commit + push and an update to Status below. **Real data fir
   3. **Estimated purchase revenue:** sum of `price` over `purchase` events where `price > 0`, assuming one unit per purchase row (no `quantity` column). Rows with `price ≤ 0` are excluded from this metric but **kept and flagged** in the dataset. The excluded record count and their summed value are always reported separately.
 - **Cleaning gate (user rule, 2026-11-16):** no cleaning or modification of data until the user has seen the audit results and approved the proposed cleaning rules. Raw CSVs are never modified; cleaned output goes to new files only.
 - Scope additions approved 2026-11-15: propensity model (DS) and A/B test plan (PA).
-- **Deadline extended to 2026-12-05 with full scope (2026-11-24).** No component is removed or simplified without the user's explicit approval.
+- **Deadline: 2026-12-20 with full scope** (set 2026-12-06; previously Dec 5, missed). No component is removed or simplified without the user's explicit approval.
 
 ## Status
 - [x] Project plan, roadmap and upgrade plan written
@@ -96,8 +95,10 @@ Every day ends with commit + push and an update to Status below. **Real data fir
 - [x] Day 5 method finalised 2026-11-27 (`docs/metric_definitions.md` §3b): N1–N7; R = ordered cross-session recovery primary, unordered alongside; S = user-clustered Poisson bootstrap B=1,000, percentile CIs, bootstrap-SE Wald tests, BH, no omnibus chi-square. User corrections: recovery by distinct users across different session_keys; monthly difference = incoming − outgoing; clustered tests; product-median price bands. Final corrections: no "estimate inside CI" check; recovery identity uses within-session + unordered − overlap, ordered ⊆ unordered.
 - [x] Day 5 code (Claude, synthetic data only): `src/stats.py` (+14 unit tests, written first), `sql/05`–`08`, `src/funnel.py` (50 validations; publishes only if all pass), pipeline step `funnel`, `tests/test_funnel.py` (hand-worked SQL fixture + full-pipeline fixture). Tests: 72 pass + 14 real-data skips. Bootstrap benchmark at 1.34M users, B=1,000: first design 376 s / 8.7 GB for one batch of 20 → rebuilt as linear combinations of sparse base counts with float32 resampling: 57 s / 2.0 GB. Full funnel step on a realistic 13.8M-event synthetic set: 117 s, peak 4.24 GB (DuckDB closed before Python arrays; inputs handed over via `data/interim/funnel_inputs/`), 50/50 checks, deterministic.
 - [x] Day 5 audit (user's real-data report, 2026-11-27, NOT committed): (1) the "strict" funnel checked presence, not order → renamed **nested (presence-based)**, still primary; **chronological session funnel** added (cart at/after first view, valid purchase at/after that cart; ties ordered; two independent computations); diagnostic relabelled **first-occurrence order** + `with_chronological_path`. (2) p_adj_bh "0" came from report rounding (<5e-5 → "0") and float underflow (|z| > ~37.5) → p-values now in **log space** (`log10_p_value`, `log10_p_adj_bh`), BH in log space = statsmodels where representable, display "<0.0001". Also fixed: stale CSVs from earlier runs (e.g. `session_strict_funnel.csv`) are now removed when a run publishes. Tests 81 pass + 14 real-data skips. Full-scale synthetic: 63/63 checks, all existing values identical to the committed version (p-values within 1.5e-15 relative; flags identical), Day 4 reconciliation intact, 124–161 s, peak 4.27–4.28 GB. **Not committed or pushed (user rule).**
-- [ ] Day 5 user run: `git pull` → `python -m pytest` → `python -m src.pipeline --steps verify,funnel` → `python -m pytest` → push `reports/day05_funnel_report.md` + `reports/day05_funnel/` → Claude verifies and writes the findings note  ← **NEXT**
-- [ ] Open decisions: cart-abandonment window (W1–W4, decide at the start of Day 6 after measuring cart→purchase delay); whether cart-leakage value uses `event_copies` (Day 6); (session month attribution and Day 5 metrics: approved 2026-11-24)
+- [x] Day 5 user run (commit 0f8642e, pushed by the user 2026-11-27): real-data funnel **63/63** validations incl. Day 4 reconciliation; code identical to the audited patches (incl. the wording fix). Claude verified it 2026-12-06: session conversion 3.4994%, user 6.9066%; nested funnel 3,411,359 → 642,898 → 86,873; chronological 591,848 → 82,330; ordered recovery 17.02% (57,454 / 337,551); monthly incoming = outgoing = 489; 769 unbanded products. Local clone synced to 0f8642e (7 duplicate local edits discarded with user approval).
+- [x] **Day 5 closed 2026-12-06.** Findings: `reports/day05_findings.md`. ⚠️ Flagged there: segment-vs-rest tests mainly reflect session engagement (every price band and 11/12 brands beat their "rest"). An engagement-adjusted comparison is recommended, **pending user decision**.
+- [ ] Day 6 plan presented 2026-12-06: **awaiting user approval**. Starts with read-only real-data measurements; no thresholds assumed.  ← **NEXT**
+- [ ] Open decisions: cart-abandonment window (W1–W4, from the measured cart→purchase delay); leakage valuation incl. whether `event_copies` counts as units (from the measured duplicate semantics); upgrade 1A vs 1B; engagement-adjusted segment comparison (Day 5 findings §6)
 
 ## Conversation log (key points, newest last)
 - **2026-11-15:**
@@ -133,3 +134,5 @@ Every day ends with commit + push and an update to Status below. **Real data fir
 - **2026-11-24:** user approved F1–F7 (1 pp practical threshold plus significance after correction) and session month attribution. Day 5 implementation is gated on the verified Day 4 real-data run.
 - **2026-11-24:** Day 4 SQL audit done. R1–R3 and docs 1–4 approved and implemented, with calculations unchanged. The user's real Day 4 results have still not been pushed; Day 4 isn't closed until they're reviewed.
 - **2026-11-27:** Day 4 declared complete by the user (real results verified: revenue 5,141,266.90, purchasing sessions 126,503, session conversion 3.4994%, user conversion 6.9066%). Day 5 method finalised and implemented. Schedule: Day 5 started 2 days late; buffer days (Dec 1, Dec 4–5) absorb it.
+- **2026-12-06:** status audit (read-only) found the user's commit 0f8642e on remote with the Day 5 real results. Local synced (user-approved). Day 5 closed with a findings note. New deadline 2026-12-20, timeline rewritten. Correction recorded: monthly reassignments (incoming = outgoing = 489) measure first event vs first purchase month and are a different measure from Day 3's 670 sessions with purchases in two months.
+
