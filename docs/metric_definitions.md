@@ -261,7 +261,7 @@ Implemented in `sql/09_cart_abandonment.sql`, `sql/10_revenue_leakage.sql`, `sql
 | `rm_by_*` | Removal rate and conversion-if-removed per segment |
 | `rates_with_ci.csv`, `comparisons.csv` | As in Day 5 (§3b column dictionary) |
 
-### D6-6 proposal: engagement-adjusted segment comparison for Day 5 (⏳ needs user approval)
+### D6-6 proposal: engagement-adjusted segment comparison for Day 5 (⏸ **deferred by the user 2026-12-06**: not implemented; the Day 5 engagement caveat stays a documented limitation)
 The Day 5 tests compare sessions that *touched* a segment with sessions that didn't. Sessions that touch more products touch more segments, so almost every segment "beats the rest" (Day 5 findings §6). Day 5 outputs stay unchanged; any adjusted comparison would be an **additional** table. Options:
 - **E1 (recommended): pair-level funnel.**
   - Unit = user × product first view.
@@ -275,13 +275,58 @@ The Day 5 tests compare sessions that *touched* a segment with sessions that did
   - Restrict to sessions touching ≥ 2 segments and compare segments within the same session.
   - Cleanest control, but the smallest and least representative sample.
 
-### Pending for 1B (price changes) (⏳ needs user decisions; nothing implemented)
+### 1B (price changes) (⏸ **deferred by the user 2026-12-06**: not implemented; a documented limitation)
 The step 6.1 measurement M7 defines a change as a day whose median valid price differs from the product's previous priced day, and shows feasibility on a display grid (D = 7 or 14 days; minimum views / purchases 10/1, 50/5, 100/10 on each side). Before 1B can run, the user must choose:
 1. **D**, the days before and after each change.
 2. **The minimum activity on each side**, below which a change is left out.
 3. Optionally, a minimum size of change (|change %|) to ignore rounding-level moves.
 
 The analysis would then be a descriptive before/after conversion comparison (increases vs decreases), with confounders stated (seasonality, the November peak, promotions). It is not a price elasticity.
+
+## 3d. Day 7 cohort retention, repeat purchase and RFM ✅ (approved 2026-12-06, D7-1..D7-5)
+
+Implemented in `sql/12_cohort_retention.sql`–`sql/16_segment_profiles.sql` and `src/retention.py` (pipeline step `retention`).
+
+### Decisions (user, 2026-12-06)
+| # | Decision |
+|---|---|
+| D7-1 | **Customer (buyer)** = user with ≥ 1 valid purchase (price > 0), as Day 4 `buyers`. **Purchase occasion** = purchasing session (A2). **Value** = estimated purchase revenue (A1). |
+| D7-2 | **Cohort** = UTC month of the buyer's **first observed** valid purchase, labelled a *first-observed purchase cohort*. The data start on 2019-10-01, so the October cohort also contains customers who bought before October (left-censoring); this is stated, not corrected. |
+| D7-3 | **Repeat purchase** = a second purchasing session **strictly after** the first (same-second sessions are not a repeat and are reported). Shown as a **censoring-aware grid** (7 / 14 / 30 / 60 days): for each window only buyers with at least that many days of data after their first purchase are counted. The headline window is chosen at the findings stage. |
+| D7-4 | **Tie-safe quintile scores** for Recency and Monetary, in exact integer arithmetic: `score = 1 + min(4, 5 × (rank − 1) ÷ (N − 1))` (integer division), with `rank` = SQL `RANK()` (ties share the lowest rank). **Identical values always get identical scores**; ties can make score groups unequal in size (shown in `rfm_score_bounds`). R: 5 = most recent. M: 5 = highest revenue. **Frequency** = purchasing sessions scored 1, 2, 3, 4+. |
+| D7-5 | **Six segments**, rules applied in order (first match wins), so every buyer is in exactly one: **Champions** F ≥ 3, R ≥ 4, M ≥ 4 · **Loyal** F ≥ 3, R ≥ 3 · **Potential Loyal** F = 2, R ≥ 3 · **Recent One-time** F = 1, R ≥ 3 · **At Risk** F ≥ 2, R ≤ 2 · **Lost** F = 1, R ≤ 2. R ≤ 2 (the least recent ~40% of buyers) means "lapsed". |
+
+### Definitions
+- **Recency** = whole UTC calendar days from the buyer's last valid purchase to the last day of data (2020-01-31).
+- **Frequency** = purchasing sessions within Oct 2019–Jan 2020; **Monetary** = A1 revenue in the same period. Scores are **relative** to this store's buyers in this period.
+- **Retention cell** = buyers of cohort *c* with ≥ 1 valid purchase in calendar month *c + k*. Cells after January 2020 are not produced (right-censoring, a triangle).
+- **New vs returning buyers per month:** new = month 0 of their cohort; returning = a later month. Active buyers per month equal Day 4 monthly `buyers`.
+- **Statistics:** buyers are independent units, so **Wilson** 95% intervals are used (the user-clustered bootstrap of Days 5–6 is for units nested within users). Month-1 retention of adjacent cohorts is compared with two-proportion z-tests, Benjamini–Hochberg within the family, F7 (meaningful = BH-adjusted p < 0.05 and |difference| ≥ 1 pp).
+
+### Validation (any failure stops `src/retention.py`; nothing is published)
+41 checks on the full run (36 without the earlier-phase outputs), including:
+- **Totals:** one row per buyer; monetary sums to A1 revenue; frequency sums to A2 purchasing sessions; every buyer has ≥ 1 purchasing session.
+- **Cohorts:** sizes sum to buyers; month-0 retention = cohort size; retention computed two independent ways (join vs per-user month lists); no cell after the data; active buyers per month = distinct buyers per month.
+- **Repeat:** second purchase computed two ways (join + MIN, ASOF); strictly after the first; the earliest later one; censoring-aware grid consistent.
+- **Scores and segments:** valid ranges; tie-safe (no value with two scores); monotonic; the SQL scores and segments equal an **independent Python recomputation**; exactly the six approved segments; **segments partition the buyers and their revenue sums exactly to A1**.
+- **Profiles:** per-segment buyers, sessions and revenue match; price-band revenue sums exactly to each segment.
+- **Reconciliation:** Day 4 buyers, purchasing sessions, estimated revenue and monthly buyers; Day 5 products per price band.
+- **Statistics:** Wilson bounds valid; test p-values in log space; F7 flag; no p-value shown as zero.
+
+### Day 7 output column dictionary (`reports/day07_retention/`)
+| File | Content |
+|---|---|
+| `cohort_sizes` | `cohort_month`, `cohort_buyers`, share, `months_observed_after_first` |
+| `cohort_retention` | Long format: `cohort_month`, `month_offset`, `calendar_month`, `cohort_buyers`, `retained_buyers`, `retention_pct` |
+| `cohort_active_buyers_by_month` | `active_buyers` (= Day 4 monthly buyers), `new_buyers`, `returning_buyers`, `returning_share_pct` |
+| `repeat_summary` | Buyers with a purchasing session, with 2+ occasions, repeated by data end, same-second-only, days to second purchase (percentiles; not censoring-adjusted) |
+| `repeat_window_grid` | Per window: `eligible_buyers`, `repeated_within`, `repeat_rate_pct`, `censored_not_counted` |
+| `rfm_base_summary`, `rfm_frequency_distribution` | Totals and distributions of R, F, M; buyers and revenue by frequency |
+| `rfm_score_bounds` | Value range and buyers behind each R / F / M score |
+| `rfm_segments` | Per segment: rule, buyers, revenue, shares, revenue per buyer, mean recency and frequency |
+| `rfm_rf_grid` | Buyers and revenue by R × F score |
+| `segment_profiles`, `segment_price_band_mix`, `segment_top_categories` | Per segment: AOV proxy, purchase rows per session, products, revenue mix by price band, top 3 categories |
+| `rates_with_ci.csv`, `comparisons.csv` | Wilson CIs for retention cells and repeat windows; month-1 retention tests |
 
 ## 4. Cart abandonment window ✅ decided 2026-12-06: W2 with N = 14 days, unit = first cart (§3c)
 
@@ -314,6 +359,7 @@ So "cart without purchase in the same session" will overstate abandonment by an 
 ## Change log
 | Date | Change |
 |---|---|
+| 2026-12-06 | Day 7 decisions D7-1..D7-5 approved; §3d added (first-observed purchase cohorts, censoring-aware repeat grid, tie-safe RFM scores, six segments). 1B and E1 formally deferred (documented limitations). |
 | 2026-12-06 | Real-data review: `conversion_if_removed` mixes purchase-before and purchase-after removal. Added `rm_purchase_order`, `conversion_after_removal` (bootstrap CI) and the family `removal:conversion_ordered`; 51 validations. Existing outputs unchanged (byte-identical on the full-scale synthetic set). |
 | 2026-12-06 | Day 6 decisions D6-1..D6-6 approved; §3c added (abandonment, leakage, removals). §4 resolved: W2, N = 14 days, first cart per user × product, censored carts never abandoned. D6-6 proposal (E1–E3) and 1B pending decisions recorded. |
 | 2026-11-16 | Approved: UTC; order proxy; estimated revenue |

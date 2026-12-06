@@ -43,7 +43,7 @@ Every day ends with commit + push and an update to Status below. **Real data fir
 | 4 | Nov 24–27 | SQL 01–04: KPIs and trends, top categories/brands | ✅ real data 47/47 (33d4f57) |
 | 5 | Nov 27–Dec 6 | SQL 05–08: session/user funnels, chronological funnel, cross-session recovery, monthly, segment funnels; user-clustered bootstrap | ✅ real data 63/63 (0f8642e); findings `reports/day05_findings.md` |
 | 6 | Dec 7–8 | Measure cart → purchase delay and duplicate-copy semantics (read-only) → decide abandonment window and leakage valuation → SQL 09–11: cart abandonment, revenue leakage, differentiating analysis (1A / 1B) | ✅ real data 51/51 (01c89d2); findings `reports/day06_findings.md` |
-| 7 | Dec 9–10 | SQL 12–16: cohort retention, repeat purchase, RFM segments + profiles | |
+| 7 | Dec 9–10 | SQL 12–16: cohort retention, repeat purchase, RFM segments + profiles | code ✅ (synthetic); real-data run next |
 | 8 | Dec 11–12 | Propensity model: features, time split, logistic vs gradient boosting, calibration, importance | |
 | 9 | Dec 13 | Bootstrap CIs on recovery; export tables; Excel what-if model; reconciliation check | |
 | 10 | Dec 14–15 | Power BI 4-page dashboard | |
@@ -105,8 +105,9 @@ Every day ends with commit + push and an update to Status below. **Real data fir
 - [x] Temporal-order fix (Claude, 2026-12-06): `conversion_if_removed` counts removal and purchase in either order. The 7,732 difference = pairs bought before, or in the same second as, their first removal. Added `rm_purchase_order` (after / before / same second), the temporally valid `conversion_after_removal` (bootstrap CI) and the test family `removal:conversion_ordered`, with report wording that makes no causal reading. Validations 47 → 51. Suite 112 pass + 15 skips. Full-scale synthetic: 51/51, ~61 s, 4.20 GB; every pre-existing CSV byte-identical.
 - [x] Day 6 user run (commit 01c89d2, pushed by the user 2026-12-06): abandonment **51/51**, measurements **27/27**, all cross-phase reconciliations pass (Day 4 top-10 lists, Day 5 bands and 338,112 carting users, Day 6.1 3,597,742 / 917,467). Claude verified every CSV: 3,170,427 eligible first carts, abandonment **75.7773%** (CI 75.55–76.02), 427,315 censored; median conversion delay 0.741 h; value at risk 12,951,064.86 (latest price 13,233,563.12); band 5 = 44.18% of value; removal 40.9057%; removed and converted 90,488 = 82,756 after + 7,732 before + 0 same second; conversion after removal 6.4194% vs not removed 36.1601%.
 - [x] **Day 6 closed 2026-12-06.** Findings: `reports/day06_findings.md` (observed / derived / interpretation labels; hypotheses for the Day 11 A/B plan, not recommendations; value at risk is an upper bound).
-- [ ] Day 7 (not started): SQL 12–16 cohort retention, repeat purchase, RFM. Plan to be presented and approved before coding.  ← **NEXT**
-- [ ] Open decisions: 1B thresholds (D, minimum activity); D6-6 engagement-adjusted Day 5 comparison (E1 recommended)
+- [x] Day 7 plan approved 2026-12-06: D7-1 buyer = user with ≥1 valid purchase, occasion = purchasing session (A2), value = A1; D7-2 first-observed purchase cohorts (left-censored); D7-3 censoring-aware repeat grid 7/14/30/60 d; D7-4 tie-safe quintiles for R and M, F = 1/2/3/4+; D7-5 six segments (Champions, Loyal, Potential Loyal, Recent One-time, At Risk, Lost; rules in `docs/metric_definitions.md` §3d). **1B and E1 formally deferred** (documented limitations). No CLV, clustering or churn modelling.
+- [x] Day 7 code (Claude, synthetic data only): `sql/12`–`16`, `src/retention.py` (41 validations incl. Day 4 buyers / sessions / revenue / monthly buyers and Day 5 bands; independent Python recomputation of scores and segments; publishes only if all pass), pipeline step `retention`, `tests/test_retention.py` (hand-worked fixture: ties in M, 7-day boundary ±1 s, same-second second session, price-0 non-buyer, censored buyer, all six segments). Suite 127 pass + 16 real-data skips. Full-scale synthetic (606,405 buyers): 41/41, 6–27 s, peak 0.93 GB, two runs byte-identical.
+- [ ] Day 7 user run: `python -m src.retention` → push `reports/day07_retention_report.md` + `reports/day07_retention/` → Claude verifies → `reports/day07_findings.md` (choose the headline repeat window) → Day 7 closed.  ← **NEXT**
 
 ## Conversation log (key points, newest last)
 - **2026-11-15:**
@@ -148,3 +149,4 @@ Every day ends with commit + push and an update to Status below. **Real data fir
 - **2026-12-06:** user's real run passed 47/47. The removed-vs-not-removed conversion mixed purchase orders → ordered split added (51 checks, existing outputs unchanged). Day 6 closure waits for the real outputs to be pushed (no computer connected to the cloud session; nothing fabricated).
 
 - **2026-12-06:** user pushed the Day 6 real outputs (01c89d2). Claude verified every figure against the CSVs and wrote `reports/day06_findings.md`. Day 6 closed. Day 7 not started.
+- **2026-12-06:** Day 7 decisions D7-1..D7-5 approved; 1B and E1 deferred. SQL 12–16, retention runner, tests and docs §3d built on synthetic data and pushed; waiting for the user's real-data run.

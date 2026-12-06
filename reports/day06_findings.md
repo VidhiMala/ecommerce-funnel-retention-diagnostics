@@ -103,7 +103,7 @@ Bands are quintiles of product median price (Day 5): band 1 is 0.05–2.29 and b
 - **Abandonment doesn't rise steadily with price.** Only the cheapest band stands out (lower); bands 2–4 are about equal, and band 5 is not meaningfully different from the others [O].
 - **Value at risk follows price, not abandonment rate.** Band 5 has the fewest abandoned carts but the most value [D].
 
-[I] Price-band differences are associations. Cheap items may be bought on impulse or as add-ons, but the data can't show why. The price-change analysis (upgrade 1B) is not done yet, so these figures say nothing about how shoppers respond to a price change.
+[I] Price-band differences are associations. Cheap items may be bought on impulse or as add-ons, but the data can't show why. The price-change analysis (upgrade 1B) was deferred (user decision 2026-12-06), so these figures say nothing about how shoppers respond to a price change.
 
 ## 6. Categories and brands
 Category IDs have no readable names: `category_code` is about 98% empty (Day 1).
@@ -164,7 +164,7 @@ Each item is a hypothesis for the Day 11 A/B test plan, prioritised by the size 
   - segment and removal differences compare different shoppers and carts
   - removal comparisons condition on later events
   - no experiment was run
-- **Not covered:** how conversion responds to price changes (1B awaits two thresholds); engagement-adjusted Day 5 comparison (proposal E1–E3 pending).
+- **Not covered (deferred by the user, 2026-12-06):** how conversion responds to price changes (upgrade 1B); the engagement-adjusted Day 5 segment comparison (E1). Both remain documented limitations.
 - **Scope:** one cosmetics store, Oct 2019–Jan 2020, including the November peak and the Christmas period; results may not generalise.
 
 ## 10. Interview talking points
