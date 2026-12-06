@@ -75,6 +75,8 @@ Tests on real data skip automatically when the cleaned data isn't present.
 | `src/stats.py` | User-clustered bootstrap, Benjamini–Hochberg, Wilson reference intervals |
 | `reports/day05_funnel_report.md` | Day 5 funnel results, confidence intervals, tests and validations |
 | `reports/day05_findings.md` | Day 5 findings: observed results vs interpretation, limitations |
+| `sql/m06_measurements.sql`, `src/day06_measure.py` | Day 6 read-only measurements (cart→purchase delay, removals, price changes) |
+| `docs/day06_report_outline.md` | Design of the Day 6 abandonment / leakage report |
 
 ## Data
 REES46 eCommerce events, cosmetics shop — Kaggle: `mkechinov/ecommerce-events-history-in-cosmetics-shop`.
