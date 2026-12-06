@@ -24,3 +24,14 @@ def test_main_orders_steps_and_rejects_unknown(monkeypatch):
     with pytest.raises(SystemExit) as e:
         pipeline.main(["--steps", "nope"])
     assert "Unknown step" in str(e.value.code)
+
+
+def test_step_order_and_failure_propagation(monkeypatch):
+    assert list(pipeline.STEPS) == ["verify", "audit", "clean", "kpis", "funnel", "measure06", "abandonment"]
+
+    def failing(argv):
+        raise SystemExit("validation FAILED")
+    monkeypatch.setattr(pipeline.abandonment, "main", failing)
+    assert pipeline.step_abandonment() is False
+    monkeypatch.setattr(pipeline.abandonment, "main", lambda argv: None)
+    assert pipeline.step_abandonment() is True

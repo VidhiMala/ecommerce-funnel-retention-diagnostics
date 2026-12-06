@@ -208,7 +208,82 @@ Approvals: F1–F7 (2026-11-24); N1–N7, R, S and four corrections to the metho
 | `comparisons.csv` | Every test: `diff_pp`, `diff_ci_low_pp`/`diff_ci_high_pp`, `se_boot_pp`, `z`, **`log10_p_value`, `log10_p_adj_bh`** (exact, computed in log space), `p_value`, `p_adj_bh` (= 10^log10, kept for compatibility; **underflow to 0.0 below ~1e-308**, i.e. \|z\| > ~37.5), `significant_bh` (decided on the log10 values), `meaningful` |
 | *(display rule)* | In reports, raw and adjusted p-values < 0.0001 are shown as **"<0.0001"**, otherwise to 4 significant figures. A rounded or underflowed zero is never displayed. |
 
-## 4. Cart abandonment window ⏳ (decision pending: options for review)
+## 3c. Day 6 cart abandonment, revenue leakage and removals ✅ (approved 2026-12-06, D6-1..D6-6)
+
+Implemented in `sql/09_cart_abandonment.sql`, `sql/10_revenue_leakage.sql`, `sql/11_cart_removals.sql` and `src/abandonment.py` (pipeline step `abandonment`). The evidence behind each decision is the read-only step 6.1 run (`python -m src.day06_measure`, `reports/day06_measurements_report.md`).
+
+### Decisions (user, 2026-12-06)
+| # | Decision |
+|---|---|
+| D6-1 | **Unit = first cart per user × product** (unit B). Later carts of the same pair are not new units (`cart_events_for_pair` keeps the count). Tie-break for same-second carts: session key (NULL first), then price, the same as step 6.1. |
+| D6-2 | **Window = 14 days.** A first cart is **eligible** only if the data continue for ≥ 14 days after it (`followup_s` ≥ 1,209,600 s, measured to the last event in the data). Every other cart is **censored**: reported, **never classified as abandoned** and never valued as leakage. |
+| D6-3 | **Merged duplicate copies are not units.** Each user × product pair counts once; a removal with several merged copies is one removal; leakage counts one unit per pair. |
+| D6-4 | **Value at the price of the first cart** (valid prices only, > 0), primary. **Sensitivity:** the product's latest valid price in the data. Abandoned pairs with a non-valid cart price are excluded from value and reported separately (count and value). |
+| D6-5 | **Upgrade 1A (removals) implemented** as the priority. 1B (price changes) is supplementary and needs two more decisions first (see "Pending for 1B" below). |
+| D6-6 | **Segment comparisons are pair vs pair:** each carted pair belongs to exactly one category, brand and price band, so "segment X vs the other segments" compares disjoint sets of carts and avoids the Day 5 session-engagement bias. Products without a valid price ("no valid price" band) can never convert and are reported but never tested. A family with fewer than 2 testable segments has no comparison (listed under "Comparisons not run"). |
+
+### Definitions
+- **Conversion** (user requirement 2026-12-06): a **valid** purchase (price > 0) of the **same user and product strictly after** the first cart, within 14 days (inclusive: exactly 14 days converts, 14 days + 1 s doesn't). Earlier purchases and same-second purchases **never** count. The match is the earliest later valid purchase, computed two independent ways (ASOF join; join + MIN) that must agree for every pair.
+- **Status** of each first cart: `censored` (follow-up < 14 days) · `converted` · `abandoned` (eligible, no valid purchase of the product within 14 days). `bought_after_window` = abandoned but bought later in the data; it shows how far a strict window overstates true loss.
+- **Abandonment rate** = abandoned / eligible.
+- **Revenue leakage** = sum of first-cart prices of abandoned pairs (D6-4). It is **value at risk, an upper bound, not recoverable revenue**: no recovery rate is assumed (that belongs to the Day 9 what-if model and the Day 11 A/B plan).
+- **Removal (1A):** a `remove_from_cart` of the same user and product **at or after** the first cart and within its 14 days (eligible pairs only). Removals before the first cart, or after the window, are ignored. `removed_then_bought_after_removal` = removed pairs converted by a purchase after the first removal.
+- **Segments:** the Day 4/5 rules (top 10 categories / brands by estimated revenue, 'other', 'unknown' brand; price bands = product-median positive price, quintiles across products). Month = UTC month of the first cart.
+- **Statistics:** the Day 5 method (§3b S): user-clustered Poisson bootstrap, B = 1,000, seed 20191001; percentile CIs; Wald tests with bootstrap SE; log-space p-values; BH within each family; meaningful = BH-adjusted p < 0.05 **and** |difference| ≥ 1 pp (F7). Families: removed vs not removed (conversion); adjacent cart months; segment vs other segments for abandonment and removal rates.
+
+### Validation (any failure stops `src/abandonment.py`; nothing is published)
+47 checks on the full run (42 without the earlier-phase outputs), including:
+- **Unit:** the window is 14; one first cart per carted user × product; no pair lost in joins; the first cart is the earliest.
+- **Matching:** methods A and B agree; no match at or before the cart; the match is the earliest later valid purchase.
+- **Censoring and status:**
+  - every classified pair has ≥ 14 days of follow-up, and every pair with less is censored
+  - statuses partition the pairs
+  - converted delays are within (0, 14 d]
+  - abandoned pairs have no purchase within the window
+  - bought-after-window pairs are a subset of abandoned
+- **Removals:** removals at or after the cart and within the window, eligible pairs only; the first removal is the earliest; the 2×2 table sums to eligible.
+- **Additivity:** month and segment tables sum to the summary; leakage tables sum exactly (DECIMAL) to the total; valued + excluded = abandoned.
+- **Reconciliation:** Day 4 top-10 category and brand lists; Day 5 products per price band and users with a cart; Day 6.1 first carts and converted-by-data-end (unit B). Each runs whenever those outputs exist.
+- **Bootstrap:** the same checks as Day 5 (valid rates, all-ones reproduction, seed reproducibility, no failed replicates, finite CIs within [0, 1], log-space p-values, F7 flag, no p-value shown as zero, point estimates = SQL).
+
+### Day 6 output column dictionary (`reports/day06_abandonment/`)
+| File | Content |
+|---|---|
+| `ab_summary` | `first_carts`, `censored_not_classified`, `eligible`, `converted_within_window`, `abandoned`, `abandoned_but_bought_after_window`, `abandonment_rate_pct`, users, `window_days`, `data_end_utc` |
+| `ab_by_month`, `ab_by_price_band`, `ab_by_category`, `ab_by_brand` | The same counts per first-cart month / segment (additive across rows) |
+| `ab_conversion_timing` | Delay percentiles (hours) of converting carts; `within_1_hour`, `within_1_day`, `within_7_days` |
+| `lk_summary` | `abandoned_pairs`, `valued_pairs`, `leakage_at_cart_price`, `leakage_at_latest_price`, excluded non-valid-price pairs and value, value bought after the window, mean value per pair, converted value (context) |
+| `lk_by_*` | Leakage per segment / month, `share_of_leakage_pct` |
+| `rm_summary` | Removed × converted 2×2, `removal_rate_pct`, `conversion_if_removed_pct`, `conversion_if_not_removed_pct`, `removed_then_bought_after_removal` |
+| `rm_timing` | Minutes from the first cart to the first removal (percentiles), `same_second_as_cart` |
+| `rm_by_*` | Removal rate and conversion-if-removed per segment |
+| `rates_with_ci.csv`, `comparisons.csv` | As in Day 5 (§3b column dictionary) |
+
+### D6-6 proposal: engagement-adjusted segment comparison for Day 5 (⏳ needs user approval)
+The Day 5 tests compare sessions that *touched* a segment with sessions that didn't. Sessions that touch more products touch more segments, so almost every segment "beats the rest" (Day 5 findings §6). Day 5 outputs stay unchanged; any adjusted comparison would be an **additional** table. Options:
+- **E1 (recommended): pair-level funnel.**
+  - Unit = user × product first view.
+  - Cart rate = share of viewed pairs later carted; purchase rate = share of carted pairs bought (the Day 6 matching rule).
+  - Each pair has one segment, so segments partition the data and are compared with the other segments, as on Day 6.
+  - No new threshold is needed.
+- **E2: session strata.**
+  - Keep the session unit, stratify by engagement (distinct products viewed in the session) and report a directly standardised difference.
+  - Needs stratum cut-offs chosen from measurements (a new decision).
+- **E3: within-session.**
+  - Restrict to sessions touching ≥ 2 segments and compare segments within the same session.
+  - Cleanest control, but the smallest and least representative sample.
+
+### Pending for 1B (price changes) (⏳ needs user decisions; nothing implemented)
+The step 6.1 measurement M7 defines a change as a day whose median valid price differs from the product's previous priced day, and shows feasibility on a display grid (D = 7 or 14 days; minimum views / purchases 10/1, 50/5, 100/10 on each side). Before 1B can run, the user must choose:
+1. **D**, the days before and after each change.
+2. **The minimum activity on each side**, below which a change is left out.
+3. Optionally, a minimum size of change (|change %|) to ignore rounding-level moves.
+
+The analysis would then be a descriptive before/after conversion comparison (increases vs decreases), with confounders stated (seasonality, the November peak, promotions). It is not a price elasticity.
+
+## 4. Cart abandonment window ✅ decided 2026-12-06: W2 with N = 14 days, unit = first cart (§3c)
+
+*Kept for the record: the options as presented on 2026-11-18.*
 
 **Why a choice is needed.** The audit (C11) shows carts carry over between sessions:
 - 18.6% of purchasing sessions contain no cart event.
@@ -237,6 +312,7 @@ So "cart without purchase in the same session" will overstate abandonment by an 
 ## Change log
 | Date | Change |
 |---|---|
+| 2026-12-06 | Day 6 decisions D6-1..D6-6 approved; §3c added (abandonment, leakage, removals). §4 resolved: W2, N = 14 days, first cart per user × product, censored carts never abandoned. D6-6 proposal (E1–E3) and 1B pending decisions recorded. |
 | 2026-11-16 | Approved: UTC; order proxy; estimated revenue |
 | 2026-11-27 | Day 5 audit: "strict" funnel renamed **nested (presence-based)**, still primary, values unchanged. **Chronological session funnel** added alongside. Diagnostic relabelled **first-occurrence order** + chronological-path count. p-values in **log space** (log10 columns); display "<0.0001"; underflow documented. |
 | 2026-11-27 | Day 5 funnel method finalised (§3b): N1–N7, R (ordered primary), S (clustered bootstrap; F6 superseded), F4 corrected (product medians → quintiles across products), recovery identity and monthly incoming/outgoing reconciliation, bootstrap checks without the inside-interval requirement. |

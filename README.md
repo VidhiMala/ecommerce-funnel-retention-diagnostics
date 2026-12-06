@@ -1,6 +1,6 @@
 # E-commerce Funnel & Retention Diagnostics
 
-> 🚧 Work in progress (Day 5 of 12). Executive summary will be added once the analysis is complete.
+> 🚧 Work in progress (Day 6 of 12). Executive summary will be added once the analysis is complete.
 
 End-to-end analysis of real e-commerce clickstream data (REES46 cosmetics store, Oct 2019 – Jan 2020):
 conversion funnel, cart abandonment, cohort retention, RFM segmentation, purchase-propensity modelling,
@@ -48,7 +48,7 @@ python -m src.manifest verify
 ```
 If this reports a mismatch (for example a newer dataset version on Kaggle), stop: results won't be comparable.
 
-**4. Rebuild everything** (verify → audit → clean → kpis → funnel; later stages are added as the project grows)
+**4. Rebuild everything** (verify → audit → clean → kpis → funnel → measure06 → abandonment; later stages are added as the project grows)
 ```bash
 python -m src.pipeline
 ```
@@ -77,6 +77,8 @@ Tests on real data skip automatically when the cleaned data isn't present.
 | `reports/day05_findings.md` | Day 5 findings: observed results vs interpretation, limitations |
 | `sql/m06_measurements.sql`, `src/day06_measure.py` | Day 6 read-only measurements (cart→purchase delay, removals, price changes) |
 | `docs/day06_report_outline.md` | Design of the Day 6 abandonment / leakage report |
+| `sql/09`–`sql/11`, `src/abandonment.py` | Cart abandonment (first cart per user × product, 14-day window, censored carts never abandoned), revenue leakage (value at risk), cart removals (upgrade 1A) |
+| `reports/day06_abandonment_report.md` | Day 6 results, confidence intervals, tests and validations *(after the real-data run is reviewed)* |
 
 ## Data
 REES46 eCommerce events, cosmetics shop — Kaggle: `mkechinov/ecommerce-events-history-in-cosmetics-shop`.
