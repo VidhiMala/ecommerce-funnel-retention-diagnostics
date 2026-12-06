@@ -1,6 +1,6 @@
 # E-commerce Funnel & Retention Diagnostics
 
-> 🚧 Work in progress: Days 1–7 complete on real data; Day 8 (purchase-propensity model) next. Executive summary will be added once the analysis is complete.
+> 🚧 Work in progress: Days 1–7 complete on real data; Day 8 (purchase-propensity model) built and tested on synthetic data, real-data run next. Executive summary will be added once the analysis is complete.
 
 End-to-end analysis of real e-commerce clickstream data (REES46 cosmetics store, Oct 2019 – Jan 2020):
 conversion funnel, cart abandonment, cohort retention, RFM segmentation, purchase-propensity modelling,
@@ -48,7 +48,7 @@ python -m src.manifest verify
 ```
 If this reports a mismatch (for example a newer dataset version on Kaggle), stop: results won't be comparable.
 
-**4. Rebuild everything** (verify → audit → clean → kpis → funnel → measure06 → abandonment → retention; later stages are added as the project grows)
+**4. Rebuild everything** (verify → audit → clean → kpis → funnel → measure06 → abandonment → retention → propensity; later stages are added as the project grows)
 ```bash
 python -m src.pipeline
 ```
@@ -84,6 +84,8 @@ Tests on real data skip automatically when the cleaned data isn't present.
 | `sql/12`–`sql/16`, `src/retention.py` | First-observed purchase cohorts and retention, censoring-aware repeat purchase, tie-safe RFM scores, six RFM segments and their profiles |
 | `reports/day07_retention_report.md` | Day 7 results, confidence intervals, tests and validations (41/41 on real data) |
 | `reports/day07_findings.md` | Day 7 findings: cohort retention, 30-day repeat rate, six RFM segments and their revenue, hypotheses to test, limitations |
+| `sql/17`–`sql/18`, `src/propensity.py` | Abandoned-cart purchase propensity: carts still unbought 1 hour after carting, point-in-time features, chronological train / validation / test split, logistic regression vs gradient boosting, validation-only calibration and threshold, one test evaluation with whole-user bootstrap CIs |
+| `reports/day08_propensity_report.md` | Day 8 results and validations (produced by the user's real-data run) |
 
 ## Data
 REES46 eCommerce events, cosmetics shop — Kaggle: `mkechinov/ecommerce-events-history-in-cosmetics-shop`.

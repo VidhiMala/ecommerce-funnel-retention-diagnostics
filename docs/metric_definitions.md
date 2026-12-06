@@ -328,6 +328,51 @@ Implemented in `sql/12_cohort_retention.sql`–`sql/16_segment_profiles.sql` and
 | `segment_profiles`, `segment_price_band_mix`, `segment_top_categories` | Per segment: AOV proxy, purchase rows per session, products, revenue mix by price band, top 3 categories |
 | `rates_with_ci.csv`, `comparisons.csv` | Wilson CIs for retention cells and repeat windows; month-1 retention tests |
 
+## 3e. Day 8 purchase-propensity model (approved 2026-12-06, D8-1..D8-8 + user safeguards)
+
+Implemented in `sql/17_propensity_population.sql`, `sql/18_propensity_features.sql` and `src/propensity.py` (pipeline step `propensity`). Code tested on synthetic data only; real-data results come from the user's run.
+
+### Decisions (user, 2026-12-06)
+| # | Decision |
+|---|---|
+| D8-1 | **Option A: abandoned-cart propensity.** Unit = the Day 6 unit: **first cart per user × product** (D6-1), 14-day window (D6-2), merged duplicate copies are not units (D6-3). |
+| D8-2 | **Scoring time s = cart time + 1 hour.** Scored carts = Day 6 eligible carts (complete 14-day follow-up) **not bought by s**. **Positive** = first valid purchase of the same user × product in (cart + 1 h, cart + 14 d]; **negative** = none. Purchases before, or in the same second as, the cart never count. |
+| D8-3 | **Chronological split by cart time (UTC), end dates exclusive. No random split.** History only < 2019-10-15 (fills feature windows, never fitted) · **train** 2019-10-15 → 2019-11-17 · gap 2019-11-17 → 2019-12-01 · **validation** 2019-12-01 → 2019-12-18 · gap 2019-12-18 → 2020-01-01 · **test** 2020-01-01 → 2020-01-18 (last carts with complete follow-up). Each set's 14-day outcomes end before the next set starts. |
+| D8-4 | **No temporal leakage.** Every event-derived feature uses only events with `event_time <= s`. Category and brand mappings (top 20 by training carts + `other` + `unknown`) and preprocessing (log1p + standard scaling, one-hot with fixed levels) are **fitted on training rows only and frozen**. |
+| D8-5 | **Models:** logistic regression (C ∈ {0.01, 0.1, 1}) vs `HistGradientBoostingClassifier` (learning rate 0.1, max leaf nodes {15, 31, 63}, iterations {100, 200, 300}, min samples per leaf 100, fixed seed). **Logistic regression is kept unless boosting improves validation PR-AUC by ≥ 0.01.** |
+| D8-6 | **No SMOTE or class weighting**: probabilities keep their meaning. |
+| D8-7 | **Calibration and threshold on validation only.** Isotonic calibration is adopted only if it lowers the Brier score when cross-fitted on the two chronological halves of validation; the final calibrator is then fitted on all of validation. Threshold = the F1-maximising value on validation (ties → the highest threshold). **The test set is scored once, at the end**, with the frozen model, calibrator and threshold. |
+| D8-8 | **Whole-user Poisson bootstrap** (B = 1,000, seed 20191001) for every test metric, because a user can have several carts. Percentile 95% intervals. |
+| Safeguard | **Purchase propensity is not reminder persuadability.** The model estimates who is likely to buy *without* a new intervention. It never shows that high-propensity carts gain most from a reminder (they may buy anyway). Which carts respond to a reminder can only be measured by a randomised test (Day 11 A/B plan). |
+
+### Features (22 raw; window = [s − 14 d, s], both ends inclusive)
+| Group | Features |
+|---|---|
+| Cart | `cart_price` (price ≤ 0 → 0, with flag `cart_price_valid`), category group, brand group, `hour_block` (4-hour UTC block), `weekday` |
+| Product (all users) | `prod_views_14d`, `prod_carts_14d`, `prod_purchases_14d` (valid purchases) |
+| First hour | `removed_in_hour` (this product removed in [cart, s]), `user_removals_in_hour` |
+| Cart's session (up to s) | `sess_views`, `sess_carts`, `sess_distinct_viewed`, `sess_minutes` (0 when the cart has no session) |
+| User history | `user_sessions_14d` (sessions started in the window), `user_purchasing_sessions_14d`, `user_bought_14d`, `user_revenue_14d` (A1), `user_carts_14d`, `user_removals_14d`, `days_since_prev_session` (capped at 14) |
+
+### Validation (any failure stops `src/propensity.py`; nothing is published, no model saved)
+41 checks on the full run (38 without the Day 6 outputs), including:
+- **Population and labels:** the sql/09-based rule equals an independent recomputation (join + MIN, interval arithmetic) for every eligible cart; eligible = scored + bought in the first hour; no scored cart bought in (cart, s]; complete follow-up.
+- **Day 6 reconciliation:** eligible first carts; scored = eligible − converted within 1 hour; positives = converted within 14 days − converted within 1 hour (both from this run and from `reports/day06_abandonment/`).
+- **Splits:** carts inside their periods; outcomes end before the next set; no pair in two sets; sizes sum.
+- **Features:** one row per cart, no missing values, valid ranges; **an independent pandas recomputation of 300 sampled rows** (100 per set) equals the SQL. Tests also prove that **removing every event after s changes no feature**, and that adding future events changes nothing.
+- **Model hygiene:** frozen maps and scaling fitted on training rows only; rows used per stage (fit = train; selection, calibration, threshold = validation; test once); logistic regression converged; D8-5 rule applied; calibration rule; threshold checked against scikit-learn's PR curve; vectorised metrics = scikit-learn; finite CIs; deciles sum to test totals.
+
+### Day 8 output column dictionary (`reports/day08_propensity/`)
+| File | Content |
+|---|---|
+| `pm_population`, `pm_split_summary` | Eligible, bought in the first hour, scored carts, later purchases; per set: period, carts, positives, users, outcome end |
+| `frozen_maps`, `feature_means` | Category / brand levels fitted on training carts; feature means in train vs validation (drift check) |
+| `model_selection` | Every setting with validation PR-AUC, ROC-AUC, Brier; best of each family; the selected model |
+| `calibration`, `threshold` | Brier before / after cross-fitted isotonic and the decision; the validation threshold with its precision, recall, F1, flagged share |
+| `test_metrics` | Test PR-AUC, base rate, PR-AUC lift, ROC-AUC, Brier, precision, recall, F1, flagged share, each with a whole-user bootstrap CI |
+| `test_deciles` | Test carts by score decile: later-purchase rate, mean prediction, lift, cumulative capture, cart value (bought / not bought) |
+| `lr_coefficients`, `permutation_importance`, `partial_dependence` | Logistic coefficients and odds ratios; PR-AUC drop when each raw feature is shuffled (validation); mean prediction over a feature grid for the top 3 |
+
 ## 4. Cart abandonment window ✅ decided 2026-12-06: W2 with N = 14 days, unit = first cart (§3c)
 
 *Kept for the record: the options as presented on 2026-11-18.*
@@ -359,6 +404,7 @@ So "cart without purchase in the same session" will overstate abandonment by an 
 ## Change log
 | Date | Change |
 |---|---|
+| 2026-12-06 | Day 8 decisions D8-1..D8-8 and the user's safeguards approved; §3e added (abandoned-cart propensity scored 1 hour after carting, chronological split with gaps, point-in-time features, LR vs boosting with the 0.01 PR-AUC rule, validation-only calibration and threshold, single test evaluation, whole-user bootstrap). |
 | 2026-12-06 | Day 7 decisions D7-1..D7-5 approved; §3d added (first-observed purchase cohorts, censoring-aware repeat grid, tie-safe RFM scores, six segments). 1B and E1 formally deferred (documented limitations). |
 | 2026-12-06 | Real-data review: `conversion_if_removed` mixes purchase-before and purchase-after removal. Added `rm_purchase_order`, `conversion_after_removal` (bootstrap CI) and the family `removal:conversion_ordered`; 51 validations. Existing outputs unchanged (byte-identical on the full-scale synthetic set). |
 | 2026-12-06 | Day 6 decisions D6-1..D6-6 approved; §3c added (abandonment, leakage, removals). §4 resolved: W2, N = 14 days, first cart per user × product, censored carts never abandoned. D6-6 proposal (E1–E3) and 1B pending decisions recorded. |
