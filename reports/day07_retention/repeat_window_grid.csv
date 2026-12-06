@@ -1,0 +1,5 @@
+window_order,window_days,eligible_buyers,repeated_within,repeat_rate_pct,censored_not_counted
+1,7,87242,4604,5.2773,5410
+2,14,82561,6865,8.3151,10091
+3,30,72496,10196,14.0642,20156
+4,60,53803,12351,22.956,38849

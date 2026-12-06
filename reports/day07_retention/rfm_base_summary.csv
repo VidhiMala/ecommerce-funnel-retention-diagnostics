@@ -1,0 +1,2 @@
+buyers,purchasing_sessions,revenue,mean_frequency,p25_recency_days,p50_recency_days,p75_recency_days,p25_monetary,p50_monetary,p75_monetary,p90_monetary
+92652,126503,5141266.9,1.3654,22,56,84,16.35,33.15,60.69,118.68

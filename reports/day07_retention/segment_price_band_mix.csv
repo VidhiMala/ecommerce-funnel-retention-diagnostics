@@ -1,0 +1,31 @@
+segment_order,segment,price_band_order,price_band,valid_purchase_events,revenue,share_of_segment_revenue_pct
+1,Champions,1,band_1,81589,98141.22,9.2364
+1,Champions,2,band_2,52257,160333.66,15.0895
+1,Champions,3,band_3,35448,167288.02,15.744
+1,Champions,4,band_4,31607,215315.74,20.2641
+1,Champions,5,band_5,23443,421469.82,39.6659
+2,Loyal,1,band_1,16590,19640.56,10.2421
+2,Loyal,2,band_2,9358,28382.66,14.8009
+2,Loyal,3,band_3,7027,32845.71,17.1283
+2,Loyal,4,band_4,5541,37296.31,19.4492
+2,Loyal,5,band_5,4002,73597.94,38.3796
+3,Potential Loyal,1,band_1,53272,63876.96,9.3362
+3,Potential Loyal,2,band_2,33899,103545.11,15.1341
+3,Potential Loyal,3,band_3,22128,104517.01,15.2761
+3,Potential Loyal,4,band_4,19418,132426.7,19.3554
+3,Potential Loyal,5,band_5,14918,279819.82,40.8982
+4,Recent One-time,1,band_1,105377,125606.74,8.231
+4,Recent One-time,2,band_2,71361,217846.8,14.2755
+4,Recent One-time,3,band_3,44327,211225.25,13.8416
+4,Recent One-time,4,band_4,40500,279726.4,18.3305
+4,Recent One-time,5,band_5,34690,691613.67,45.3214
+5,At Risk,1,band_1,31022,36146.39,9.1123
+5,At Risk,2,band_2,19025,57501.75,14.4959
+5,At Risk,3,band_3,12528,58593.86,14.7712
+5,At Risk,4,band_4,10875,73324.54,18.4847
+5,At Risk,5,band_5,8342,171110.27,43.1359
+6,Lost,1,band_1,93797,110096.34,8.6008
+6,Lost,2,band_2,61177,184205.45,14.3902
+6,Lost,3,band_3,36421,170571.16,13.3251
+6,Lost,4,band_4,34694,236411.62,18.4686
+6,Lost,5,band_5,29500,578789.42,45.2153

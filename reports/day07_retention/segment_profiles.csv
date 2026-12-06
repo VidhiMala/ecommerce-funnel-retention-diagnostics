@@ -1,0 +1,7 @@
+segment_order,segment,buyers,purchasing_sessions,revenue,aov_proxy,purchase_rows_per_session,valid_purchase_events,distinct_products_purchased,mean_recency_days,median_revenue_per_buyer
+1,Champions,4993,22175,1062548.46,47.92,10.117,224344,26950,14.58,164.55
+2,Loyal,1357,4772,191763.18,40.19,8.91,42518,13917,47.93,108.43
+3,Potential Loyal,8330,16660,684185.6,41.07,8.622,143635,23919,29.69,65.1
+4,Recent One-time,40387,40387,1526018.86,37.78,7.335,296255,29953,32.81,25.53
+5,At Risk,3906,8830,396676.81,44.92,9.263,81792,18627,84.6,75.99
+6,Lost,33679,33679,1280073.99,38.01,7.589,255589,27956,92.93,26.42

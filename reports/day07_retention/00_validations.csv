@@ -1,0 +1,42 @@
+validation,expected,actual,result
+buyers: one RFM row per buyer (D7-1),92652,92652,PASS
+buyers: every buyer has a cohort,92652,92652,PASS
+revenue: sum of monetary = A1 estimated revenue,5141266.90,5141266.90,PASS
+frequency: sum = A2 purchasing sessions,126503,126503,PASS
+frequency: every buyer has >= 1 purchasing session,0,0,PASS
+"recency: within [0, days in data]; monetary > 0",0,0,PASS
+cohorts: month-0 retained = cohort size for every cohort,0,0,PASS
+cohorts: sizes sum to buyers,92652,92652,PASS
+retention: method A (join) = method B (per-user month lists) for every cell,0,0,PASS
+retention: 0 <= retained <= cohort size,0,0,PASS
+retention: no cell after the last month of data (right-censoring),0,0,PASS
+active buyers by month = distinct buyers per event month,2019-10=25762 2019-11=31524 2019-12=25613 2020-01=28220,2019-10=25762 2019-11=31524 2019-12=25613 2020-01=28220,PASS
+active buyers: new + returning = active,0,0,PASS
+repeat: method A (join + MIN) = method B (ASOF) for every buyer,0,0,PASS
+repeat: second occasion strictly after the first,0,0,PASS
+repeat: the second occasion is the earliest later one,0,0,PASS
+repeat: repeated by data end + same-second-only = buyers with 2+ occasions,True,True,PASS
+repeat grid: eligible never increases with the window; 0 <= repeated <= eligible,True,True,PASS
+repeat grid: eligible + censored = buyers with a purchasing session,0,0,PASS
+"scores: R and M in 1..5, F in 1..4",0,0,PASS
+scores: tie-safe (identical recency -> identical R; identical monetary -> identical M),0,0,PASS
+scores: monotonic (more recent never lower R; more revenue never lower M),0,0,PASS
+segments: exactly the six approved segments,"['Champions', 'Loyal', 'Potential Loyal', 'Recent One-time', 'At Risk', 'Lost']","['Champions', 'Loyal', 'Potential Loyal', 'Recent One-time', 'At Risk', 'Lost']",PASS
+segments: partition the buyers (one segment each; counts sum to buyers),92652/92652,92652/92652,PASS
+segments: revenue sums exactly to A1 revenue,5141266.90,5141266.90,PASS
+rf grid and frequency table sum to buyers and revenue,92652/5141266.90/92652/5141266.90,92652/5141266.90/92652/5141266.90,PASS
+"profiles: buyers, sessions and revenue per segment = rfm_segments",0,0,PASS
+profiles: purchasing sessions sum to A2,126503,126503,PASS
+profiles: price-band revenue sums to each segment's revenue (exact),0,0,PASS
+profiles: purchase rows = valid purchase events,1044133,1044133,PASS
+Day 4: buyers,92652,92652,PASS
+Day 4: purchasing sessions (A2),126503,126503,PASS
+Day 4: estimated revenue (A1) = segment revenue total,5141266.90,5141266.90,PASS
+Day 4: monthly buyers = active buyers by month,2019-10=25762 2019-11=31524 2019-12=25613 2020-01=28220,2019-10=25762 2019-11=31524 2019-12=25613 2020-01=28220,PASS
+Day 5: products per price band identical,band_1=10148 band_2=11369 band_3=7598 band_4=11453 band_5=10091 no valid price=769,band_1=10148 band_2=11369 band_3=7598 band_4=11453 band_5=10091 no valid price=769,PASS
+scores: SQL R / F / M scores = independent Python recomputation (pandas rank),0,0,PASS
+segments: SQL segment = independent Python rule evaluation,0,0,PASS
+"Wilson CIs: finite, contain the estimate, within [0, 1]",0,0,PASS
+comparisons: SE > 0; log10 p valid; BH-adjusted >= raw,0,0,PASS
+comparisons: 'meaningful' = BH-significant AND |difference| >= 1 pp,0,0,PASS
+report: no p-value displayed as zero,0,0,PASS
