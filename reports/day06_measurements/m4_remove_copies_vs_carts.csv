@@ -1,0 +1,15 @@
+scope,removal_copies,relation,removal_rows,raw_removal_events
+same session,1 copy,copies < carts,97735,97735
+same session,1 copy,copies = carts,484165,484165
+same session,1 copy,no cart since previous removal,1047778,1047778
+same session,2+ copies (merged),copies < carts,4754,9742
+same session,2+ copies (merged),copies = carts,8583,17218
+same session,2+ copies (merged),copies > carts,256569,516200
+same session,2+ copies (merged),no cart since previous removal,485059,993796
+same user (any session),1 copy,copies < carts,174693,174693
+same user (any session),1 copy,copies = carts,987002,987002
+same user (any session),1 copy,no cart since previous removal,468488,468488
+same user (any session),2+ copies (merged),copies < carts,9920,20184
+same user (any session),2+ copies (merged),copies = carts,22629,45326
+same user (any session),2+ copies (merged),copies > carts,589623,1188197
+same user (any session),2+ copies (merged),no cart since previous removal,132856,283380

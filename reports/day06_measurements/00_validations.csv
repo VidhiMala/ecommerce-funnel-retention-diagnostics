@@ -1,0 +1,28 @@
+validation,expected,actual,result
+carts: one outcome row per deduplicated cart event,4534153,4534153,PASS
+matching: method A (ASOF) = method B (join + MIN) for every cart,0,0,PASS
+matching: no matched purchase at or before its cart (earlier / same-second never count),0,0,PASS
+matching: every matched purchase is a valid purchase of the same user and product,0,0,PASS
+matching: the match is the EARLIEST later purchase (no valid purchase between cart and match),0,0,PASS
+matching: delay > 0 seconds for every converted cart,0,0,PASS
+unit B: one first cart per user x product,3597742,3597742,PASS
+unit B: first cart is the earliest cart of its pair,0,0,PASS
+user level: method A (ASOF) = method B (time-range window) for every cart,0,0,PASS
+user level: next any-product purchase is never later than next same-product purchase,0,0,PASS
+m1_delay_grid_cart_events: eligible carts never increase with the window,True,True,PASS
+"m1_delay_grid_cart_events: converted <= eligible; rates within [0, 100]",0,0,PASS
+m1_delay_grid_cart_events: share of longest-window conversions never decreases and reaches 100,True,True,PASS
+m1_delay_grid_first_carts: eligible carts never increase with the window,True,True,PASS
+"m1_delay_grid_first_carts: converted <= eligible; rates within [0, 100]",0,0,PASS
+m1_delay_grid_first_carts: share of longest-window conversions never decreases and reaches 100,True,True,PASS
+m3_user_level_delay_grid: eligible carts never increase with the window,True,True,PASS
+"m3_user_level_delay_grid: converted <= eligible; rates within [0, 100]",0,0,PASS
+m3_user_level_delay_grid: share of longest-window conversions never decreases and reaches 100,True,True,PASS
+M4: same-session rows = removals with a session; same-user rows = all removals,2384643/2385211,2384643/2385211,PASS
+M6: removal rows = deduplicated removals; with + without earlier cart = all,2385211/2385211,2385211/2385211,PASS
+M6: removed pairs: converted-after-last-removal <= removed-and-converted <= removed <= first carts,True,True,PASS
+M5: carts compared = first carts with a valid cart price,3592251,3592251,PASS
+M7: products with a price change <= products with 2+ distinct valid prices,True,True,PASS
+M7: stricter minimums never qualify more changes,True,True,PASS
+Day 4: deduplicated cart and removal events,cart=4534153 remove_from_cart=2385211,cart=4534153 remove_from_cart=2385211,PASS
+Day 3: merged extra removal copies (raw - deduplicated),782059,782059,PASS

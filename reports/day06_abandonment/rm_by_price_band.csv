@@ -1,0 +1,7 @@
+price_band_order,price_band,eligible,removed,removal_rate_pct,conversion_if_removed_pct
+1,band_1,1026550,386895,37.6889,7.5235
+2,band_2,802780,345875,43.0847,5.997
+3,band_3,520702,225548,43.3161,6.5902
+4,band_4,467616,197863,42.3131,6.4777
+5,band_5,352647,140670,39.8897,9.2109
+6,no valid price,132,34,25.7576,0.0

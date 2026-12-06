@@ -1,0 +1,7 @@
+price_band_order,price_band,eligible,converted_within_window,abandoned,abandonment_rate_pct,censored_not_classified
+1,band_1,1026550,282521,744029,72.4786,130359
+2,band_2,802780,180735,622045,77.4864,116008
+3,band_3,520702,115978,404724,77.7266,70687
+4,band_4,467616,104769,362847,77.5951,62916
+5,band_5,352647,83959,268688,76.1918,46868
+6,no valid price,132,0,132,100.0,477

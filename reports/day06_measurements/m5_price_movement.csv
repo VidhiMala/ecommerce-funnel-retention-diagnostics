@@ -1,0 +1,3 @@
+comparison,carts,price_differs,price_differs_pct,median_change_when_differs_pct,value_at_cart_price,value_at_compared_price
+converted first carts: purchase price vs cart price,916455,33962,3.7058,-5.4645,4530914.84,4525193.0
+not-converted first carts: last valid price vs cart price,2675796,390009,14.5754,11.0,14537952.12,14817451.05

@@ -1,0 +1,52 @@
+validation,expected,actual,result
+window = approved 14 days (D6-2),14,14,PASS
+unit B: one first cart per user x product,3597742,3597742,PASS
+unit B: no pair lost in segment joins,3597742,3597742,PASS
+unit B: first cart is the earliest cart of its pair,0,0,PASS
+matching: method A (ASOF) = method B (join + MIN) for every pair,0,0,PASS
+matching: no matched purchase at or before the first cart,0,0,PASS
+matching: the match is the earliest later valid purchase,0,0,PASS
+status: converted + abandoned + censored = all first carts,3597742,3597742,PASS
+censoring: every classified pair has >= 14 days of follow-up,0,0,PASS
+censoring: every pair with < 14 days of follow-up is censored (never abandoned),0,0,PASS
+converted: purchase strictly after the cart and within 14 days,0,0,PASS
+abandoned: no valid purchase of the product within 14 days,0,0,PASS
+bought-after-window pairs are a subset of abandoned,0,0,PASS
+"removals: only eligible pairs, at/after the cart, within 14 days",0,0,PASS
+removals: first removal is the earliest at/after the cart,0,0,PASS
+removals: 2x2 table sums to eligible pairs,True,True,PASS
+removal order: after + same second + before = removed and converted,True,True,PASS
+"removal order: reconciles with rm_summary (removed, converted, bought after removal)",True,True,PASS
+removal order: removed before any purchase = bought after removal + abandoned,True,True,PASS
+ab_by_price_band: eligible / abandoned sum to the summary,3170427/2402465,3170427/2402465,PASS
+ab_by_category: eligible / abandoned sum to the summary,3170427/2402465,3170427/2402465,PASS
+ab_by_brand: eligible / abandoned sum to the summary,3170427/2402465,3170427/2402465,PASS
+ab_by_month: eligible / abandoned sum to the summary,3170427/2402465,3170427/2402465,PASS
+rm_by_price_band: eligible / removed sum to the summary,3170427/1296885,3170427/1296885,PASS
+rm_by_category: eligible / removed sum to the summary,3170427/1296885,3170427/1296885,PASS
+rm_by_brand: eligible / removed sum to the summary,3170427/1296885,3170427/1296885,PASS
+leakage: valued + excluded = abandoned pairs,2402465,2402465,PASS
+leakage: values non-negative (cart and latest price),True,True,PASS
+lk_by_price_band: cart-price and latest-price leakage sum to the total (exact),12951064.86/13233563.12,12951064.86/13233563.12,PASS
+lk_by_category: cart-price and latest-price leakage sum to the total (exact),12951064.86/13233563.12,12951064.86/13233563.12,PASS
+lk_by_brand: cart-price and latest-price leakage sum to the total (exact),12951064.86/13233563.12,12951064.86/13233563.12,PASS
+lk_by_month: cart-price and latest-price leakage sum to the total (exact),12951064.86/13233563.12,12951064.86/13233563.12,PASS
+leakage: bought-after-window value <= total leakage,True,True,PASS
+Day 4: category top-10 segments identical,"['1487580005092295511', '1487580005268456287', '1487580005595612013', '1487580006300255120', '1487580006317032337', '1487580006350586771', '1487580008246412266', '1487580009051717646', '1487580013950664926', '1602943681873052386']","['1487580005092295511', '1487580005268456287', '1487580005595612013', '1487580006300255120', '1487580006317032337', '1487580006350586771', '1487580008246412266', '1487580009051717646', '1487580013950664926', '1602943681873052386']",PASS
+Day 4: brand top-10 segments identical,"['cnd', 'estel', 'grattol', 'ingarden', 'irisk', 'jessnail', 'masura', 'runail', 'strong', 'uno']","['cnd', 'estel', 'grattol', 'ingarden', 'irisk', 'jessnail', 'masura', 'runail', 'strong', 'uno']",PASS
+Day 5: products per price band identical,band_1=10148 band_2=11369 band_3=7598 band_4=11453 band_5=10091 no valid price=769,band_1=10148 band_2=11369 band_3=7598 band_4=11453 band_5=10091 no valid price=769,PASS
+Day 5: users with a cart = Day 5 user funnel,338112,338112,PASS
+Day 6.1 measurements: first carts and converted-by-data-end (unit B),3597742/917467,3597742/917467,PASS
+rates: valid per user (0 <= numerator <= denominator),[],[],PASS
+bootstrap: all-ones weights reproduce the exact totals,True,True,PASS
+bootstrap: first batch identical when re-run with the same seed,True,True,PASS
+bootstrap: no failed replicates,0,0,PASS
+"bootstrap: CI bounds finite, low <= high, within [0, 1]",0,0,PASS
+comparisons: log10 p valid; BH-adjusted >= raw,0,0,PASS
+comparisons: 'meaningful' = BH-significant AND |difference| >= 1 pp,0,0,PASS
+report: no p-value displayed as zero,0,0,PASS
+point estimate = SQL table: abandonment_rate,75.7773,75.7773,PASS
+point estimate = SQL table: removal_rate,40.9057,40.9057,PASS
+point estimate = SQL table: conversion_if_removed,6.9773,6.9773,PASS
+point estimate = SQL table: conversion_if_not_removed,36.1601,36.1601,PASS
+point estimate = SQL table: conversion_after_removal,6.4194,6.4194,PASS

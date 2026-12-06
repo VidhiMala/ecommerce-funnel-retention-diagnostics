@@ -1,0 +1,7 @@
+price_band_order,price_band,valued_pairs,leakage_at_cart_price,share_of_leakage_pct,leakage_at_latest_price
+1,band_1,741971,939309.38,7.2528,962645.29
+2,band_2,621774,1904446.38,14.7049,1952876.93
+3,band_3,404333,1901169.89,14.6796,1942968.6
+4,band_4,362457,2484671.71,19.1851,2547207.31
+5,band_5,268474,5721467.5,44.1776,5827864.99
+6,no valid price,0,,,

@@ -1,0 +1,5 @@
+unit,scope,converted_carts,p25_hours,p50_hours,p75_hours,p90_hours,p95_hours,p99_hours
+cart events (unit A),all converters (censoring-biased),1306733,0.196,0.759,22.251,161.314,366.42,1127.813
+cart events (unit A),"carts with longest-window follow-up, converted within it",739570,0.213,0.858,24.152,182.588,407.165,1026.505
+first cart per user x product (unit B),all converters (censoring-biased),917467,0.232,0.864,23.088,166.321,377.307,1153.568
+first cart per user x product (unit B),"carts with longest-window follow-up, converted within it",529716,0.251,0.988,25.158,189.834,417.202,1029.389

@@ -1,0 +1,2 @@
+removal_rows,raw_removal_events,with_earlier_or_same_time_cart,without_any_earlier_cart_in_data,without_cart_in_first_7_days,purchased_same_product_after_removal,p50_hours_cart_to_removal,p90_hours_cart_to_removal
+2385211,3167270,2045690,339521,49435,186370,1.444,399.167

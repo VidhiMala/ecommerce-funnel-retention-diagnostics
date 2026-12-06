@@ -1,0 +1,3 @@
+unit,carts,with_session,converted_by_data_end,converted_by_data_end_pct,only_same_second_purchase_not_counted,with_earlier_purchase_not_counted,cart_price_not_valid
+cart events (unit A),4534153,4531567,1306733,28.8198,0,87178,5916
+first cart per user x product (unit B),3597742,3595867,917467,25.5012,0,2843,5491

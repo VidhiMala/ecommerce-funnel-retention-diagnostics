@@ -1,0 +1,2 @@
+abandoned_pairs,valued_pairs,leakage_at_cart_price,leakage_at_latest_price,excluded_pairs_nonvalid_cart_price,excluded_value_nonvalid_cart_price,valued_pairs_bought_after_window,value_bought_after_window_at_cart_price,mean_value_per_valued_pair,converted_within_window_value_at_cart_price
+2402465,2399009,12951064.86,13233563.12,3456,0.0,51161,241150.27,5.3985,3791459.6
