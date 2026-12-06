@@ -43,7 +43,7 @@ Every day ends with commit + push and an update to Status below. **Real data fir
 | 4 | Nov 24–27 | SQL 01–04: KPIs and trends, top categories/brands | ✅ real data 47/47 (33d4f57) |
 | 5 | Nov 27–Dec 6 | SQL 05–08: session/user funnels, chronological funnel, cross-session recovery, monthly, segment funnels; user-clustered bootstrap | ✅ real data 63/63 (0f8642e); findings `reports/day05_findings.md` |
 | 6 | Dec 7–8 | Measure cart → purchase delay and duplicate-copy semantics (read-only) → decide abandonment window and leakage valuation → SQL 09–11: cart abandonment, revenue leakage, differentiating analysis (1A / 1B) | ✅ real data 51/51 (01c89d2); findings `reports/day06_findings.md` |
-| 7 | Dec 9–10 | SQL 12–16: cohort retention, repeat purchase, RFM segments + profiles | code ✅ (synthetic); real-data run next |
+| 7 | Dec 9–10 | SQL 12–16: cohort retention, repeat purchase, RFM segments + profiles | ✅ real data 41/41 (00c62a6); findings `reports/day07_findings.md` |
 | 8 | Dec 11–12 | Propensity model: features, time split, logistic vs gradient boosting, calibration, importance | |
 | 9 | Dec 13 | Bootstrap CIs on recovery; export tables; Excel what-if model; reconciliation check | |
 | 10 | Dec 14–15 | Power BI 4-page dashboard | |
@@ -107,7 +107,9 @@ Every day ends with commit + push and an update to Status below. **Real data fir
 - [x] **Day 6 closed 2026-12-06.** Findings: `reports/day06_findings.md` (observed / derived / interpretation labels; hypotheses for the Day 11 A/B plan, not recommendations; value at risk is an upper bound).
 - [x] Day 7 plan approved 2026-12-06: D7-1 buyer = user with ≥1 valid purchase, occasion = purchasing session (A2), value = A1; D7-2 first-observed purchase cohorts (left-censored); D7-3 censoring-aware repeat grid 7/14/30/60 d; D7-4 tie-safe quintiles for R and M, F = 1/2/3/4+; D7-5 six segments (Champions, Loyal, Potential Loyal, Recent One-time, At Risk, Lost; rules in `docs/metric_definitions.md` §3d). **1B and E1 formally deferred** (documented limitations). No CLV, clustering or churn modelling.
 - [x] Day 7 code (Claude, synthetic data only): `sql/12`–`16`, `src/retention.py` (41 validations incl. Day 4 buyers / sessions / revenue / monthly buyers and Day 5 bands; independent Python recomputation of scores and segments; publishes only if all pass), pipeline step `retention`, `tests/test_retention.py` (hand-worked fixture: ties in M, 7-day boundary ±1 s, same-second second session, price-0 non-buyer, censored buyer, all six segments). Suite 127 pass + 16 real-data skips. Full-scale synthetic (606,405 buyers): 41/41, 6–27 s, peak 0.93 GB, two runs byte-identical.
-- [ ] Day 7 user run: `python -m src.retention` → push `reports/day07_retention_report.md` + `reports/day07_retention/` → Claude verifies → `reports/day07_findings.md` (choose the headline repeat window) → Day 7 closed.  ← **NEXT**
+- [x] Day 7 user run (commit 00c62a6, pushed by the user 2026-12-06): retention **41/41** incl. Day 4 (buyers, A2, A1, monthly buyers) and Day 5 (price bands) reconciliation. Claude cross-checked every CSV (segments, F groups, R×F grid and band mix sum to 92,652 / 5,141,266.90; purchase rows = 1,044,133; returning buyers = retention cells; top-3 categories reconcile to Day 4): month-1 retention 18.49% / 9.78% / 8.52% (Oct/Nov/Dec cohorts, both steps meaningful); repeat 7/14/30/60 d = 5.28 / 8.32 / **14.06** / 22.96% (eligible 87,242 / 82,561 / 72,496 / 53,803); one-time buyers 79.94% of buyers, 54.58% of revenue; Champions 5.39% / 20.67%; Recent One-time 43.59% / 29.68%; Lost 36.35% / 24.90%.
+- [x] **Day 7 closed 2026-12-06.** Findings: `reports/day07_findings.md`. Headline repeat window: **30 days** (observed median days to second purchase 20.2; 78.25% of buyers eligible; 60 d covers only Oct–Nov + early Dec first purchases). Hypotheses H1–H3 recorded for the Day 11 A/B plan.
+- [ ] Day 8: propensity model. Present the plan (features, time-based split, target, models, calibration, metrics) for user approval before writing code; no threshold or definition assumed.  ← **NEXT**
 
 ## Conversation log (key points, newest last)
 - **2026-11-15:**
@@ -150,3 +152,4 @@ Every day ends with commit + push and an update to Status below. **Real data fir
 
 - **2026-12-06:** user pushed the Day 6 real outputs (01c89d2). Claude verified every figure against the CSVs and wrote `reports/day06_findings.md`. Day 6 closed. Day 7 not started.
 - **2026-12-06:** Day 7 decisions D7-1..D7-5 approved; 1B and E1 deferred. SQL 12–16, retention runner, tests and docs §3d built on synthetic data and pushed; waiting for the user's real-data run.
+- **2026-12-06:** user pushed the Day 7 real outputs (00c62a6). Claude verified every CSV and wrote `reports/day07_findings.md` (30-day headline repeat window). Day 7 closed. Day 8 not started.

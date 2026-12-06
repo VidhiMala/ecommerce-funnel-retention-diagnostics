@@ -1,6 +1,6 @@
 # E-commerce Funnel & Retention Diagnostics
 
-> 🚧 Work in progress (Day 7 of 12). Executive summary will be added once the analysis is complete.
+> 🚧 Work in progress: Days 1–7 complete on real data; Day 8 (purchase-propensity model) next. Executive summary will be added once the analysis is complete.
 
 End-to-end analysis of real e-commerce clickstream data (REES46 cosmetics store, Oct 2019 – Jan 2020):
 conversion funnel, cart abandonment, cohort retention, RFM segmentation, purchase-propensity modelling,
@@ -82,7 +82,8 @@ Tests on real data skip automatically when the cleaned data isn't present.
 | `reports/day06_abandonment_report.md` | Day 6 results, confidence intervals, tests and validations (51/51 on real data) |
 | `reports/day06_findings.md` | Day 6 findings: abandonment, conversion timing, value at risk, price bands, removals, hypotheses to test, limitations |
 | `sql/12`–`sql/16`, `src/retention.py` | First-observed purchase cohorts and retention, censoring-aware repeat purchase, tie-safe RFM scores, six RFM segments and their profiles |
-| `reports/day07_retention_report.md` | Day 7 results, confidence intervals, tests and validations *(after the real-data run)* |
+| `reports/day07_retention_report.md` | Day 7 results, confidence intervals, tests and validations (41/41 on real data) |
+| `reports/day07_findings.md` | Day 7 findings: cohort retention, 30-day repeat rate, six RFM segments and their revenue, hypotheses to test, limitations |
 
 ## Data
 REES46 eCommerce events, cosmetics shop — Kaggle: `mkechinov/ecommerce-events-history-in-cosmetics-shop`.
