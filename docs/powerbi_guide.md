@@ -392,6 +392,14 @@ This regenerates `powerbi/data` and `powerbi/model`, and refuses to publish if a
 
 `powerbi/model/power_query.m` records the commit whose `powerbi/data/` the dashboard loads. The commit is also recorded in `CLAUDE.md` (Day 10 status).
 
+**Current data commit:** `25b76079dbf8daac6acaf5d3e831c1b4794c2c83` (short `25b7607`). Set `DataRoot` to:
+
+```
+https://raw.githubusercontent.com/VidhiMala/ecommerce-funnel-retention-diagnostics/25b76079dbf8daac6acaf5d3e831c1b4794c2c83/powerbi/data/
+```
+
+If `powerbi/data/` is ever regenerated with different contents, commit it, rerun `python -m src.powerbi_export --commit <new hash>`, update this section and `DataRoot`, refresh, and rerun the 96 checks.
+
 ## 11. Troubleshooting
 
 | Symptom | Fix |
