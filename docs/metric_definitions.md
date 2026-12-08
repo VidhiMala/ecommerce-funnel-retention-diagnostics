@@ -328,7 +328,7 @@ Implemented in `sql/12_cohort_retention.sql`–`sql/16_segment_profiles.sql` and
 | `segment_profiles`, `segment_price_band_mix`, `segment_top_categories` | Per segment: AOV proxy, purchase rows per session, products, revenue mix by price band, top 3 categories |
 | `rates_with_ci.csv`, `comparisons.csv` | Wilson CIs for retention cells and repeat windows; month-1 retention tests |
 
-## 3e. Day 8 purchase-propensity model (approved 2026-12-06, D8-1..D8-8 + user safeguards)
+## 3e. Day 8 purchase-propensity model ✅ (approved 2026-12-06, D8-1..D8-8 + user safeguards)
 
 Implemented in `sql/17_propensity_population.sql`, `sql/18_propensity_features.sql` and `src/propensity.py` (pipeline step `propensity`). Code tested on synthetic data only; real-data results come from the user's run.
 
