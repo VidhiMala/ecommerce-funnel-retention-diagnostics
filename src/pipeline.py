@@ -2,7 +2,7 @@
 pipeline.py - one command to rebuild every output from the raw CSVs, in order.
 
     python -m src.pipeline                     # verify -> audit -> clean -> kpis -> funnel
-                                               #   -> measure06 -> abandonment -> retention -> propensity
+                                               #   -> measure06 -> abandonment -> retention -> propensity -> recovery
     python -m src.pipeline --steps clean       # run selected steps only
 
 Steps stop the pipeline on the first failure. Later days add steps here
@@ -16,7 +16,7 @@ import sys
 import time
 from typing import Callable
 
-from src import abandonment, audit_raw, clean, day06_measure, funnel, kpis, manifest, propensity, retention
+from src import abandonment, audit_raw, clean, day06_measure, funnel, kpis, manifest, propensity, recovery, retention
 
 
 def step_verify() -> bool:
@@ -87,10 +87,20 @@ def step_propensity() -> bool:
     return True
 
 
+def step_recovery() -> bool:
+    """Day 9 recovery scenarios + Excel what-if workbook (reconciles with the Day 4, 6 and 8 outputs)."""
+    try:
+        recovery.main([])
+    except SystemExit as e:  # recovery.main exits non-zero on validation failure
+        return e.code in (None, 0)
+    return True
+
+
 STEPS: dict[str, Callable[[], bool]] = {"verify": step_verify, "audit": step_audit, "clean": step_clean,
                                         "kpis": step_kpis, "funnel": step_funnel,
                                         "measure06": step_measure06, "abandonment": step_abandonment,
-                                        "retention": step_retention, "propensity": step_propensity}
+                                        "retention": step_retention, "propensity": step_propensity,
+                                        "recovery": step_recovery}
 
 
 def run(steps: list[str]) -> int:

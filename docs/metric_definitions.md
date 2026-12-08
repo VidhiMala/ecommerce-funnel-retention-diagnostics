@@ -373,6 +373,70 @@ Implemented in `sql/17_propensity_population.sql`, `sql/18_propensity_features.s
 | `test_deciles` | Test carts by score decile: later-purchase rate, mean prediction, lift, cumulative capture, cart value (bought / not bought) |
 | `lr_coefficients`, `permutation_importance`, `partial_dependence` | Logistic coefficients and odds ratios; PR-AUC drop when each raw feature is shuffled (validation); mean prediction over a feature grid for the top 3 |
 
+## 3f. Day 9 cart-recovery scenarios and Excel what-if model ✅ (approved 2026-12-08, D9-1..D9-11 with the user's modifications)
+
+Implemented in `sql/19_recovery_base.sql`, `src/recovery.py` (pipeline step `recovery`) and `src/recovery_workbook.py` (builds `excel/recovery_what_if.xlsx`). Code tested on synthetic data only; real-data results come from the user's run.
+
+**Three kinds of figures are kept apart everywhere:** OBSERVED (counts and values from the data, with whole-user bootstrap CIs that cover sampling only) · ASSUMPTION (hypothetical, editable) · DERIVED (arithmetic combining the two). **Recovered revenue is hypothetical, never actual or forecast revenue.** Purchase propensity (Day 8) is never used to claim a reminder effect.
+
+### Decisions (user, 2026-12-08)
+| # | Decision |
+|---|---|
+| D9-1 | A reminder becomes **due at cart + 1 hour** (the Day 8 scoring time), for **Day 6 eligible first carts** (first cart per user × product, complete 14-day follow-up) **not bought by then**. "By" = at or before. |
+| D9-2 | Carts whose product was **removed by the due time are excluded** (removal at or before it). |
+| D9-3 | **Recovery = incremental purchases among otherwise-abandoned contacted carts.** Contacted carts bought later anyway (within 14 days, no reminder in the data) are reported separately and **never counted as recovered**; they still receive the message and any discount. One rate for every price band; recovered carts valued at cart-time price (an upper bound, as Day 6). |
+| D9-4 | Hypothetical recovery rates **1% / 3% / 5%** (conservative / moderate / optimistic); sensitivity grid 0.5%–10%. |
+| D9-5 | **Recovered carts are the primary unit** (a cart = one product). **Purchasing-session equivalents** = recovered carts ÷ products per purchasing session (Day 4: valid purchase events ÷ A2 purchasing sessions) are shown separately as a **rough proxy, not orders**: a purchasing session is not a confirmed order. |
+| D9-6 | **Message unit.** Primary: **daily bundle**. Switch: **per cart**. Rules below; the SQL message count and every scenario use the same definition. |
+| D9-7 | Cost per message **0.01**, discount **0%**, gross margin **30%**: **illustrative assumptions**, labelled hypothetical, editable in Excel; sensitivity grids rate × cost, rate × discount, rate × margin. |
+| D9-8 | Observed window only (carts 1 Oct 2019 – 17 Jan 2020); **no annualising**. |
+| D9-9 | Day 8 test deciles appear as a **test-period illustration only** (sheet `Targeting_Illustration`); they feed no scenario. |
+| D9-10 | Power BI exports on Day 10. |
+| D9-11 | The workbook is committed (aggregates only; no row-level data). |
+
+### D9-6 operational logic: one reminder per user per UTC day
+1. Each eligible first cart has its own **due time = cart + 1 h**. It is a **candidate** if, at its due time, it was neither bought (valid purchase of the same user × product) nor removed. This keeps the 1-hour eligibility rule per cart.
+2. **Grouping:** a user's candidates are grouped by the **UTC calendar day of their due time** (not of the cart time: a cart at 23:30 is due at 00:30 the next day and joins that day's message).
+3. **One message per group, sent at the group's latest due time.** Every listed cart is therefore at least 1 hour old; the newest exactly 1 hour; earlier carts wait up to < 24 h (reported in `rc_bundle_profile`).
+4. **Content re-check at send:** a candidate bought or removed between its own due time and the send time (at or before the send) is dropped from the message; its outcome is already known. The latest-due candidate cannot be dropped, so every message lists ≥ 1 cart.
+5. **Message count** = number of (user, due day) groups. For segment tables each listed cart carries 1/k of its message (k = carts listed), so shares add up to whole messages.
+6. **Per cart (switch):** every candidate gets its own message at its due time; messages = candidates.
+
+### Scenario formulas (identical in Python and Excel)
+Observed bases of a policy (or band): A = abandoned contacted carts, O = contacted carts bought later anyway, V = value of A at cart price, VO = value of O, M = messages. Assumptions: r = recovery rate, c = cost per message, d = discount rate, m = gross margin.
+
+| Output | Formula |
+|---|---|
+| Recovered carts (primary) | r × A |
+| Purchasing-session equivalent (proxy) | r × A ÷ products per purchasing session |
+| Recovered revenue (hypothetical) | r × V |
+| Implied uplift on carts bought anyway (plausibility) | r × A ÷ O |
+| Share of total estimated revenue (plausibility) | r × V ÷ A1 revenue (Oct–Jan) |
+| Message cost / discount cost / total cost | c × M / d × (VO + r × V) / sum |
+| Gross margin on recovered / net contribution | m × r × V / m × r × V − total cost |
+| Return on cost / cost per recovered cart | net ÷ total cost / total cost ÷ (r × A) |
+| Break-even recovery rate | (c × M + d × VO) ÷ ((m − d) × V), when m > d |
+
+CIs: whole-user Poisson bootstrap (B = 1,000, seed 20191001) of the observed bases; scenario CIs at the default assumptions are percentiles of the same replicates and cover **sampling only**, never the assumptions.
+
+### Validation (any failure stops `src/recovery.py`; no CSV and no workbook is published)
+- **SQL (sql/19):** parameters (1 h, 14 d); partition eligible = bought in the first hour + removed in it + candidates; per cart: contacted = candidates = messages; bundle: listed = candidates − dropped, message shares = message count, every message lists ≥ 1 cart, send = last due time of the day, every listed cart ≥ 1 h old and waits < 24 h, no listed cart bought or removed by send; **send times and listed flags recomputed independently** (group then join, timestamps); contacted = bought later + abandoned; base table sums to totals; bundle ≤ per cart; **the 1-hour partition recomputed from the events** independently of sql/09.
+- **Reconciliation:** Day 6 of this run (eligible, conversions within 1 hour, abandoned, converted − within 1 hour, value at risk in cents, by band and month); published Day 6 (`reports/day06_abandonment/`), Day 8 (`pm_population`: scored = candidates + removed in the hour; bought later) and Day 4 (`kpi_overview`: valid purchases, purchasing sessions, revenue).
+- **Derived:** totals = sum over bands (independent aggregation path); net = 0 at the break-even rate; caps; monotonicity; recovery applied to abandoned carts only; bootstrap (weights = 1 reproduce totals, fixed-seed reproducibility, finite CIs, point estimates = SQL).
+- **Workbook:** lint (no hard-coded numbers in formulas except 0 and 1, every defined name resolves, every input used, no error values or absolute paths, HYPOTHETICAL banner on every model sheet, inputs unlocked and data sheets protected). When LibreOffice is installed, the workbook is **recalculated headless for both policies**: no error values, the Checks sheet reads ALL CHECKS PASS, every scenario output equals Python. Without LibreOffice the recalculation is reported as skipped; open the workbook in Excel and check the Checks sheet.
+- The workbook's own **Checks** sheet repeats the internal identities and the Day 6 reconciliation (always on) and compares every scenario, band and grid cell with Python's value at the default inputs (marked SKIPPED once an input is changed).
+
+### Day 9 output column dictionary (`reports/day09_recovery/`)
+| File | Content |
+|---|---|
+| `rc_population` | Eligible → bought in the first hour / removed in it (bought later, abandoned, value) → candidates → bundle drops, listed carts, messages, users |
+| `rc_totals`, `rc_base` | Observed bases per policy (contacted, bought later anyway, abandoned, abandoned with a valid price, values, messages, users); the same by cart month × price band |
+| `rc_bundle_profile`, `rc_reference` | Carts per message and waits; products per purchasing session, A1 revenue, eligible cart dates, window, Day 6 totals of this run |
+| `assumptions` | Every hypothetical input and grid axis, labelled |
+| `scenarios`, `scenarios_by_band` | Every output above per policy × scenario (× price band) at the default assumptions |
+| `sens_rate_x_cost`, `sens_rate_x_discount`, `sens_rate_x_margin` | Net contribution and break-even rate over each grid, both policies |
+| `base_ci`, `scenario_ci` | Bootstrap 95% CIs of the bases (all bands and per band) and of recovered carts / revenue, total cost and net contribution |
+
 ## 4. Cart abandonment window ✅ decided 2026-12-06: W2 with N = 14 days, unit = first cart (§3c)
 
 *Kept for the record: the options as presented on 2026-11-18.*
@@ -404,6 +468,7 @@ So "cart without purchase in the same session" will overstate abandonment by an 
 ## Change log
 | Date | Change |
 |---|---|
+| 2026-12-08 | Day 9 decisions D9-1..D9-11 approved with modifications (D9-5: recovered carts primary, purchasing-session equivalents a rough proxy, never orders; D9-6: one reminder per user per UTC due day, sent at the day's last due time, content re-checked at send). §3f added. |
 | 2026-12-06 | Day 8 decisions D8-1..D8-8 and the user's safeguards approved; §3e added (abandoned-cart propensity scored 1 hour after carting, chronological split with gaps, point-in-time features, LR vs boosting with the 0.01 PR-AUC rule, validation-only calibration and threshold, single test evaluation, whole-user bootstrap). |
 | 2026-12-06 | Day 7 decisions D7-1..D7-5 approved; §3d added (first-observed purchase cohorts, censoring-aware repeat grid, tie-safe RFM scores, six segments). 1B and E1 formally deferred (documented limitations). |
 | 2026-12-06 | Real-data review: `conversion_if_removed` mixes purchase-before and purchase-after removal. Added `rm_purchase_order`, `conversion_after_removal` (bootstrap CI) and the family `removal:conversion_ordered`; 51 validations. Existing outputs unchanged (byte-identical on the full-scale synthetic set). |
