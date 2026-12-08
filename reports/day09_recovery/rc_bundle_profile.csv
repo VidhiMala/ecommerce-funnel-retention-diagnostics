@@ -1,0 +1,2 @@
+messages,mean_carts_per_message,p50_carts_per_message,p90_carts_per_message,max_carts_per_message,single_cart_messages_pct,listed_carts_sent_at_own_due_time_pct,p50_wait_hours,p90_wait_hours,max_wait_hours
+431396,4.6402,2,10,1275,41.181,21.5711,0.0914,1.5714,23.9433

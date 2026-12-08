@@ -1,0 +1,2 @@
+valid_purchase_events,purchasing_sessions,products_per_purchasing_session,est_revenue_all_months,first_eligible_cart_utc,last_eligible_cart_utc,window_days,send_delay_s,day6_eligible,day6_within_1_hour,day6_abandoned,day6_value_at_risk
+1044133,126503,8.25382,5141266.9,2019-10-01,2020-01-17 23:59:30,14,3600,3170427,420487,2402465,12951064.86

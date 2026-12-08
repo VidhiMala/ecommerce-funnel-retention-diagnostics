@@ -1,0 +1,12 @@
+assumption,value,kind,meaning
+recovery_rate_conservative,0.01,hypothetical,incremental share of otherwise-abandoned contacted carts bought because of the reminder
+recovery_rate_moderate,0.03,hypothetical,incremental share of otherwise-abandoned contacted carts bought because of the reminder
+recovery_rate_optimistic,0.05,hypothetical,incremental share of otherwise-abandoned contacted carts bought because of the reminder
+cost_per_message,0.01,hypothetical,cost of sending one reminder (dataset currency); no cost data in the dataset
+discount_rate,0.0,hypothetical,"discount on every purchase after a reminder, incl. carts bought anyway"
+gross_margin,0.3,hypothetical,gross margin on recovered revenue; no margin data in the dataset
+primary_message_policy,daily_bundle,decision (D9-6),"daily bundle: one message per user per UTC due day, sent at that day's last due time"
+grid_recovery_rate,0.005 | 0.01 | 0.02 | 0.03 | 0.04 | 0.05 | 0.075 | 0.1,sensitivity grid,values shown in the sensitivity tables
+grid_cost_per_message,0 | 0.001 | 0.005 | 0.01 | 0.02 | 0.05,sensitivity grid,values shown in the sensitivity tables
+grid_discount_rate,0 | 0.05 | 0.1,sensitivity grid,values shown in the sensitivity tables
+grid_gross_margin,0.2 | 0.3 | 0.4 | 0.5 | 0.6,sensitivity grid,values shown in the sensitivity tables

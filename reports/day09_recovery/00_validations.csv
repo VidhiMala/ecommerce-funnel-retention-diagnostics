@@ -1,0 +1,47 @@
+validation,expected,actual,result
+parameters: reminder due 1 hour after the cart; 14-day window = Day 6 window,3600/14,3600/14,PASS
+partition: eligible = bought within the first hour + removed within it + reminder candidates,3170427,3170427,PASS
+per-cart policy: contacted carts = reminder candidates; messages = contacted carts,2107946/2107946.000000,2107946/2107946.000000,PASS
+daily bundle: listed carts = candidates - bought before send - removed before send,2001751,2001751,PASS
+daily bundle: contacted carts = listed carts,2001751,2001751,PASS
+daily bundle: message shares add up to whole messages (one per user x UTC due day),431396.000000,431396.000000,PASS
+message allocation (exact decimals): every bundle message sums to exactly 1; segment sums = policy totals exactly,"0/0/DECIMAL(38,18)","0/0/DECIMAL(38,18)",PASS
+daily bundle: every message lists >= 1 cart,0,0,PASS
+"daily bundle: send time = the last due time of the user's UTC day; every cart waits [0, 24 h) and is >= 1 hour old",0,0,PASS
+daily bundle: no listed cart was bought or removed by its send time,0,0,PASS
+daily bundle: send times and listed flags = independent group-then-join computation (method B),0,0,PASS
+daily_bundle: contacted carts = bought later anyway + abandoned,2001751,2001751,PASS
+daily_bundle: the base table (month x band) sums to the policy totals,2001751.000000/312279.000000/1689472.000000/9109375.250000/1419098.740000/431396.000000,2001751.000000/312279.000000/1689472.000000/9109375.250000/1419098.740000/431396.000000,PASS
+daily_bundle: valued abandoned carts <= abandoned carts; all counts and values >= 0,0,0,PASS
+per_cart: contacted carts = bought later anyway + abandoned,2107946,2107946,PASS
+per_cart: the base table (month x band) sums to the policy totals,2107946.000000/324624.000000/1783322.000000/9566056.830000/1474236.750000/2107946.000000,2107946.000000/324624.000000/1783322.000000/9566056.830000/1474236.750000/2107946.000000,PASS
+per_cart: valued abandoned carts <= abandoned carts; all counts and values >= 0,0,0,PASS
+daily bundle: contacted carts <= per-cart contacted carts (bundling only drops carts),True,True,PASS
+method B (independent of sql/09): eligible / bought in the first hour / removed in it / bought later / abandoned,3170427/420487/641994/324624/1783322,3170427/420487/641994/324624/1783322,PASS
+Day 6 (this run): eligible first carts,3170427,3170427,PASS
+Day 6 (this run): bought within the first hour = conversions within 1 hour,420487,420487,PASS
+Day 6 (this run): abandoned = per-cart abandoned + removed-within-the-hour abandoned,2402465,2402465,PASS
+Day 6 (this run): converted - within 1 hour = per-cart bought later + removed-then-bought-later,347475,347475,PASS
+Day 6 (this run): value at risk = per-cart abandoned value + removed abandoned value (cents),1295106486,1295106486,PASS
+Day 6 (this run): abandoned value by price band and by month = Day 6 leakage tables (cents),0,0,PASS
+Day 6 published: eligible / within 1 hour / abandoned / value at risk,3170427/420487/2402465/12951064.86,3170427/420487/2402465/12951064.86,PASS
+Day 8 published: scored carts = candidates + removed within the hour; bought later = per-cart + removed-then-bought,2749940/347475,2749940/347475,PASS
+Day 4 published: valid purchase events / purchasing sessions / estimated revenue,1044133/126503/5141266.90,1044133/126503/5141266.90,PASS
+scenarios: totals = sum over price bands (independent aggregation path; relative difference < 1e-9),True,True,PASS
+break-even: net contribution at the break-even rate = 0,True,True,PASS
+caps: recovered carts <= abandoned contacted carts; recovered revenue <= their value,True,True,PASS
+monotonic: revenue rises with the recovery rate; net falls as the message cost rises,True,True,PASS
+recovery applies to abandoned carts only (carts bought anyway are never counted as recovered),True,True,PASS
+bootstrap: all weights = 1 reproduces the observed totals (float64; relative 1e-12),True,True,PASS
+bootstrap: replicates reproducible with the fixed seed,True,True,PASS
+bootstrap: base CIs finite and low <= high,0,0,PASS
+bootstrap: scenario CIs finite and low <= high,0,0,PASS
+bootstrap: point estimates = SQL totals,True,True,PASS
+bootstrap: band point estimates = band totals,True,True,PASS
+bootstrap precision: first batch of replicates = exact integer recomputation (money in cents) to within half a cent,True,True,PASS
+workbook lint: no hard-coded numbers in formulas (except 0 and 1),[],[],PASS
+workbook lint: every defined name points to an existing sheet,[],[],PASS
+workbook lint: every input is used by a formula,[],[],PASS
+workbook lint: no error values and no absolute paths,[]/[],[]/[],PASS
+workbook lint: every model sheet carries the HYPOTHETICAL banner,True,True,PASS
+"workbook lint: inputs unlocked, data and model sheets protected",True,True,PASS
