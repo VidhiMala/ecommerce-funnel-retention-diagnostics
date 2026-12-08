@@ -1,0 +1,10 @@
+funnel_key,unit,method,stage_order,stage,count,conversion_from_previous,dropoff_from_previous,conversion_from_first_stage
+Sessions · nested (presence),session,nested,1,view,3411359,,,1.000
+Sessions · nested (presence),session,nested,2,view + cart,642898,0.188458,0.811542,0.188458
+Sessions · nested (presence),session,nested,3,view + cart + valid purchase,86873,0.135127,0.864873,0.025466
+Sessions · chronological,session,chronological,1,view,3411359,,,1.000
+Sessions · chronological,session,chronological,2,cart at or after first view,591848,0.173493,0.826507,0.173493
+Sessions · chronological,session,chronological,3,valid purchase at or after that cart,82330,0.139107,0.860893,0.024134
+Users · nested (presence),user,nested,1,view,1306315,,,1.000
+Users · nested (presence),user,nested,2,view + cart,304151,0.232831,0.767169,0.232831
+Users · nested (presence),user,nested,3,view + cart + valid purchase,87623,0.28809,0.71191,0.067076

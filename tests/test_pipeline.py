@@ -28,7 +28,7 @@ def test_main_orders_steps_and_rejects_unknown(monkeypatch):
 
 def test_step_order_and_failure_propagation(monkeypatch):
     assert list(pipeline.STEPS) == ["verify", "audit", "clean", "kpis", "funnel", "measure06", "abandonment", "retention", "propensity",
-                                   "recovery"]
+                                   "recovery", "powerbi"]
 
     def failing(argv):
         raise SystemExit("validation FAILED")

@@ -1,0 +1,4 @@
+step_order,step,carts,kind
+1,Eligible first carts,3170427,observed
+2,Bought within 1 hour (no reminder needed),-420487,observed
+3,Removed within 1 hour (excluded),-641994,observed

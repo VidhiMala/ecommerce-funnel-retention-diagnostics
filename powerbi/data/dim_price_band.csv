@@ -1,0 +1,7 @@
+band_order,band_key,products,min_median_price,max_median_price,band_short,band_label
+1,band_1,10148,0.05,2.29,Band 1,Band 1: 0.05–2.29
+2,band_2,11369,2.3,3.97,Band 2,Band 2: 2.3–3.97
+3,band_3,7598,3.98,5.54,Band 3,Band 3: 3.98–5.54
+4,band_4,11453,5.56,9.51,Band 4,Band 4: 5.56–9.51
+5,band_5,10091,9.52,327.78,Band 5,Band 5: 9.52–327.78
+6,no valid price,769,,,No valid price,No valid price

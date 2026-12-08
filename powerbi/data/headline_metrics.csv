@@ -1,0 +1,59 @@
+metric_id,page,label,value,ci_low,ci_high,unit,kind,period_key,caveat,source
+observed_revenue,1,Observed revenue,5141266.9,,,money,observed,dataset,"Observed revenue = sum of positive purchase prices, one unit per purchase row (the data has no quantity column). Currency as in source data.",day04_kpis/kpi_overview.csv : est_revenue
+visitors,1,Visitors,1341499,,,count,observed,dataset,Distinct users with any event.,day04_kpis/kpi_overview.csv : visitors
+buyers,1,Buyers,92652,,,count,observed,dataset,Distinct users with ≥1 valid purchase.,day04_kpis/kpi_overview.csv : buyers
+sessions,1,Sessions,3614959,,,count,observed,dataset,,day04_kpis/kpi_overview.csv : sessions
+purchasing_sessions,1,Purchasing sessions,126503,,,count,observed,dataset,"Purchasing sessions are not orders: the data has no order ID, so a session with ≥1 valid purchase is used as a proxy.",day04_kpis/kpi_overview.csv : purchasing_sessions
+valid_purchase_events,1,Valid purchase events,1044133,,,count,observed,dataset,Purchase rows with a positive price.,day04_kpis/kpi_overview.csv : valid_purchase_events
+revenue_per_purchasing_session,1,Revenue per purchasing session,40.64,,,money,derived,dataset,"Observed revenue ÷ purchasing sessions. Not an average order value. Purchasing sessions are not orders: the data has no order ID, so a session with ≥1 valid purchase is used as a proxy.",day04_kpis/kpi_overview.csv : aov_proxy
+session_conversion,1,Session conversion,0.03499431113879853,0.03448455767489412,0.03547466314894479,fraction,derived,dataset,Purchasing sessions ÷ sessions. 95% CI: user-clustered bootstrap.,day05_funnel/rates_with_ci.csv : rate (metric=session_conversion)
+user_conversion,1,User conversion,0.06906602241224183,0.06866560380894275,0.06950050558250445,fraction,derived,dataset,Buyers ÷ visitors.,day05_funnel/rates_with_ci.csv : rate (metric=user_conversion)
+nonpositive_purchase_rows,6,Purchase rows with a non-positive price (excluded from revenue),92,,,count,observed,dataset,Kept and flagged in the data; reported separately.,day04_kpis/kpi_overview.csv : nonpositive_purchase_rows
+nonpositive_purchase_value,6,Their summed value (excluded from revenue),-2746.05,,,money,observed,dataset,,day04_kpis/kpi_overview.csv : nonpositive_purchase_value
+cross_session_recovery,2,Carting users who bought in a later session,0.17020835370062598,0.16892789366067926,0.17144693066210076,fraction,derived,dataset,"Ordered cross-session recovery: of carting users, the share who bought in a different, later session.",day05_funnel/rates_with_ci.csv : rate (metric=recovery_ordered_rate)
+carting_users,2,Carting users,337551,,,count,observed,dataset,,day05_funnel/recovery_summary.csv : carting_users
+ordered_cross_session_recovered,2,Users recovered in a later session,57454,,,count,observed,dataset,,day05_funnel/recovery_summary.csv : ordered_cross_session_recovered
+first_carts,3,First carts (user × product),3597742,,,count,observed,dataset,,day06_abandonment/ab_summary.csv : first_carts
+censored_carts,3,Carts with under 14 days of follow-up (not classified),427315,,,count,observed,abandonment,Censored carts are never counted as abandoned.,day06_abandonment/ab_summary.csv : censored_not_classified
+eligible_first_carts,3,Eligible first carts,3170427,,,count,observed,abandonment,,day06_abandonment/ab_summary.csv : eligible
+converted_within_window,3,Bought within 14 days,767962,,,count,observed,abandonment,"Same user and product, strictly after the cart.",day06_abandonment/ab_summary.csv : converted_within_window
+abandoned_carts,3,Abandoned carts,2402465,,,count,observed,abandonment,,day06_abandonment/ab_summary.csv : abandoned
+abandonment_rate,3,Cart abandonment rate,0.7577733220162458,0.7555068450245258,0.7602181846897613,fraction,derived,abandonment,Not bought within 14 days. 95% CI: user-clustered bootstrap.,day06_abandonment/rates_with_ci.csv : rate (metric=abandonment_rate)
+bought_after_window,3,Abandoned carts bought after day 14,51220,,,count,observed,abandonment,Counted as abandoned under the 14-day rule.,day06_abandonment/ab_summary.csv : abandoned_but_bought_after_window
+value_at_risk,3,Value at risk (cart-time price),12951064.86,,,money,observed,abandonment,Upper bound: the cart-time price of every abandoned first cart. Not lost revenue: many carts would never have been bought.,day06_abandonment/lk_summary.csv : leakage_at_cart_price
+value_at_risk_latest_price,3,Value at risk (latest valid price),13233563.12,,,money,observed,abandonment,Price sensitivity of the same carts.,day06_abandonment/lk_summary.csv : leakage_at_latest_price
+removal_rate,3,Carts removed after carting,0.4090568872899455,0.40580739275385497,0.4120586609813464,fraction,derived,abandonment,,day06_abandonment/rates_with_ci.csv : rate (metric=removal_rate)
+removed_carts,3,Removed carts,1296885,,,count,observed,abandonment,,day06_abandonment/rm_summary.csv : removed
+conversion_after_removal,3,Bought after removing,0.06419408712542266,0.06314357675613472,0.06541266887782443,fraction,derived,abandonment,"Purchase strictly after the first removal. Association, not cause.",day06_abandonment/rates_with_ci.csv : rate (metric=conversion_after_removal)
+conversion_if_not_removed,3,"Bought, never removed",0.3616006473300305,0.3579900731140938,0.3651233221486394,fraction,derived,abandonment,"Association, not cause.",day06_abandonment/rates_with_ci.csv : rate (metric=conversion_if_not_removed)
+bought_before_first_removal,3,Removed carts bought before their first removal,7732,,,count,observed,abandonment,Not counted as bought after removal.,day06_abandonment/rm_purchase_order.csv : bought_before_first_removal
+median_hours_to_purchase,3,Median time from cart to purchase (converted carts),0.741,,,hours,derived,abandonment,,day06_abandonment/ab_conversion_timing.csv : p50_hours
+converted_within_1_hour,3,Converted carts bought within 1 hour,420487,,,count,observed,abandonment,,day06_abandonment/ab_conversion_timing.csv : within_1_hour
+one_time_buyer_share,4,Buyers with one purchasing session,0.7994,,,fraction,derived,rfm_snapshot,,day07_retention/rfm_frequency_distribution.csv : share_of_buyers_pct (f_score=1)
+one_time_revenue_share,4,Their share of revenue,0.545798,,,fraction,derived,rfm_snapshot,,day07_retention/rfm_frequency_distribution.csv : share_of_revenue_pct (f_score=1)
+repeat_30d,4,Second purchasing session within 30 days,0.14064224233061134,0.13813060599976507,0.1431919603455057,fraction,derived,dataset,Buyers with 30 days observable after their first purchase.,day07_retention/rates_with_ci.csv : rate (metric=repeat within 30 days)
+repeat_30d_eligible,4,Buyers observable for 30 days,72496,,,count,observed,dataset,,day07_retention/repeat_window_grid.csv : eligible_buyers (window_days=30)
+median_days_to_second,4,Median days to the second purchasing session,20.238,,,days,derived,dataset,Among buyers who came back.,day07_retention/repeat_summary.csv : p50_days_to_second
+retention_oct_m1,4,October cohort: bought again in month +1,0.18488471391972672,0.1801913789876523,0.18967201064980282,fraction,derived,dataset,First-observed purchase cohorts (left-censored: buyers before Oct 2019 are unknown).,day07_retention/rates_with_ci.csv : rate (metric=retention 2019-10 +1)
+rc_eligible_first_carts,5,Eligible first carts,3170427,,,count,observed,recovery,,day09_recovery/rc_population.csv : eligible_first_carts
+rc_bought_within_first_hour,5,Bought within 1 hour,420487,,,count,observed,recovery,Bought before a reminder would be due.,day09_recovery/rc_population.csv : bought_within_first_hour
+rc_removed_within_first_hour,5,Removed within 1 hour,641994,,,count,observed,recovery,Excluded: the shopper actively removed the product.,day09_recovery/rc_population.csv : removed_within_first_hour
+rc_removed_abandoned_value,5,Value of removed-and-abandoned carts (excluded),3385008.03,,,money,observed,recovery,,day09_recovery/rc_population.csv : removed_abandoned_value
+rc_reminder_candidates,5,Reminder candidates,2107946,,,count,observed,recovery,,day09_recovery/rc_population.csv : reminder_candidates
+rc_users_with_a_candidate,5,Users with a candidate cart,263911,,,count,observed,recovery,,day09_recovery/rc_population.csv : users_with_a_candidate
+rc_bundle_dropped_bought,5,Bundle: carts bought before the send time,7702,,,count,observed,recovery,,day09_recovery/rc_population.csv : bundle_dropped_bought_before_send
+rc_bundle_dropped_removed,5,Bundle: carts removed before the send time,98493,,,count,observed,recovery,,day09_recovery/rc_population.csv : bundle_dropped_removed_before_send
+rc_bundle_listed_carts,5,Bundle: carts listed in a message,2001751,,,count,observed,recovery,,day09_recovery/rc_population.csv : bundle_listed_carts
+rc_carts_per_message_p50,5,Carts per bundled message (median),2,,,number,derived,recovery,,day09_recovery/rc_bundle_profile.csv : p50_carts_per_message
+rc_carts_per_message_p90,5,Carts per bundled message (90th percentile),10,,,number,derived,recovery,,day09_recovery/rc_bundle_profile.csv : p90_carts_per_message
+rc_single_cart_messages,5,Bundled messages listing one cart,0.41181,,,fraction,derived,recovery,,day09_recovery/rc_bundle_profile.csv : single_cart_messages_pct
+rc_wait_hours_p50,5,Wait from due time to send (median hours),0.0914,,,hours,derived,recovery,,day09_recovery/rc_bundle_profile.csv : p50_wait_hours
+rc_wait_hours_p90,5,Wait from due time to send (90th percentile hours),1.5714,,,hours,derived,recovery,,day09_recovery/rc_bundle_profile.csv : p90_wait_hours
+products_per_purchasing_session,5,Valid purchase rows per purchasing session,8.25382,,,number,derived,dataset,"Used only for the rough purchasing-session equivalent. Purchasing sessions are not orders: the data has no order ID, so a session with ≥1 valid purchase is used as a proxy.",day09_recovery/rc_reference.csv : products_per_purchasing_session
+total_observed_revenue,5,"Observed revenue, all months (denominator)",5141266.9,,,money,observed,dataset,"Observed revenue = sum of positive purchase prices, one unit per purchase row (the data has no quantity column). Currency as in source data.",day09_recovery/rc_reference.csv : est_revenue_all_months
+default_cost_per_message,5,Cost per message (default),0.01,,,money,hypothetical,recovery,"Hypothetical: an assumption, not measured campaign data. No cost data in the dataset.",day09_recovery/assumptions.csv : value (assumption=cost_per_message)
+default_discount_rate,5,Discount rate (default),0.0,,,fraction,hypothetical,recovery,"Hypothetical: an assumption, not measured campaign data.",day09_recovery/assumptions.csv : value (assumption=discount_rate)
+default_gross_margin,5,Gross margin (default),0.3,,,fraction,hypothetical,recovery,"Hypothetical: an assumption, not measured campaign data. No margin data in the dataset.",day09_recovery/assumptions.csv : value (assumption=gross_margin)
+test_pr_auc,5,Propensity model: test PR-AUC,0.2765904851773823,0.2669493059432778,0.28718576093491294,number,derived,propensity_test,Ranks carts by the chance of a later purchase WITHOUT any reminder.,day08_propensity/test_metrics.csv : estimate (metric=pr_auc)
+test_base_rate,5,Test carts bought later (base rate),0.12300134493534721,0.11913358262590346,0.12684080868797046,fraction,derived,propensity_test,,day08_propensity/test_metrics.csv : estimate (metric=base_rate)
+test_roc_auc,5,Propensity model: test ROC-AUC,0.7437820605009745,0.7352955385766964,0.7519107493537013,number,derived,propensity_test,,day08_propensity/test_metrics.csv : estimate (metric=roc_auc)

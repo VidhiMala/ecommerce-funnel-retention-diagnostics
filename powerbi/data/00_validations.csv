@@ -1,0 +1,58 @@
+validation,expected,actual,result
+"dim_month: 4 months, contiguous Oct 2019 - Jan 2020","['2019-10', '2019-11', '2019-12', '2020-01']","['2019-10', '2019-11', '2019-12', '2020-01']",PASS
+dim_date: 123 contiguous UTC days,"(123, True)","(123, True)",PASS
+dim_price_band: bands 1-5 + no valid price,"['1', '2', '3', '4', '5', '6']","['1', '2', '3', '4', '5', '6']",PASS
+dim_rfm_segment: six segments,6,6,PASS
+parameter tables: exactly one default each,"[1, 1, 1, 1]","[1, 1, 1, 1]",PASS
+default recovery rate = conservative scenario rate,100,100,PASS
+"every copied value equals its source CSV (text identical, or exact decimal shift for percentages)",0,0,PASS
+values compared against the sources,True,True,PASS
+every fact key exists in its dimension (20 relationships),[],[],PASS
+every sensitivity lever value is a slicer value,True,True,PASS
+months add up to the Day 4 total: est_revenue,5141266.9,5141266.90,PASS
+days add up to the Day 4 total: est_revenue,5141266.9,5141266.90,PASS
+months add up to the Day 4 total: purchasing_sessions,126503,126503,PASS
+days add up to the Day 4 total: purchasing_sessions,126503,126503,PASS
+months add up to the Day 4 total: sessions,3614959,3614959,PASS
+days add up to the Day 4 total: sessions,3614959,3614959,PASS
+months add up to the Day 4 total: valid_purchase_events,1044133,1044133,PASS
+days add up to the Day 4 total: valid_purchase_events,1044133,1044133,PASS
+Day 5 purchasing sessions by session month add up to the total,126503,126503,PASS
+Day 4 and Day 5 monthly sessions agree,"['873984', '940165', '837539', '963271']","['873984', '940165', '837539', '963271']",PASS
+Day 4 and Day 5 monthly visitors and buyers agree,"(['399664', '368232', '370154', '410073'], ['25762', '31524', '25613', '28220'])","(['399664', '368232', '370154', '410073'], ['25762', '31524', '25613', '28220'])",PASS
+months do NOT add up to distinct visitors (why Visitors is not a SUM),True,True,PASS
+f_abandon_month adds up to Day 6: eligible,3170427,3170427,PASS
+f_abandon_month adds up to Day 6: converted_within_window,767962,767962,PASS
+f_abandon_month adds up to Day 6: abandoned,2402465,2402465,PASS
+f_abandon_month adds up to Day 6 value at risk,12951064.86,12951064.86,PASS
+f_abandon_band adds up to Day 6: eligible,3170427,3170427,PASS
+f_abandon_band adds up to Day 6: converted_within_window,767962,767962,PASS
+f_abandon_band adds up to Day 6: abandoned,2402465,2402465,PASS
+f_abandon_band adds up to Day 6 value at risk,12951064.86,12951064.86,PASS
+f_brand adds up to Day 6: eligible,3170427,3170427,PASS
+f_brand adds up to Day 6: converted_within_window,767962,767962,PASS
+f_brand adds up to Day 6: abandoned,2402465,2402465,PASS
+f_brand adds up to Day 6 value at risk,12951064.86,12951064.86,PASS
+f_abandon_band removals add up to Day 6,"(Decimal('3170427'), Decimal('1296885'))","(Decimal('3170427'), Decimal('1296885'))",PASS
+f_brand revenue adds up to the Day 4 total,5141266.9,5141266.90,PASS
+f_rfm_segment adds up to buyers and revenue,"(Decimal('92652'), Decimal('5141266.9'))","(Decimal('92652'), Decimal('5141266.90'))",PASS
+f_rfm_rf_grid adds up to buyers and revenue,"(Decimal('92652'), Decimal('5141266.9'))","(Decimal('92652'), Decimal('5141266.90'))",PASS
+f_rfm_segment: Day 7 segment and profile buyers agree,"['4993', '1357', '8330', '40387', '3906', '33679']","['4993', '1357', '8330', '40387', '3906', '33679']",PASS
+f_rfm_band_mix adds up to observed revenue,5141266.9,5141266.90,PASS
+cohorts: month +0 retains every cohort buyer; cohorts add up to buyers,"(True, Decimal('92652'))","(True, Decimal('92652'))",PASS
+recovery waterfall ends at the reminder candidates,2107946,2107946,PASS
+f_recovery_base adds up to rc_totals (daily_bundle; counts and money exact),"[Decimal('2001751'), Decimal('312279'), Decimal('1689472'), Decimal('9109375.25'), Decimal('1419098.74')]","[Decimal('2001751'), Decimal('312279'), Decimal('1689472'), Decimal('9109375.25'), Decimal('1419098.74')]",PASS
+"f_recovery_base messages add up to rc_totals (daily_bundle; 6 decimals, as Day 9)",431396.000000,431396.000000,PASS
+f_recovery_base adds up to rc_totals (per_cart; counts and money exact),"[Decimal('2107946'), Decimal('324624'), Decimal('1783322'), Decimal('9566056.83'), Decimal('1474236.75')]","[Decimal('2107946'), Decimal('324624'), Decimal('1783322'), Decimal('9566056.83'), Decimal('1474236.75')]",PASS
+"f_recovery_base messages add up to rc_totals (per_cart; 6 decimals, as Day 9)",2107946.000000,2107946.000000,PASS
+deciles add up to the test set,406711,406711,PASS
+"Day 9 formulas from the exported base reproduce every scenario, band and grid value (relative 1e-9)","(True, 646)","(np.True_, 646)",PASS
+scenario tables complete: 2 policies x 3 scenarios; x 6 bands; 224 grid cells,"(6, 36, 224)","(6, 36, 224)",PASS
+Python mirror of the DAX measures passes all 96 reconciliation checks,[],[],PASS
+reconciliation checks cover all five analytical pages,"['1', '2', '3', '4', '5']","['1', '2', '3', '4', '5']",PASS
+DAX: every measure / column / table reference resolves; brackets balance,[],[],PASS
+Power Query: one query per exported table,"['_measures', 'dim_date', 'dim_month', 'dim_period', 'dim_policy', 'dim_price_band', 'dim_rfm_segment', 'dim_scenario', 'f_abandon_band', 'f_abandon_month', 'f_band_funnel', 'f_brand', 'f_cohort', 'f_daily', 'f_delay_curve', 'f_funnel_stage', 'f_month_kpi', 'f_propensity_decile', 'f_recovery_base', 'f_recovery_flow', 'f_repeat_window', 'f_rfm_band_mix', 'f_rfm_rf_grid', 'f_rfm_segment', 'f_scenario', 'f_scenario_band', 'f_sensitivity', 'headline_metrics', 'p_cost', 'p_discount', 'p_margin', 'p_recovery_rate', 'pbi_checks']","['_measures', 'dim_date', 'dim_month', 'dim_period', 'dim_policy', 'dim_price_band', 'dim_rfm_segment', 'dim_scenario', 'f_abandon_band', 'f_abandon_month', 'f_band_funnel', 'f_brand', 'f_cohort', 'f_daily', 'f_delay_curve', 'f_funnel_stage', 'f_month_kpi', 'f_propensity_decile', 'f_recovery_base', 'f_recovery_flow', 'f_repeat_window', 'f_rfm_band_mix', 'f_rfm_rf_grid', 'f_rfm_segment', 'f_scenario', 'f_scenario_band', 'f_sensitivity', 'headline_metrics', 'p_cost', 'p_discount', 'p_margin', 'p_recovery_rate', 'pbi_checks']",PASS
+"headline metrics: unique ids, known kinds and periods","(True, True, True)","(True, True, True)",PASS
+every hypothetical headline is labelled as such in its caveat,True,True,PASS
+"labels never call purchasing sessions orders (no 'order', 'AOV', 'estimated revenue')",[],[],PASS
+no absolute paths or e-mail addresses in any output,[],[],PASS

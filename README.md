@@ -1,6 +1,6 @@
 # E-commerce Funnel & Retention Diagnostics
 
-> 🚧 Work in progress: Days 1–9 complete on real data; Day 10 (Power BI dashboard) next. Executive summary will be added once the analysis is complete.
+> 🚧 Work in progress: Days 1–9 complete on real data; Day 10 (Power BI dashboard) in progress: data model, measures and reconciliation checks ready, report pages being built. Executive summary will be added once the analysis is complete.
 
 End-to-end analysis of real e-commerce clickstream data (REES46 cosmetics store, Oct 2019 – Jan 2020):
 conversion funnel, cart abandonment, cohort retention, RFM segmentation, purchase-propensity modelling,
@@ -17,7 +17,7 @@ sql/              business SQL queries
 notebooks/        exploration only
 tests/            data-quality tests (pytest)
 excel/            what-if recovery model
-powerbi/          dashboard (.pbix) + exports
+powerbi/          dashboard (.pbix), its data (powerbi/data), generated Power Query + DAX (powerbi/model), theme
 reports/          profiles, figures, insights report
 docs/             plans and metric definitions
 ```
@@ -48,7 +48,7 @@ python -m src.manifest verify
 ```
 If this reports a mismatch (for example a newer dataset version on Kaggle), stop: results won't be comparable.
 
-**4. Rebuild everything** (verify → audit → clean → kpis → funnel → measure06 → abandonment → retention → propensity → recovery; later stages are added as the project grows)
+**4. Rebuild everything** (verify → audit → clean → kpis → funnel → measure06 → abandonment → retention → propensity → recovery → powerbi; later stages are added as the project grows)
 ```bash
 python -m src.pipeline
 ```
@@ -92,6 +92,9 @@ Tests on real data skip automatically when the cleaned data isn't present.
 | `src/recovery_workbook.py`, `excel/recovery_what_if.xlsx` | Excel what-if model built from the Day 9 tables: editable hypothetical inputs, live formulas, by-band view, sensitivity grids, charts, a Checks sheet; verified by formula lint and a headless LibreOffice recalculation |
 | `reports/day09_recovery_report.md` | Day 9 results, bootstrap confidence intervals and validations (46/46 on real data) |
 | `reports/day09_findings.md` | Day 9 findings: who a 1-hour reminder could reach, daily-bundle economics, hypothetical 1% / 3% / 5% scenarios, break-even and sensitivity (discounts dominate), price bands, limitations; observed vs hypothetical labelled throughout |
+| `src/powerbi_export.py`, `powerbi/data/`, `powerbi/model/` | Power BI tables reshaped from the published Day 4–9 CSVs (no metric recalculated), typed Power Query, all DAX measures, and 96 reconciliation checks that each DAX measure must pass against the source CSVs |
+| `docs/powerbi_guide.md`, `powerbi/theme.json` | Dashboard build guide: data model, relationships, measures, page layouts, observed vs hypothetical styling, QA checklist, delivery |
+| `reports/day10_powerbi_export_report.md` | Day 10 export validations (57/57) |
 
 ## Data
 REES46 eCommerce events, cosmetics shop — Kaggle: `mkechinov/ecommerce-events-history-in-cosmetics-shop`.

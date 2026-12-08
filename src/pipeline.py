@@ -2,7 +2,7 @@
 pipeline.py - one command to rebuild every output from the raw CSVs, in order.
 
     python -m src.pipeline                     # verify -> audit -> clean -> kpis -> funnel
-                                               #   -> measure06 -> abandonment -> retention -> propensity -> recovery
+                                               #   -> measure06 -> abandonment -> retention -> propensity -> recovery -> powerbi
     python -m src.pipeline --steps clean       # run selected steps only
 
 Steps stop the pipeline on the first failure. Later days add steps here
@@ -16,7 +16,8 @@ import sys
 import time
 from typing import Callable
 
-from src import abandonment, audit_raw, clean, day06_measure, funnel, kpis, manifest, propensity, recovery, retention
+from src import (abandonment, audit_raw, clean, day06_measure, funnel, kpis, manifest, powerbi_export, propensity, recovery,
+                 retention)
 
 
 def step_verify() -> bool:
@@ -96,11 +97,20 @@ def step_recovery() -> bool:
     return True
 
 
+def step_powerbi() -> bool:
+    """Day 10 Power BI tables + model files, reshaped from the published CSVs only (no raw data, no Parquet)."""
+    try:
+        powerbi_export.main([])
+    except SystemExit as e:  # powerbi_export.main exits non-zero on validation failure
+        return e.code in (None, 0)
+    return True
+
+
 STEPS: dict[str, Callable[[], bool]] = {"verify": step_verify, "audit": step_audit, "clean": step_clean,
                                         "kpis": step_kpis, "funnel": step_funnel,
                                         "measure06": step_measure06, "abandonment": step_abandonment,
                                         "retention": step_retention, "propensity": step_propensity,
-                                        "recovery": step_recovery}
+                                        "recovery": step_recovery, "powerbi": step_powerbi}
 
 
 def run(steps: list[str]) -> int:

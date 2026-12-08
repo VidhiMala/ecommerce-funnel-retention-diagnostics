@@ -1,0 +1,6 @@
+period_key,start_utc,end_utc,label
+dataset,2019-10-01,2020-01-31 23:59:58,Dataset: 1 Oct 2019 – 31 Jan 2020 (UTC)
+abandonment,2019-10-01,2020-01-17 23:59:30,"Eligible first carts: 1 Oct 2019 – 17 Jan 2020 (UTC), each followed for 14 days, to 31 Jan 2020"
+recovery,2019-10-01,2020-01-17 23:59:30,"Recovery analysis: first carts 1 Oct 2019 – 17 Jan 2020 (UTC), each followed for 14 days"
+propensity_test,2020-01-01 00:00:37,2020-01-17 23:59:30,Propensity test set: carts 1 Jan 2020 – 17 Jan 2020 (UTC)
+rfm_snapshot,2019-10-01,2020-01-31 23:59:58,RFM snapshot at the end of the data (31 Jan 2020); purchases 1 Oct 2019 – 31 Jan 2020

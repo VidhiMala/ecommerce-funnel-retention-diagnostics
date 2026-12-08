@@ -1,0 +1,4 @@
+discount_bp,discount_rate,discount_label,is_default
+0,0,0%,1
+500,0.05,5%,0
+1000,0.1,10%,0

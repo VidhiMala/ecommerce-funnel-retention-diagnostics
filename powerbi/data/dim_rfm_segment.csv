@@ -1,0 +1,7 @@
+segment_order,segment,rule
+1,Champions,F >= 3 AND R >= 4 AND M >= 4
+2,Loyal,F >= 3 AND R >= 3 (not Champions)
+3,Potential Loyal,F = 2 AND R >= 3
+4,Recent One-time,F = 1 AND R >= 3
+5,At Risk,F >= 2 AND R <= 2
+6,Lost,F = 1 AND R <= 2

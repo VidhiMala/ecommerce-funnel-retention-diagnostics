@@ -1,0 +1,37 @@
+{
+  "name": "Funnel & Retention Diagnostics",
+  "dataColors": ["#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17", "#6A4CE2", "#EC4647"],
+  "background": "#FFFFFF",
+  "secondaryBackground": "#F5F6F8",
+  "foreground": "#191919",
+  "foregroundNeutralSecondary": "#666666",
+  "tableAccent": "#257DE0",
+  "good": "#0AAC23",
+  "neutral": "#FBB315",
+  "bad": "#DC3C3D",
+  "maximum": "#1B64BE",
+  "center": "#EFEFEF",
+  "minimum": "#EC4647",
+  "textClasses": {
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#191919"},
+    "header": {"fontFace": "Segoe UI Semibold", "fontSize": 11, "color": "#191919"},
+    "label": {"fontFace": "Segoe UI", "fontSize": 9, "color": "#666666"},
+    "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 24, "color": "#191919"}
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{"show": true, "color": {"solid": {"color": "#FFFFFF"}}, "transparency": 0}],
+        "border": [{"show": true, "color": {"solid": {"color": "#E3E5E8"}}, "radius": 6}],
+        "dropShadow": [{"show": false}],
+        "padding": [{"top": 8, "bottom": 8, "left": 10, "right": 10}]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{"color": {"solid": {"color": "#F5F6F8"}}, "transparency": 0}],
+        "outspace": [{"color": {"solid": {"color": "#F5F6F8"}}}]
+      }
+    }
+  }
+}

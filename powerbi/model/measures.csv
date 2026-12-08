@@ -1,0 +1,126 @@
+measure,page,format_string,description
+Months in context,all,"#,0",Number of months in the filter context.
+All months in context,all,(text / boolean: leave as is),TRUE when no month filter applies.
+Month filtered,all,(text / boolean: leave as is),TRUE when a month is selected (slicer or axis).
+Price band filtered,all,(text / boolean: leave as is),TRUE when a price band is selected (slicer or axis).
+Dataset period,all,(text / boolean: leave as is),Header text.
+Abandonment period,3,(text / boolean: leave as is),Header text.
+Recovery period,5,(text / boolean: leave as is),Header text.
+Propensity test period,5,(text / boolean: leave as is),Caption text.
+RFM snapshot period,4,(text / boolean: leave as is),Caption text.
+Observed revenue,1,"#,0.00","Observed revenue = sum of positive purchase prices, one unit per purchase row (the data has no quantity column). Currency as in source data."
+Purchasing sessions,1,"#,0","Purchasing sessions are not orders: the data has no order ID, so a session with ≥1 valid purchase is used as a proxy. Months = month of the first valid purchase."
+Sessions,1,"#,0",Months = month of the session's first event.
+Visitors,1,"#,0",Distinct users. BLANK for a partial multi-month selection: distinct counts can't be added across months.
+Buyers,1,"#,0",Distinct buyers. BLANK for a partial multi-month selection.
+Session conversion,1,0.00%,"Purchasing sessions ÷ sessions, both by the session's first-event month (Day 5)."
+Session conversion CI low,1,0.00%,95% CI (bootstrap).
+Session conversion CI high,1,0.00%,95% CI (bootstrap).
+User conversion,1,0.00%,Buyers ÷ visitors.
+Revenue per purchasing session,1,"#,0.00","Not an average order value. Purchasing sessions are not orders: the data has no order ID, so a session with ≥1 valid purchase is used as a proxy."
+Revenue change vs previous month,1,0.0%,Month-on-month change (Day 4).
+Daily observed revenue,1,"#,0.00",By UTC day.
+Daily purchasing sessions,1,"#,0",By UTC day of the first valid purchase.
+Brand observed revenue,1,"#,0.00",Whole period.
+Daily bar colour,1,(text / boolean: leave as is),Formatting only: darker bars mark the observed peak and trough days.
+Brand revenue share,1,0.0%,Share of observed revenue.
+Funnel count,2,"#,0",Sessions or users reaching the stage.
+Funnel step conversion,2,0.0%,From the previous stage.
+Funnel step drop-off,2,0.0%,Lost from the previous stage.
+Funnel conversion from first stage,2,0.00%,From the view stage.
+View to cart,2,0.0%,Sessions with a view that also have a cart (nested).
+Cart to purchase,2,0.0%,Nested: view + cart sessions that also have a valid purchase.
+Price band purchase rate,2,0.00%,"Sessions touching the band that bought in it. Bands overlap (a session can touch several), so there is no total."
+Price band purchase rate CI low,2,0.00%,95% CI.
+Price band purchase rate CI high,2,0.00%,95% CI.
+Rest of sessions purchase rate,2,0.00%,Sessions not touching the band.
+Cross-session recovery rate,2,0.0%,"Of carting users, the share who bought in a different, later session."
+Eligible carts,3,"#,0",First carts with 14 days of follow-up. BLANK if both a band and a month are selected (no band × month table).
+Bought within 14 days,3,"#,0",
+Abandoned carts,3,"#,0",
+Abandonment rate,3,0.00%,Not bought within 14 days.
+Abandonment rate CI low,3,0.00%,95% CI.
+Abandonment rate CI high,3,0.00%,95% CI.
+Value at risk,3,"#,0.00",Upper bound at cart-time price; not lost revenue.
+Share of value at risk,3,0.0%,
+Removal rate,3,0.0%,Published by price band only (BLANK when a month is selected).
+Removal rate CI low,3,0.00%,95% CI.
+Removal rate CI high,3,0.00%,95% CI.
+Bought after removing,3,0.0%,"Purchase strictly after the first removal. Association, not cause."
+Bought after removing CI low,3,0.00%,95% CI.
+Bought after removing CI high,3,0.00%,95% CI.
+"Bought, never removed",3,0.0%,"Association, not cause."
+"Bought, never removed CI low",3,0.00%,95% CI.
+"Bought, never removed CI high",3,0.00%,95% CI.
+Median hours to purchase,3,0.00,Converted carts only.
+Bought within window,3,0.0%,Censoring-aware: each window uses the carts with that much follow-up.
+Brand abandonment rate,3,0.0%,
+Brand value at risk,3,"#,0.00",Upper bound.
+Brand share of value at risk,3,0.0%,
+Retention rate,4,0.0%,Cohort buyers who bought again in the month.
+Retention CI low,4,0.00%,95% CI.
+Retention CI high,4,0.00%,95% CI.
+Repeat purchase rate,4,0.0%,"Second purchasing session within the window, among buyers observable that long."
+Repeat purchase rate CI low,4,0.00%,95% CI.
+Repeat purchase rate CI high,4,0.00%,95% CI.
+Repeat within 30 days,4,0.0%,
+One-time buyer share,4,0.0%,Buyers with exactly one purchasing session.
+One-time buyers' revenue share,4,0.0%,
+Median days to second purchase,4,0.0,Among buyers who came back.
+October cohort month +1 retention,4,0.0%,
+Segment buyers,4,"#,0",
+Segment revenue,4,"#,0.00",
+Share of buyers,4,0.0%,
+Share of revenue,4,0.0%,
+Revenue per buyer,4,"#,0.00",
+Segment revenue share by price band,4,0.0%,Within each segment.
+R x F buyers,4,"#,0",
+Flow carts,5,"#,0",Waterfall: eligible first carts to reminder candidates (observed).
+Policy selected,5,(text / boolean: leave as is),Exactly one message policy.
+Recovery base available,5,(text / boolean: leave as is),"Scenarios were published overall and by price band, not by month."
+Contacted carts,5,"#,0",Observed.
+Carts bought anyway,5,"#,0",Observed: contacted carts bought within 14 days anyway.
+Abandoned contacted carts,5,"#,0",Observed.
+Abandoned contacted value,5,"#,0.00","Observed, cart-time price (upper bound)."
+Value bought anyway,5,"#,0.00",Observed.
+Messages,5,"#,0",Observed count under the policy (bundled shares add up to whole messages).
+Selected recovery rate,5,0.0%,"Hypothetical: an assumption, not measured campaign data. Default: the conservative scenario."
+Selected recovery rate bp,5,"#,0",Key of the selected rate.
+Selected cost per message,5,0.000,"Hypothetical: an assumption, not measured campaign data."
+Selected discount rate,5,0.0%,"Hypothetical: an assumption, not measured campaign data."
+Selected gross margin,5,0.0%,"Hypothetical: an assumption, not measured campaign data."
+Assumptions at defaults,5,(text / boolean: leave as is),"TRUE at the Day 9 default cost, discount and margin."
+At a published scenario,5,(text / boolean: leave as is),TRUE when the inputs equal one of the three published scenarios (the only ones with CIs).
+Recovered carts,5,"#,0",HYPOTHETICAL: rate × abandoned contacted carts. Not actual purchases.
+Recovered revenue,5,"#,0.00",HYPOTHETICAL: rate × their cart-time value. Not actual or forecast revenue.
+Purchasing-session equivalent,5,"#,0","HYPOTHETICAL rough proxy. Purchasing sessions are not orders: the data has no order ID, so a session with ≥1 valid purchase is used as a proxy."
+Implied relative uplift,5,0.0%,Plausibility check: recovered carts ÷ carts bought anyway.
+Share of observed revenue,5,0.00%,HYPOTHETICAL recovered revenue ÷ all observed revenue.
+Message cost,5,"#,0.00",HYPOTHETICAL.
+Discount cost,5,"#,0.00",HYPOTHETICAL: the discount also goes to carts bought anyway.
+Total cost,5,"#,0.00",HYPOTHETICAL.
+Gross margin on recovered,5,"#,0.00",HYPOTHETICAL.
+Net contribution,5,"#,0.00",HYPOTHETICAL: margin on recovered revenue minus costs.
+Return on cost,5,0.00,HYPOTHETICAL.
+Cost per recovered cart,5,"#,0.00",HYPOTHETICAL.
+Break-even recovery rate,5,0.000%,"Recovery rate at which net contribution = 0, given the assumptions."
+Recovered carts CI low,5,"#,0","95% CI (sampling only), shown only at a published scenario."
+Recovered carts CI high,5,"#,0","95% CI (sampling only), shown only at a published scenario."
+Recovered revenue CI low,5,"#,0.00","95% CI (sampling only), shown only at a published scenario."
+Recovered revenue CI high,5,"#,0.00","95% CI (sampling only), shown only at a published scenario."
+Total cost CI low,5,"#,0.00","95% CI (sampling only), shown only at a published scenario."
+Total cost CI high,5,"#,0.00","95% CI (sampling only), shown only at a published scenario."
+Net contribution CI low,5,"#,0.00","95% CI (sampling only), shown only at a published scenario."
+Net contribution CI high,5,"#,0.00","95% CI (sampling only), shown only at a published scenario."
+Scenario CI note,5,(text / boolean: leave as is),Card subtitle.
+Sensitivity net contribution,5,"#,0.00",HYPOTHETICAL: published Day 9 grid (other assumptions at defaults).
+Sensitivity break-even rate,5,0.000%,HYPOTHETICAL.
+Decile later purchase rate,5,0.0%,Observed on the test set: carts bought later WITHOUT any reminder. Not reminder persuadability.
+Decile mean predicted,5,0.0%,Model score (test set).
+Cumulative share of later purchases,5,0.0%,
+Check actual,6,General,The DAX measure under the check's filters.
+Check status,6,(text / boolean: leave as is),PASS / FAIL.
+Checks passed,6,"#,0",
+Checks total,6,"#,0",
+Check status colour,6,(text / boolean: leave as is),Formatting only.
+Checks summary,6,(text / boolean: leave as is),Card on the About & Checks page.

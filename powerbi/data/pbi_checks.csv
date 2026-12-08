@@ -1,0 +1,97 @@
+check_id,page,description,measure,filters,expected,expect_blank,tolerance,source
+C101,1,"Observed revenue, all months = Day 4 total",Observed revenue,(none),5141266.9,0,0.005141266900000001,day04_kpis/kpi_overview.csv : est_revenue
+C102,1,"Observed revenue, Nov 2019",Observed revenue,month = 2019-11,1530831.06,0,0.00153083106,day04_kpis/monthly_kpis.csv : est_revenue (month_utc=2019-11)
+C103,1,"Purchasing sessions, all months",Purchasing sessions,(none),126503,0,0.000126503,day04_kpis/kpi_overview.csv : purchasing_sessions
+C104,1,"Purchasing sessions, Jan 2020",Purchasing sessions,month = 2020-01,32113,0,3.2113e-05,day04_kpis/monthly_kpis.csv : purchasing_sessions (month_utc=2020-01)
+C105,1,"Visitors, all months = distinct total (not the sum of months)",Visitors,(none),1341499,0,0.0013414990000000001,day04_kpis/kpi_overview.csv : visitors
+C106,1,"Buyers, all months = distinct total",Buyers,(none),92652,0,9.2652e-05,day04_kpis/kpi_overview.csv : buyers
+C107,1,"Buyers, Dec 2019",Buyers,month = 2019-12,25613,0,2.5613e-05,day04_kpis/monthly_kpis.csv : buyers (month_utc=2019-12)
+C108,1,"Buyers, Oct + Nov 2019 = BLANK (distinct counts don't add)",Buyers,"month = 2019-10, 2019-11",,1,0,expected BLANK
+C109,1,"Session conversion, all months",Session conversion,(none),0.03499431113879853,0,1e-09,day05_funnel/rates_with_ci.csv : rate (metric=session_conversion)
+C110,1,"Session conversion, Nov 2019",Session conversion,month = 2019-11,0.03850600692431647,0,1e-09,day05_funnel/rates_with_ci.csv : rate (metric=session_conversion_2019-11)
+C111,1,"User conversion, all months",User conversion,(none),0.06906602241224183,0,1e-09,day05_funnel/rates_with_ci.csv : rate (metric=user_conversion)
+C112,1,"User conversion, Jan 2020",User conversion,month = 2020-01,0.0688170155069951,0,1e-09,day05_funnel/rates_with_ci.csv : rate (metric=user_conversion_2020-01)
+C113,1,Revenue per purchasing session (Day 4 rounds to 2 dp),Revenue per purchasing session,(none),40.64,0,0.005,day04_kpis/kpi_overview.csv : aov_proxy
+C114,1,Daily observed revenue adds up to the total,Daily observed revenue,(none),5141266.9,0,0.005141266900000001,day04_kpis/kpi_overview.csv : est_revenue
+C115,1,Brand rows add up to the total,Brand observed revenue,(none),5141266.9,0,0.005141266900000001,day04_kpis/kpi_overview.csv : est_revenue
+C116,1,"Revenue change vs previous month, Nov 2019",Revenue change vs previous month,month = 2019-11,0.2642,0,1e-09,day04_kpis/monthly_kpis.csv : revenue_mom_pct (month_utc=2019-11)
+C117,1,"Session conversion CI low, all months",Session conversion CI low,(none),0.03448455767489412,0,1e-09,day05_funnel/rates_with_ci.csv : ci_low (metric=session_conversion)
+C118,1,"Brand revenue share, runail (Day 4 rounds to 4 dp)",Brand revenue share,brand = runail,0.055854,0,5e-07,day04_kpis/brand_top10.csv : revenue_share_pct (brand_group=runail)
+C201,2,"Funnel: sessions, nested, stage 3",Funnel count,funnel = Sessions · nested (presence); stage = 3,86873,0,8.6873e-05,day05_funnel/session_nested_funnel.csv : sessions (stage_order=3)
+C202,2,"Funnel: sessions, chronological, stage 2",Funnel count,funnel = Sessions · chronological; stage = 2,591848,0,0.0005918480000000001,day05_funnel/session_chronological_funnel.csv : sessions (stage_order=2)
+C203,2,"Funnel: users, nested, stage 3",Funnel count,funnel = Users · nested (presence); stage = 3,87623,0,8.762300000000001e-05,day05_funnel/user_nested_funnel.csv : users (stage_order=3)
+C204,2,"Funnel step conversion: sessions, nested, stage 2",Funnel step conversion,funnel = Sessions · nested (presence); stage = 2,0.188458,0,1e-09,day05_funnel/session_nested_funnel.csv : conversion_from_previous_pct (stage_order=2)
+C205,2,"View to cart, all months",View to cart,(none),0.1884580309489561,0,1e-09,day05_funnel/rates_with_ci.csv : rate (metric=session_view_to_cart_nested)
+C206,2,"Cart to purchase, all months",Cart to purchase,(none),0.1351271896941661,0,1e-09,day05_funnel/rates_with_ci.csv : rate (metric=session_cart_to_purchase_nested)
+C207,2,"View to cart, Oct 2019 (Day 5 rounds to 4 dp)",View to cart,month = 2019-10,0.231374,0,5e-07,day05_funnel/monthly_session_funnel.csv : view_to_cart_pct (month_utc=2019-10)
+C208,2,Price band 5 purchase rate,Price band purchase rate,band = 5,0.04936186101412683,0,1e-09,day05_funnel/rates_with_ci.csv : rate (metric=price_band:band_5:purchase_rate)
+C209,2,Price band 5: rest of sessions purchase rate,Rest of sessions purchase rate,band = 5,0.020809,0,1e-09,day05_funnel/price_band_funnel.csv : rest_purchase_rate_pct (segment_order=5)
+C210,2,Cross-session recovery rate,Cross-session recovery rate,(none),0.17020835370062598,0,1e-09,day05_funnel/rates_with_ci.csv : rate (metric=recovery_ordered_rate)
+C211,2,Price band 2 purchase rate CI high,Price band purchase rate CI high,band = 2,0.07212693488750742,0,1e-09,day05_funnel/rates_with_ci.csv : ci_high (metric=price_band:band_2:purchase_rate)
+C301,3,Eligible first carts,Eligible carts,(none),3170427,0,0.0031704270000000004,day06_abandonment/ab_summary.csv : eligible
+C302,3,"Abandonment rate, all",Abandonment rate,(none),0.7577733220162458,0,1e-09,day06_abandonment/rates_with_ci.csv : rate (metric=abandonment_rate)
+C303,3,"Abandonment rate, band 5",Abandonment rate,band = 5,0.7619177250905296,0,1e-09,day06_abandonment/rates_with_ci.csv : rate (metric=price_band:band_5:abandonment_rate)
+C304,3,"Abandonment rate, Jan 2020",Abandonment rate,month = 2020-01,0.7630784568351557,0,1e-09,day06_abandonment/rates_with_ci.csv : rate (metric=abandonment_rate_2020-01)
+C305,3,"Abandonment rate, band 5 AND Jan 2020 = BLANK (no band × month table)",Abandonment rate,band = 5; month = 2020-01,,1,0,expected BLANK
+C306,3,"Value at risk, all",Value at risk,(none),12951064.86,0,0.01295106486,day06_abandonment/lk_summary.csv : leakage_at_cart_price
+C307,3,"Value at risk, Dec 2019",Value at risk,month = 2019-12,3012374.51,0,0.00301237451,day06_abandonment/lk_by_month.csv : leakage_at_cart_price (cart_month_utc=2019-12)
+C308,3,"Share of value at risk, band 5 (Day 6 rounds to 4 dp)",Share of value at risk,band = 5,0.441776,0,5e-07,day06_abandonment/lk_by_price_band.csv : share_of_leakage_pct (price_band_order=5)
+C309,3,"Removal rate, all",Removal rate,(none),0.4090568872899455,0,1e-09,day06_abandonment/rates_with_ci.csv : rate (metric=removal_rate)
+C310,3,"Removal rate, band 2",Removal rate,band = 2,0.4308465582102195,0,1e-09,day06_abandonment/rates_with_ci.csv : rate (metric=price_band:band_2:removal_rate)
+C311,3,Removal rate with a month selected = BLANK,Removal rate,month = 2019-11,,1,0,expected BLANK
+C312,3,Bought after removing,Bought after removing,(none),0.06419408712542266,0,1e-09,day06_abandonment/rates_with_ci.csv : rate (metric=conversion_after_removal)
+C313,3,"Bought, never removed","Bought, never removed",(none),0.3616006473300305,0,1e-09,day06_abandonment/rates_with_ci.csv : rate (metric=conversion_if_not_removed)
+C314,3,"Abandonment rate CI high, all",Abandonment rate CI high,(none),0.7602181846897613,0,1e-09,day06_abandonment/rates_with_ci.csv : ci_high (metric=abandonment_rate)
+C315,3,"Abandonment rate CI low, band 1",Abandonment rate CI low,band = 1,0.7213836317853877,0,1e-09,day06_abandonment/rates_with_ci.csv : ci_low (metric=price_band:band_1:abandonment_rate)
+C316,3,Bought within 14 days (delay curve),Bought within window,delay_window = 8,0.242227,0,1e-09,day06_measurements/m1_delay_grid_first_carts.csv : conversion_within_pct (window_order=8)
+C317,3,Brand rows add up to the overall abandonment rate,Brand abandonment rate,(none),0.7577733220162458,0,1e-09,day06_abandonment/rates_with_ci.csv : rate (metric=abandonment_rate)
+C318,3,"Brand abandonment rate, runail (Day 6 rounds to 4 dp)",Brand abandonment rate,brand = runail,0.738629,0,5e-07,day06_abandonment/ab_by_brand.csv : abandonment_rate_pct (brand_segment=runail)
+C319,3,Median hours to purchase,Median hours to purchase,(none),0.741,0,1e-09,day06_abandonment/ab_conversion_timing.csv : p50_hours
+C320,3,"Abandoned carts, Oct 2019",Abandoned carts,month = 2019-10,723417,0,0.0007234170000000001,day06_abandonment/ab_by_month.csv : abandoned (cart_month_utc=2019-10)
+C401,4,"Retention, Oct 2019 cohort, month +1",Retention rate,cohort = 2019-10; offset = 1,0.18488471391972672,0,1e-09,day07_retention/rates_with_ci.csv : rate (metric=retention 2019-10 +1)
+C402,4,"Retention, Nov 2019 cohort, month +2",Retention rate,cohort = 2019-11; offset = 2,0.1014909756735548,0,1e-09,day07_retention/rates_with_ci.csv : rate (metric=retention 2019-11 +2)
+C403,4,"Repeat purchase rate, 30 days",Repeat purchase rate,repeat_days = 30,0.14064224233061134,0,1e-09,day07_retention/rates_with_ci.csv : rate (metric=repeat within 30 days)
+C404,4,"Repeat purchase rate, 60 days",Repeat purchase rate,repeat_days = 60,0.22955968998011264,0,1e-09,day07_retention/rates_with_ci.csv : rate (metric=repeat within 60 days)
+C405,4,"Share of buyers, Champions (Day 7 rounds to 4 dp)",Share of buyers,segment = Champions,0.05389,0,5e-06,day07_retention/rfm_segments.csv : share_of_buyers_pct (segment=Champions)
+C406,4,"Share of revenue, Champions (Day 7 rounds to 4 dp)",Share of revenue,segment = Champions,0.206671,0,5e-07,day07_retention/rfm_segments.csv : share_of_revenue_pct (segment=Champions)
+C407,4,Segments add up to all buyers,Segment buyers,(none),92652,0,9.2652e-05,day04_kpis/kpi_overview.csv : buyers
+C408,4,Segments add up to observed revenue,Segment revenue,(none),5141266.9,0,0.005141266900000001,day04_kpis/kpi_overview.csv : est_revenue
+C409,4,Lost: band 5 share of segment revenue (Day 7 rounds to 4 dp),Segment revenue share by price band,segment = Lost; band = 5,0.452153,0,5e-07,"day07_retention/segment_price_band_mix.csv : share_of_segment_revenue_pct (segment=Lost, price_band_order=5)"
+C410,4,R × F grid adds up to all buyers,R x F buyers,(none),92652,0,9.2652e-05,day04_kpis/kpi_overview.csv : buyers
+C411,4,One-time buyer share,One-time buyer share,(none),0.7994,0,1e-09,day07_retention/rfm_frequency_distribution.csv : share_of_buyers_pct (f_score=1)
+C412,4,"Revenue per buyer, Champions (Day 7 rounds to 2 dp)",Revenue per buyer,segment = Champions,212.81,0,0.005,day07_retention/rfm_segments.csv : revenue_per_buyer (segment=Champions)
+C413,4,"Repeat purchase rate CI low, 7 days",Repeat purchase rate CI low,repeat_days = 7,0.05130873921941543,0,1e-09,day07_retention/rates_with_ci.csv : ci_low (metric=repeat within 7 days)
+C414,4,Median days to second purchase,Median days to second purchase,(none),20.238,0,2.0238000000000002e-08,day07_retention/repeat_summary.csv : p50_days_to_second
+C501,5,Waterfall ends at the reminder candidates,Flow carts,(none),2107946,0,0.0021079460000000003,day09_recovery/rc_population.csv : reminder_candidates
+C502,5,"Messages, daily bundle",Messages,policy = daily_bundle,431396.00000000006,0,0.00043139600000000007,day09_recovery/rc_totals.csv : messages (policy=daily_bundle)
+C503,5,"Messages, per cart",Messages,policy = per_cart,2107946.0,0,0.0021079460000000003,day09_recovery/rc_totals.csv : messages (policy=per_cart)
+C504,5,"Abandoned contacted carts, daily bundle",Abandoned contacted carts,policy = daily_bundle,1689472,0,0.001689472,day09_recovery/rc_totals.csv : abandoned (policy=daily_bundle)
+C505,5,"Recovered carts, bundle, 1%",Recovered carts,policy = daily_bundle; rate_bp = 100,16894.72,0,1.689472e-05,"day09_recovery/scenarios.csv : recovered_carts (policy=daily_bundle, scenario=conservative)"
+C506,5,"Recovered revenue, bundle, 3%",Recovered revenue,policy = daily_bundle; rate_bp = 300,273281.2575,0,0.0002732812575,"day09_recovery/scenarios.csv : recovered_revenue (policy=daily_bundle, scenario=moderate)"
+C507,5,"Net contribution, bundle, 5%",Net contribution,policy = daily_bundle; rate_bp = 500,132326.66875,0,0.00013232666875000003,"day09_recovery/scenarios.csv : net_contribution (policy=daily_bundle, scenario=optimistic)"
+C508,5,"Net contribution, per cart, 3%",Net contribution,policy = per_cart; rate_bp = 300,65015.05147,0,6.501505147e-05,"day09_recovery/scenarios.csv : net_contribution (policy=per_cart, scenario=moderate)"
+C509,5,"Break-even rate, bundle, defaults",Break-even recovery rate,policy = daily_bundle,0.0015785788017314,0,1e-09,"day09_recovery/scenarios.csv : break_even_rate (policy=daily_bundle, scenario=conservative)"
+C510,5,"Break-even rate, per cart, defaults",Break-even recovery rate,policy = per_cart,0.007345227810722369,0,1e-09,"day09_recovery/scenarios.csv : break_even_rate (policy=per_cart, scenario=conservative)"
+C511,5,"Break-even rate, bundle, 5% discount",Break-even recovery rate,policy = daily_bundle; discount_bp = 500,0.03305117856463318,0,1e-09,"day09_recovery/sens_rate_x_discount.csv : break_even_rate (policy=daily_bundle, recovery_rate=0.01, discount_rate=0.05)"
+C512,5,"Net contribution, bundle, 7.5%, cost 0.05",Net contribution,policy = daily_bundle; rate_bp = 750; cost_key = 500,183391.14312499994,0,0.00018339114312499995,"day09_recovery/sens_rate_x_cost.csv : net_contribution (policy=daily_bundle, recovery_rate=0.075, cost_per_message=0.05)"
+C513,5,"Net contribution, per cart, 2%, margin 50%",Net contribution,policy = per_cart; rate_bp = 200; margin_bp = 5000,74581.10829999999,0,7.45811083e-05,"day09_recovery/sens_rate_x_margin.csv : net_contribution (policy=per_cart, recovery_rate=0.02, gross_margin=0.5)"
+C514,5,"Recovered revenue, bundle, band 5, 3%",Recovered revenue,policy = daily_bundle; band = 5; rate_bp = 300,122833.2435,0,0.0001228332435,"day09_recovery/scenarios_by_band.csv : recovered_revenue (policy=daily_bundle, price_band_order=5, scenario=moderate)"
+C515,5,"Net contribution, bundle, band 1, 1%",Net contribution,policy = daily_bundle; band = 1; rate_bp = 100,976.1979469280029,0,9.76197946928003e-07,"day09_recovery/scenarios_by_band.csv : net_contribution (policy=daily_bundle, price_band_order=1, scenario=conservative)"
+C516,5,"Purchasing-session equivalent, bundle, 1%",Purchasing-session equivalent,policy = daily_bundle; rate_bp = 100,2046.8970731128136,0,2.046897073112814e-06,"day09_recovery/scenarios.csv : purchasing_session_equivalent (policy=daily_bundle, scenario=conservative)"
+C517,5,"Share of observed revenue, bundle, 5%",Share of observed revenue,policy = daily_bundle; rate_bp = 500,0.08859076398076124,0,1e-09,"day09_recovery/scenarios.csv : share_of_total_revenue (policy=daily_bundle, scenario=optimistic)"
+C518,5,"Return on cost, bundle, 1%",Return on cost,policy = daily_bundle; rate_bp = 100,5.334812040445437,0,5.334812040445437e-09,"day09_recovery/scenarios.csv : return_on_cost (policy=daily_bundle, scenario=conservative)"
+C519,5,"Cost per recovered cart, per cart, 5%",Cost per recovered cart,policy = per_cart; rate_bp = 500,0.23640666127597817,0,1e-09,"day09_recovery/scenarios.csv : cost_per_recovered_cart (policy=per_cart, scenario=optimistic)"
+C520,5,"Implied relative uplift, bundle, 3%",Implied relative uplift,policy = daily_bundle; rate_bp = 300,0.16230409345489127,0,1e-09,"day09_recovery/scenarios.csv : implied_relative_uplift (policy=daily_bundle, scenario=moderate)"
+C521,5,"Recovered revenue CI low, bundle, 3%",Recovered revenue CI low,policy = daily_bundle; rate_bp = 300,270221.1547200119,0,0.00027022115472001194,"day09_recovery/scenario_ci.csv : ci_low (policy=daily_bundle, scenario=moderate, output=recovered_revenue)"
+C522,5,"Net contribution CI high, per cart, 1%",Net contribution CI high,policy = per_cart; rate_bp = 100,7805.428280751445,0,7.805428280751445e-06,"day09_recovery/scenario_ci.csv : ci_high (policy=per_cart, scenario=conservative, output=net_contribution)"
+C523,5,No CI at a custom rate (2%),Recovered revenue CI low,policy = daily_bundle; rate_bp = 200,,1,0,expected BLANK
+C524,5,No CI at a custom cost (0.02),Net contribution CI low,policy = daily_bundle; rate_bp = 100; cost_key = 200,,1,0,expected BLANK
+C525,5,Recovered carts with both policies = BLANK,Recovered carts,rate_bp = 100,,1,0,expected BLANK
+C526,5,Recovered carts with a month selected = BLANK,Recovered carts,policy = daily_bundle; month = 2019-11,,1,0,expected BLANK
+C527,5,Default recovery rate = conservative scenario,Recovered carts,policy = daily_bundle,16894.72,0,1.689472e-05,"day09_recovery/scenarios.csv : recovered_carts (policy=daily_bundle, scenario=conservative)"
+C528,5,"Total cost CI high, bundle, 5%",Total cost CI high,policy = daily_bundle; rate_bp = 500,4340.937,0,4.340937e-06,"day09_recovery/scenario_ci.csv : ci_high (policy=daily_bundle, scenario=optimistic, output=total_cost)"
+C529,5,"Sensitivity grid cell: bundle, 0.5%, cost 0.001",Sensitivity net contribution,policy = daily_bundle; lever = Cost per message; sens_rate = 50; lever_key = 10,13232.666874999999,0,1.3232666875e-05,"day09_recovery/sens_rate_x_cost.csv : net_contribution (policy=daily_bundle, recovery_rate=0.005, cost_per_message=0.001)"
+C530,5,"Sensitivity break-even: per cart, margin 40%",Sensitivity break-even rate,policy = per_cart; lever = Gross margin; lever_key = 4000,0.005508920858041776,0,1e-09,"day09_recovery/sens_rate_x_margin.csv : break_even_rate (policy=per_cart, recovery_rate=0.01, gross_margin=0.4)"
+C531,5,Propensity decile 1: carts bought later,Decile later purchase rate,decile = 1,0.3334726593233674,0,1e-09,day08_propensity/test_deciles.csv : later_purchase_rate_pct (decile=1)
+C532,5,Propensity deciles add up to the test base rate,Decile later purchase rate,(none),0.12300134493534721,0,1e-09,day08_propensity/test_metrics.csv : estimate (metric=base_rate)
+C533,5,Top 3 deciles: share of later purchases,Cumulative share of later purchases,decile = 3,0.6057650021988566,0,1e-09,day08_propensity/test_deciles.csv : cumulative_share_of_bought_later_pct (decile=3)

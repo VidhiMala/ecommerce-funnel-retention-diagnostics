@@ -1,5 +1,5 @@
 # Data: far too large for Git; reproduced via the download step in README
-data/
+/data/
 *.parquet
 *.csv.gz
 *.zip

@@ -437,6 +437,49 @@ CIs: whole-user Poisson bootstrap (B = 1,000, seed 20191001) of the observed bas
 | `sens_rate_x_cost`, `sens_rate_x_discount`, `sens_rate_x_margin` | Net contribution and break-even rate over each grid, both policies |
 | `base_ci`, `scenario_ci` | Bootstrap 95% CIs of the bases (all bands and per band) and of recovered carts / revenue, total cost and net contribution |
 
+## 3g. Day 10 Power BI dashboard ✅ (plan approved 2026-12-08, P1–P8 + four corrections)
+
+Implemented in `src/powerbi_export.py` (pipeline step `powerbi`). It writes `powerbi/data/` (the tables Power BI imports) and `powerbi/model/` (generated Power Query and DAX). The build and validation guide is `docs/powerbi_guide.md`.
+
+**No new metric.** The export reads only the published CSVs of Days 4–9 (never raw data, Parquet or DuckDB). It copies values as text and turns `_pct` columns into fractions by an exact decimal shift. DAX only adds up additive columns and divides sums of numerators by sums of denominators. The recovery measures are the §3f formulas, unchanged.
+
+### Decisions (user, 2026-12-08)
+| # | Decision |
+|---|---|
+| P1 | 5 analytical pages (Executive overview, Conversion funnel, Cart abandonment, Customer analytics, Recovery opportunities) plus an **About & Checks** page. |
+| P2 | Python export module + pipeline step `powerbi`; Power Query only loads typed files. |
+| P3 | Claude may run the export on the published aggregate CSVs (no raw data, no Parquet). |
+| P4 | Interactive recovery inputs (rate, cost per message, discount, margin, message policy) alongside the static table of the three published scenarios with their CIs. |
+| P5 | The `.pbix` is committed. |
+| P6 | Data loads from GitHub raw URLs pinned to a commit (`DataRoot` parameter, documented refresh). |
+| P7 | The Day 8 propensity deciles appear as an **illustration** only; propensity ≠ reminder persuadability. |
+| P8 | Currency labelled "as in source data" until the Kaggle page confirms it. |
+| C1 | The label is **"Purchasing sessions"**, not "order proxy". Every page that shows them explains that purchasing sessions are not orders. |
+| C2 | A1 is labelled **"Observed revenue"** on the dashboard (definition unchanged: positive purchase prices, one unit per purchase row). |
+| C3 | Periods are kept apart: dataset **1 Oct 2019 – 31 Jan 2020**; abandonment and recovery analysis **first carts 1 Oct 2019 – 17 Jan 2020**, each followed for 14 days. |
+| C4 | The propensity illustration never implies that high-propensity carts or customers are persuadable by a reminder. |
+
+### Measure rules
+- **Distinct counts (visitors, buyers) are never summed across months.** With all months: the published total. With one month: that month. Otherwise: BLANK.
+- **Monthly session conversion uses Day 5's monthly table**, where sessions and purchasing sessions are both counted by the session's first-event month.
+- **Abandonment:** a band *or* a month selects the matching published table; both at once give BLANK, because no band × month table exists. Removal rate is published by band only.
+- **Recovery:** needs exactly one message policy; BLANK with a month filter, because scenarios were published overall and by band only. Inputs are single-select over the Day 9 grid values. Defaults: cost 0.01, discount 0%, margin 30%, and rate 1% (conservative). CIs are shown only at the three published scenarios.
+- **Reconciliation:** 96 checks in `powerbi/data/pbi_checks.csv`. Each check is a DAX measure under fixed filters, compared with the value in the source CSV. The tolerance is a relative 1e-9; when the source column is rounded, it is half a unit of its last decimal. A Python mirror of every measure must pass them all before the export publishes, and Power BI must show "96 of 96" before any screenshot or publication.
+
+### Validation (any failure stops `src/powerbi_export.py`; nothing is published)
+57 checks:
+- dimensions complete
+- every copied value equals its source (text-identical, or an exact decimal shift)
+- every fact key exists in its dimension
+- additive facts add up to the Day 4, 6, 7, 8 and 9 totals (exact decimals)
+- the §3f formulas re-run from the exported base reproduce every published scenario, band row and sensitivity cell
+- the Python mirror passes all 96 reconciliation checks
+- generated DAX references resolve
+- one typed query per table
+- headline kinds and periods valid
+- no label says order, orders, AOV or estimated revenue
+- no absolute paths or e-mail addresses
+
 ## 4. Cart abandonment window ✅ decided 2026-12-06: W2 with N = 14 days, unit = first cart (§3c)
 
 *Kept for the record: the options as presented on 2026-11-18.*
@@ -468,6 +511,7 @@ So "cart without purchase in the same session" will overstate abandonment by an 
 ## Change log
 | Date | Change |
 |---|---|
+| 2026-12-08 | Day 10 Power BI plan approved (P1–P8) with four corrections (labels "Purchasing sessions" and "Observed revenue"; dataset vs recovery periods; propensity illustration wording). §3g added. No metric definition changed. |
 | 2026-12-08 | Day 9 decisions D9-1..D9-11 approved with modifications (D9-5: recovered carts primary, purchasing-session equivalents a rough proxy, never orders; D9-6: one reminder per user per UTC due day, sent at the day's last due time, content re-checked at send). §3f added. |
 | 2026-12-06 | Day 8 decisions D8-1..D8-8 and the user's safeguards approved; §3e added (abandoned-cart propensity scored 1 hour after carting, chronological split with gaps, point-in-time features, LR vs boosting with the 0.01 PR-AUC rule, validation-only calibration and threshold, single test evaluation, whole-user bootstrap). |
 | 2026-12-06 | Day 7 decisions D7-1..D7-5 approved; §3d added (first-observed purchase cohorts, censoring-aware repeat grid, tie-safe RFM scores, six segments). 1B and E1 formally deferred (documented limitations). |

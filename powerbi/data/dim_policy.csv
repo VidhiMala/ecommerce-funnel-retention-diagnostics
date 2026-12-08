@@ -1,0 +1,3 @@
+policy_key,policy_order,policy_label,policy_description,is_primary
+daily_bundle,1,Daily bundle,"One reminder per user per UTC day, listing that day's carts (Day 9 primary policy)",1
+per_cart,2,Per cart,One reminder per cart,0

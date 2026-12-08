@@ -1,0 +1,4 @@
+scenario_key,scenario_order,recovery_rate,rate_bp,scenario_label
+conservative,1,0.01,100,Conservative (1%)
+moderate,2,0.03,300,Moderate (3%)
+optimistic,3,0.05,500,Optimistic (5%)
