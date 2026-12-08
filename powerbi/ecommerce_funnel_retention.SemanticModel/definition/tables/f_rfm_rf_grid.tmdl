@@ -1,0 +1,75 @@
+table f_rfm_rf_grid
+	lineageTag: 60ac5c28-006b-5734-b6c0-0c69b5de1de2
+
+	column r_score
+		dataType: int64
+		isHidden
+		lineageTag: fff3026d-8fd9-57ba-a0b9-c272d85788b5
+		summarizeBy: none
+		sourceColumn: r_score
+
+		annotation SummarizationSetBy = User
+
+	column f_score
+		dataType: int64
+		isHidden
+		lineageTag: 56f65c69-c0bf-5540-988c-9460beee78bc
+		summarizeBy: none
+		sourceColumn: f_score
+
+		annotation SummarizationSetBy = User
+
+	column buyers
+		dataType: int64
+		isHidden
+		lineageTag: d54fcf76-b6d8-511f-b008-55ad1e7083f6
+		summarizeBy: none
+		sourceColumn: buyers
+
+		annotation SummarizationSetBy = User
+
+	column revenue
+		dataType: double
+		isHidden
+		lineageTag: f122ea62-0035-5ec9-8500-79bcb5e80dd4
+		summarizeBy: none
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = User
+
+	column f_sessions
+		dataType: string
+		lineageTag: 0574d64f-4e75-577a-8e00-ed085dbf9860
+		summarizeBy: none
+		sourceColumn: f_sessions
+
+		annotation SummarizationSetBy = User
+
+	column r_label
+		dataType: string
+		lineageTag: c320b1cd-3e37-5b0b-bfac-b57c557d2d2a
+		summarizeBy: none
+		sourceColumn: r_label
+
+		annotation SummarizationSetBy = User
+
+	column f_label
+		dataType: string
+		lineageTag: c7b5ff36-8189-54ba-a681-40bba8244e53
+		summarizeBy: none
+		sourceColumn: f_label
+
+		annotation SummarizationSetBy = User
+
+	partition f_rfm_rf_grid = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_rfm_rf_grid.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"r_score", "f_score", "buyers", "revenue"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"r_score", Int64.Type}, {"f_score", Int64.Type}, {"buyers", Int64.Type}, {"revenue", type number}, {"f_sessions", type text}, {"r_label", type text}, {"f_label", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

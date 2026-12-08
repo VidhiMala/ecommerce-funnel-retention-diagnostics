@@ -1,0 +1,51 @@
+table p_discount
+	lineageTag: ec841c80-1dd6-56b1-a1bf-51cca83668c1
+
+	column discount_bp
+		dataType: int64
+		isHidden
+		lineageTag: 727ff2b1-beed-5f72-80bf-c3bc1306c82f
+		summarizeBy: none
+		sourceColumn: discount_bp
+
+		annotation SummarizationSetBy = User
+
+	column discount_rate
+		dataType: double
+		isHidden
+		lineageTag: e0ca7966-23bb-5b80-8564-d73843cc85ec
+		summarizeBy: none
+		sourceColumn: discount_rate
+
+		annotation SummarizationSetBy = User
+
+	column discount_label
+		dataType: string
+		lineageTag: e16ace3a-e915-5e64-8b89-f0e7b63ec46c
+		summarizeBy: none
+		sourceColumn: discount_label
+		sortByColumn: discount_bp
+
+		annotation SummarizationSetBy = User
+
+	column is_default
+		dataType: int64
+		isHidden
+		lineageTag: 37512135-2135-5442-a685-b6d551640ae2
+		summarizeBy: none
+		sourceColumn: is_default
+
+		annotation SummarizationSetBy = User
+
+	partition p_discount = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "p_discount.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"discount_bp", "discount_rate", "is_default"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"discount_bp", Int64.Type}, {"discount_rate", type number}, {"discount_label", type text}, {"is_default", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

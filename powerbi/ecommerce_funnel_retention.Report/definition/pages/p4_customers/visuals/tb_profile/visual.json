@@ -1,0 +1,256 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "tb_profile",
+  "position": {
+    "x": 432,
+    "y": 464,
+    "z": 13000,
+    "height": 228,
+    "width": 520,
+    "tabOrder": 13000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_rfm_segment"
+                    }
+                  },
+                  "Property": "segment"
+                }
+              },
+              "queryRef": "dim_rfm_segment.segment",
+              "nativeQueryRef": "segment",
+              "displayName": "Segment"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Segment buyers"
+                }
+              },
+              "queryRef": "_measures.Segment buyers",
+              "nativeQueryRef": "Segment buyers",
+              "displayName": "Buyers"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Revenue per buyer"
+                }
+              },
+              "queryRef": "_measures.Revenue per buyer",
+              "nativeQueryRef": "Revenue per buyer",
+              "displayName": "Revenue per buyer"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_rfm_segment"
+                    }
+                  },
+                  "Property": "median_revenue_per_buyer"
+                }
+              },
+              "queryRef": "f_rfm_segment.median_revenue_per_buyer",
+              "nativeQueryRef": "median_revenue_per_buyer",
+              "displayName": "Median revenue per buyer"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_rfm_segment"
+                    }
+                  },
+                  "Property": "revenue_per_purchasing_session"
+                }
+              },
+              "queryRef": "f_rfm_segment.revenue_per_purchasing_session",
+              "nativeQueryRef": "revenue_per_purchasing_session",
+              "displayName": "Revenue per purchasing session"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_rfm_segment"
+                    }
+                  },
+                  "Property": "mean_recency_days"
+                }
+              },
+              "queryRef": "f_rfm_segment.mean_recency_days",
+              "nativeQueryRef": "mean_recency_days",
+              "displayName": "Mean recency (days)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_rfm_segment"
+                    }
+                  },
+                  "Property": "mean_purchasing_sessions"
+                }
+              },
+              "queryRef": "f_rfm_segment.mean_purchasing_sessions",
+              "nativeQueryRef": "mean_purchasing_sessions",
+              "displayName": "Mean purchasing sessions"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "dim_rfm_segment"
+                  }
+                },
+                "Property": "segment"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table of buyers, revenue per buyer, recency and purchasing sessions for each RFM segment.'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segment profiles'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Revenue per purchasing session is not an order value.'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#666666'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

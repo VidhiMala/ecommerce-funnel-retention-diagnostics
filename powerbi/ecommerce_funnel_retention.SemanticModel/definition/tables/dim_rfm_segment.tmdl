@@ -1,0 +1,41 @@
+table dim_rfm_segment
+	lineageTag: a10cd30c-55fe-530b-aa4f-9415d19660b5
+
+	column segment_order
+		dataType: int64
+		isHidden
+		lineageTag: 58b9877c-d262-5f80-8085-824d1603c1c3
+		summarizeBy: none
+		sourceColumn: segment_order
+
+		annotation SummarizationSetBy = User
+
+	column segment
+		dataType: string
+		lineageTag: a62246e4-d7b0-5c2d-a6c7-4944bff6a9c4
+		summarizeBy: none
+		sourceColumn: segment
+		sortByColumn: segment_order
+
+		annotation SummarizationSetBy = User
+
+	column rule
+		dataType: string
+		lineageTag: 2dcf1a82-1af1-54f3-9c75-88ce55a2edec
+		summarizeBy: none
+		sourceColumn: rule
+
+		annotation SummarizationSetBy = User
+
+	partition dim_rfm_segment = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "dim_rfm_segment.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"segment_order"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"segment_order", Int64.Type}, {"segment", type text}, {"rule", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

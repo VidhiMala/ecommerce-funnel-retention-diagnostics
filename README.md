@@ -1,6 +1,6 @@
 # E-commerce Funnel & Retention Diagnostics
 
-> 🚧 Work in progress: Days 1–9 complete on real data; Day 10 (Power BI dashboard) in progress: data model, measures and reconciliation checks ready, report pages being built. Executive summary will be added once the analysis is complete.
+> 🚧 Work in progress: Days 1–9 complete on real data; Day 10 (Power BI dashboard) in progress: the dashboard is generated as a Power BI Project (model, measures, six pages and checks); waiting for the refresh and the 96/96 reconciliation in Power BI Desktop. Executive summary will be added once the analysis is complete.
 
 End-to-end analysis of real e-commerce clickstream data (REES46 cosmetics store, Oct 2019 – Jan 2020):
 conversion funnel, cart abandonment, cohort retention, RFM segmentation, purchase-propensity modelling,
@@ -17,7 +17,7 @@ sql/              business SQL queries
 notebooks/        exploration only
 tests/            data-quality tests (pytest)
 excel/            what-if recovery model
-powerbi/          dashboard (.pbix), its data (powerbi/data), generated Power Query + DAX (powerbi/model), theme
+powerbi/          dashboard: generated Power BI Project (.pbip), its data (powerbi/data), Power Query + DAX (powerbi/model), theme, checks script (powerbi/tools)
 reports/          profiles, figures, insights report
 docs/             plans and metric definitions
 ```
@@ -93,8 +93,10 @@ Tests on real data skip automatically when the cleaned data isn't present.
 | `reports/day09_recovery_report.md` | Day 9 results, bootstrap confidence intervals and validations (46/46 on real data) |
 | `reports/day09_findings.md` | Day 9 findings: who a 1-hour reminder could reach, daily-bundle economics, hypothetical 1% / 3% / 5% scenarios, break-even and sensitivity (discounts dominate), price bands, limitations; observed vs hypothetical labelled throughout |
 | `src/powerbi_export.py`, `powerbi/data/`, `powerbi/model/` | Power BI tables reshaped from the published Day 4–9 CSVs (no metric recalculated), typed Power Query, all DAX measures, and 96 reconciliation checks that each DAX measure must pass against the source CSVs |
-| `docs/powerbi_guide.md`, `powerbi/theme.json` | Dashboard build guide: data model, relationships, measures, page layouts, observed vs hypothetical styling, QA checklist, delivery |
-| `reports/day10_powerbi_export_report.md` | Day 10 export validations (57/57) |
+| `src/powerbi_project.py`, `powerbi/ecommerce_funnel_retention.pbip` (+ `.SemanticModel/`, `.Report/`) | The dashboard as code: a Power BI Project (TMDL model with 33 queries, 18 relationships and 134 measures; PBIR report with six pages) generated from the export only, with its own validations (labels, periods, hypothetical visuals on page 5 only, no hand-typed figures) |
+| `powerbi/tools/run_checks.ps1` | Runs the 96 reconciliation checks and the model inventory against the model open in Power BI Desktop (read-only) |
+| `docs/powerbi_guide.md`, `powerbi/theme.json` | Dashboard guide: the Desktop steps, data model, relationships, measures, page layouts, observed vs hypothetical styling, QA checklist, delivery |
+| `reports/day10_powerbi_export_report.md`, `reports/day10_powerbi_project_report.md` | Day 10 export validations (57/57) and project validations |
 
 ## Data
 REES46 eCommerce events, cosmetics shop — Kaggle: `mkechinov/ecommerce-events-history-in-cosmetics-shop`.

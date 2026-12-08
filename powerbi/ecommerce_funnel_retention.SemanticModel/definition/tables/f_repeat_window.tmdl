@@ -1,0 +1,96 @@
+table f_repeat_window
+	lineageTag: e72684bc-8a93-5489-9691-2a7336f92742
+
+	column window_days
+		dataType: int64
+		isHidden
+		lineageTag: 33c69e1e-f30c-5a48-b614-4be2d0cba89d
+		summarizeBy: none
+		sourceColumn: window_days
+
+		annotation SummarizationSetBy = User
+
+	column window_order
+		dataType: int64
+		isHidden
+		lineageTag: a3620258-9571-56a2-b18a-a655c6113a61
+		summarizeBy: none
+		sourceColumn: window_order
+
+		annotation SummarizationSetBy = User
+
+	column eligible_buyers
+		dataType: int64
+		isHidden
+		lineageTag: 7bd9ac82-f546-5842-a453-91c7ffb2e421
+		summarizeBy: none
+		sourceColumn: eligible_buyers
+
+		annotation SummarizationSetBy = User
+
+	column repeated_within
+		dataType: int64
+		isHidden
+		lineageTag: 4e35342d-1f36-5661-9775-55888d6ccd3f
+		summarizeBy: none
+		sourceColumn: repeated_within
+
+		annotation SummarizationSetBy = User
+
+	column repeat_rate
+		dataType: double
+		isHidden
+		lineageTag: 31800018-3eca-5901-bf91-f8ca276b157d
+		summarizeBy: none
+		sourceColumn: repeat_rate
+
+		annotation SummarizationSetBy = User
+
+	column censored_not_counted
+		dataType: int64
+		isHidden
+		lineageTag: 3f1bc5dd-1641-5f30-8a0b-2fcec7cab5e1
+		summarizeBy: none
+		sourceColumn: censored_not_counted
+
+		annotation SummarizationSetBy = User
+
+	column repeat_rate_ci_low
+		dataType: double
+		isHidden
+		lineageTag: 331eb7ce-3791-5e67-98bd-b92c8d5d2691
+		summarizeBy: none
+		sourceColumn: repeat_rate_ci_low
+
+		annotation SummarizationSetBy = User
+
+	column repeat_rate_ci_high
+		dataType: double
+		isHidden
+		lineageTag: 494fca33-1ff5-5c80-af75-e4ca6b29eda2
+		summarizeBy: none
+		sourceColumn: repeat_rate_ci_high
+
+		annotation SummarizationSetBy = User
+
+	column window_label
+		dataType: string
+		lineageTag: 323727ea-8b02-519b-af16-c76648b7363e
+		summarizeBy: none
+		sourceColumn: window_label
+		sortByColumn: window_order
+
+		annotation SummarizationSetBy = User
+
+	partition f_repeat_window = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_repeat_window.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"window_days", "window_order", "eligible_buyers", "repeated_within", "repeat_rate", "censored_not_counted", "repeat_rate_ci_low", "repeat_rate_ci_high"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"window_days", Int64.Type}, {"window_order", Int64.Type}, {"eligible_buyers", Int64.Type}, {"repeated_within", Int64.Type}, {"repeat_rate", type number}, {"censored_not_counted", Int64.Type}, {"repeat_rate_ci_low", type number}, {"repeat_rate_ci_high", type number}, {"window_label", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

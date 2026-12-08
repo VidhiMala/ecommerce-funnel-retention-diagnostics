@@ -1,0 +1,53 @@
+table dim_month
+	lineageTag: 360b3ea9-768d-5585-b5bf-4d5676541a43
+
+	column month_key
+		dataType: string
+		isHidden
+		lineageTag: dfcaefde-ee5f-52b3-810f-5e0ed8545780
+		summarizeBy: none
+		sourceColumn: month_key
+
+		annotation SummarizationSetBy = User
+
+	column month_order
+		dataType: int64
+		isHidden
+		lineageTag: 40a6b8b2-f17d-5550-85a8-d834c6de7711
+		summarizeBy: none
+		sourceColumn: month_order
+
+		annotation SummarizationSetBy = User
+
+	column month_label
+		dataType: string
+		lineageTag: 275cbc94-e6c7-5b86-8c8a-9bae72f788a7
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: month_order
+
+		annotation SummarizationSetBy = User
+
+	column month_start
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 427d2ae4-1130-5ea2-bf7d-33dfb152894a
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition dim_month = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "dim_month.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"month_order", "month_start"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"month_key", type text}, {"month_order", Int64.Type}, {"month_label", type text}, {"month_start", type date}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

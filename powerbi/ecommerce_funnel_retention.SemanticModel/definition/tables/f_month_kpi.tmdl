@@ -1,0 +1,312 @@
+table f_month_kpi
+	lineageTag: a4b13d3e-2244-5e9b-9573-86a9ba7f7e25
+
+	column month_key
+		dataType: string
+		isHidden
+		lineageTag: 9110a9e1-0502-504a-8fef-6f204e3c4f89
+		summarizeBy: none
+		sourceColumn: month_key
+
+		annotation SummarizationSetBy = User
+
+	column visitors
+		dataType: int64
+		isHidden
+		lineageTag: 1c7819cf-253b-5cfc-a1cc-f752dc74496e
+		summarizeBy: none
+		sourceColumn: visitors
+
+		annotation SummarizationSetBy = User
+
+	column buyers
+		dataType: int64
+		isHidden
+		lineageTag: 833a9484-8f32-5738-987a-13444343af2f
+		summarizeBy: none
+		sourceColumn: buyers
+
+		annotation SummarizationSetBy = User
+
+	column sessions
+		dataType: int64
+		isHidden
+		lineageTag: a6fb8ab7-d0b5-5d64-8e03-623b3023b944
+		summarizeBy: none
+		sourceColumn: sessions
+
+		annotation SummarizationSetBy = User
+
+	column purchasing_sessions
+		dataType: int64
+		isHidden
+		lineageTag: 8a5b4a49-961f-538f-8252-8911ae1b2187
+		summarizeBy: none
+		sourceColumn: purchasing_sessions
+
+		annotation SummarizationSetBy = User
+
+	column est_revenue
+		dataType: double
+		isHidden
+		lineageTag: f4a546c1-8eef-53de-a26c-2ddcce36ac17
+		summarizeBy: none
+		sourceColumn: est_revenue
+
+		annotation SummarizationSetBy = User
+
+	column valid_purchase_events
+		dataType: int64
+		isHidden
+		lineageTag: 57abdaaa-7819-5ebf-aed6-cb2a0086c785
+		summarizeBy: none
+		sourceColumn: valid_purchase_events
+
+		annotation SummarizationSetBy = User
+
+	column aov_proxy
+		dataType: double
+		isHidden
+		lineageTag: a91da0a7-e201-53cd-89fb-6a0c28a0c652
+		summarizeBy: none
+		sourceColumn: aov_proxy
+
+		annotation SummarizationSetBy = User
+
+	column views_dedup
+		dataType: int64
+		isHidden
+		lineageTag: 79624f25-1a69-5f72-be51-4bf2c6eaf4a0
+		summarizeBy: none
+		sourceColumn: views_dedup
+
+		annotation SummarizationSetBy = User
+
+	column carts_dedup
+		dataType: int64
+		isHidden
+		lineageTag: 19bfbe2e-ab63-5b35-b1a3-ab378ea36fd4
+		summarizeBy: none
+		sourceColumn: carts_dedup
+
+		annotation SummarizationSetBy = User
+
+	column removes_dedup
+		dataType: int64
+		isHidden
+		lineageTag: a41eb33f-2c39-5cea-b402-e30f28671510
+		summarizeBy: none
+		sourceColumn: removes_dedup
+
+		annotation SummarizationSetBy = User
+
+	column purchases_dedup
+		dataType: int64
+		isHidden
+		lineageTag: febc6919-881d-54e6-b808-c37a6370b152
+		summarizeBy: none
+		sourceColumn: purchases_dedup
+
+		annotation SummarizationSetBy = User
+
+	column revenue_mom
+		dataType: double
+		isHidden
+		lineageTag: ceaf8f4a-58bf-54f3-bf83-133b23f59387
+		summarizeBy: none
+		sourceColumn: revenue_mom
+
+		annotation SummarizationSetBy = User
+
+	column visitors_mom
+		dataType: double
+		isHidden
+		lineageTag: c208eaf5-4db1-5168-a51c-42587ad37d1d
+		summarizeBy: none
+		sourceColumn: visitors_mom
+
+		annotation SummarizationSetBy = User
+
+	column purchasing_sessions_mom
+		dataType: double
+		isHidden
+		lineageTag: 96826ff5-bec6-550f-8f19-a7441a36ec6a
+		summarizeBy: none
+		sourceColumn: purchasing_sessions_mom
+
+		annotation SummarizationSetBy = User
+
+	column sessions_d5
+		dataType: int64
+		isHidden
+		lineageTag: 92ac7045-c76e-53fb-8b3a-f434784cc956
+		summarizeBy: none
+		sourceColumn: sessions_d5
+
+		annotation SummarizationSetBy = User
+
+	column sessions_with_view
+		dataType: int64
+		isHidden
+		lineageTag: dd65e116-6fa8-5afb-a2ab-b4663e21c709
+		summarizeBy: none
+		sourceColumn: sessions_with_view
+
+		annotation SummarizationSetBy = User
+
+	column sessions_with_cart
+		dataType: int64
+		isHidden
+		lineageTag: c76f8349-5a3d-52e5-84b5-68c868f5b9a2
+		summarizeBy: none
+		sourceColumn: sessions_with_cart
+
+		annotation SummarizationSetBy = User
+
+	column purchasing_sessions_session_month
+		dataType: int64
+		isHidden
+		lineageTag: fcc62e7b-46c8-51a2-afce-92bc0a2b135f
+		summarizeBy: none
+		sourceColumn: purchasing_sessions_session_month
+
+		annotation SummarizationSetBy = User
+
+	column view_cart_sessions
+		dataType: int64
+		isHidden
+		lineageTag: b426034c-b440-5784-a83e-838fd8b4c199
+		summarizeBy: none
+		sourceColumn: view_cart_sessions
+
+		annotation SummarizationSetBy = User
+
+	column view_cart_purchase_sessions
+		dataType: int64
+		isHidden
+		lineageTag: ccb01594-db85-54ac-be66-a50cca3ed797
+		summarizeBy: none
+		sourceColumn: view_cart_purchase_sessions
+
+		annotation SummarizationSetBy = User
+
+	column session_conversion
+		dataType: double
+		isHidden
+		lineageTag: 549dd8c2-b9fb-59df-950b-ee2ccc9ce71c
+		summarizeBy: none
+		sourceColumn: session_conversion
+
+		annotation SummarizationSetBy = User
+
+	column view_to_cart
+		dataType: double
+		isHidden
+		lineageTag: ad4c7bd2-9f68-557e-989e-31e3aec70fb3
+		summarizeBy: none
+		sourceColumn: view_to_cart
+
+		annotation SummarizationSetBy = User
+
+	column cart_to_purchase_nested
+		dataType: double
+		isHidden
+		lineageTag: 47d142df-9333-59c5-b8c3-3ddddffddfdc
+		summarizeBy: none
+		sourceColumn: cart_to_purchase_nested
+
+		annotation SummarizationSetBy = User
+
+	column visitors_d5
+		dataType: int64
+		isHidden
+		lineageTag: d24998b2-eb72-53bc-960f-45e3e10cb7e4
+		summarizeBy: none
+		sourceColumn: visitors_d5
+
+		annotation SummarizationSetBy = User
+
+	column buyers_d5
+		dataType: int64
+		isHidden
+		lineageTag: df998a6b-c82a-510f-b381-6d289667b54c
+		summarizeBy: none
+		sourceColumn: buyers_d5
+
+		annotation SummarizationSetBy = User
+
+	column users_with_view
+		dataType: int64
+		isHidden
+		lineageTag: 6af4c1b5-cda7-5937-9899-3aae422e19ef
+		summarizeBy: none
+		sourceColumn: users_with_view
+
+		annotation SummarizationSetBy = User
+
+	column users_with_cart
+		dataType: int64
+		isHidden
+		lineageTag: b4a5b691-5a19-5cd4-ac2b-14a0d8bda00c
+		summarizeBy: none
+		sourceColumn: users_with_cart
+
+		annotation SummarizationSetBy = User
+
+	column user_conversion
+		dataType: double
+		isHidden
+		lineageTag: c9231b41-40dc-5158-9481-377acfb86014
+		summarizeBy: none
+		sourceColumn: user_conversion
+
+		annotation SummarizationSetBy = User
+
+	column session_conversion_ci_low
+		dataType: double
+		isHidden
+		lineageTag: 71590047-b9e6-54d4-a274-3b87e96e4142
+		summarizeBy: none
+		sourceColumn: session_conversion_ci_low
+
+		annotation SummarizationSetBy = User
+
+	column session_conversion_ci_high
+		dataType: double
+		isHidden
+		lineageTag: 28d841fa-abda-59dc-9aa3-901c1be41720
+		summarizeBy: none
+		sourceColumn: session_conversion_ci_high
+
+		annotation SummarizationSetBy = User
+
+	column user_conversion_ci_low
+		dataType: double
+		isHidden
+		lineageTag: abf4dc14-6f3d-5d35-8ada-314b366a7aee
+		summarizeBy: none
+		sourceColumn: user_conversion_ci_low
+
+		annotation SummarizationSetBy = User
+
+	column user_conversion_ci_high
+		dataType: double
+		isHidden
+		lineageTag: 0914323f-b38a-5904-8cad-48ed77ca2030
+		summarizeBy: none
+		sourceColumn: user_conversion_ci_high
+
+		annotation SummarizationSetBy = User
+
+	partition f_month_kpi = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_month_kpi.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"visitors", "buyers", "sessions", "purchasing_sessions", "est_revenue", "valid_purchase_events", "aov_proxy", "views_dedup", "carts_dedup", "removes_dedup", "purchases_dedup", "revenue_mom", "visitors_mom", "purchasing_sessions_mom", "sessions_d5", "sessions_with_view", "sessions_with_cart", "purchasing_sessions_session_month", "view_cart_sessions", "view_cart_purchase_sessions", "session_conversion", "view_to_cart", "cart_to_purchase_nested", "visitors_d5", "buyers_d5", "users_with_view", "users_with_cart", "user_conversion", "session_conversion_ci_low", "session_conversion_ci_high", "user_conversion_ci_low", "user_conversion_ci_high"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"month_key", type text}, {"visitors", Int64.Type}, {"buyers", Int64.Type}, {"sessions", Int64.Type}, {"purchasing_sessions", Int64.Type}, {"est_revenue", type number}, {"valid_purchase_events", Int64.Type}, {"aov_proxy", type number}, {"views_dedup", Int64.Type}, {"carts_dedup", Int64.Type}, {"removes_dedup", Int64.Type}, {"purchases_dedup", Int64.Type}, {"revenue_mom", type number}, {"visitors_mom", type number}, {"purchasing_sessions_mom", type number}, {"sessions_d5", Int64.Type}, {"sessions_with_view", Int64.Type}, {"sessions_with_cart", Int64.Type}, {"purchasing_sessions_session_month", Int64.Type}, {"view_cart_sessions", Int64.Type}, {"view_cart_purchase_sessions", Int64.Type}, {"session_conversion", type number}, {"view_to_cart", type number}, {"cart_to_purchase_nested", type number}, {"visitors_d5", Int64.Type}, {"buyers_d5", Int64.Type}, {"users_with_view", Int64.Type}, {"users_with_cart", Int64.Type}, {"user_conversion", type number}, {"session_conversion_ci_low", type number}, {"session_conversion_ci_high", type number}, {"user_conversion_ci_low", type number}, {"user_conversion_ci_high", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

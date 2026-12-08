@@ -1,0 +1,71 @@
+relationship ea5254c6-c533-5810-a65a-e47f884e8ae2
+	fromColumn: f_month_kpi.month_key
+	toColumn: dim_month.month_key
+
+relationship 6d86f52d-88ba-5e09-9d0a-9df97fe076c0
+	fromColumn: f_abandon_month.month_key
+	toColumn: dim_month.month_key
+
+relationship 2c402312-565b-56cc-8be9-f32855674cdd
+	fromColumn: f_recovery_base.month_key
+	toColumn: dim_month.month_key
+
+relationship 8cfa26c2-f680-59ec-99db-c03959e18386
+	fromColumn: dim_date.month_key
+	toColumn: dim_month.month_key
+
+relationship 6032d656-6e16-522b-a9dd-190d2e3766ae
+	fromColumn: f_daily.date
+	toColumn: dim_date.date
+
+relationship 54aae9c6-af77-560e-8416-6fd932971123
+	fromColumn: f_band_funnel.band_order
+	toColumn: dim_price_band.band_order
+
+relationship e5522a0d-fdf3-51c6-93cd-29abd38d9546
+	fromColumn: f_abandon_band.band_order
+	toColumn: dim_price_band.band_order
+
+relationship 25816291-ce96-51d2-8c5a-088981752ce4
+	fromColumn: f_rfm_band_mix.band_order
+	toColumn: dim_price_band.band_order
+
+relationship 2732f8bc-42b3-56a6-8545-e36a82a84649
+	fromColumn: f_recovery_base.band_order
+	toColumn: dim_price_band.band_order
+
+relationship 70df29bc-5c9b-5909-b6f5-5acd76da0d99
+	fromColumn: f_scenario_band.band_order
+	toColumn: dim_price_band.band_order
+
+relationship 205c8cca-8acd-5ecb-9649-e117842b6e5e
+	fromColumn: f_recovery_base.policy_key
+	toColumn: dim_policy.policy_key
+
+relationship ec7435b0-ad15-5e4c-9836-d89edb477dd8
+	fromColumn: f_scenario.policy_key
+	toColumn: dim_policy.policy_key
+
+relationship 24aaf382-39cc-5712-b88c-85e6d11a7ad0
+	fromColumn: f_scenario_band.policy_key
+	toColumn: dim_policy.policy_key
+
+relationship 0c2a4dde-1970-5251-9642-6e6b00f05e69
+	fromColumn: f_sensitivity.policy_key
+	toColumn: dim_policy.policy_key
+
+relationship c2640930-71c7-5625-9a01-d63b49633c5c
+	fromColumn: f_scenario.scenario_key
+	toColumn: dim_scenario.scenario_key
+
+relationship b0e5b668-4733-5187-a258-62f68f06719f
+	fromColumn: f_scenario_band.scenario_key
+	toColumn: dim_scenario.scenario_key
+
+relationship 0a0de746-a860-582c-b9b4-a856da7e2b59
+	fromColumn: f_rfm_segment.segment_order
+	toColumn: dim_rfm_segment.segment_order
+
+relationship c24449d6-7317-594b-a769-9a7057bd4360
+	fromColumn: f_rfm_band_mix.segment_order
+	toColumn: dim_rfm_segment.segment_order

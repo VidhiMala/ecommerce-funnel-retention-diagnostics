@@ -480,6 +480,9 @@ Implemented in `src/powerbi_export.py` (pipeline step `powerbi`). It writes `pow
 - no label says order, orders, AOV or estimated revenue
 - no absolute paths or e-mail addresses
 
+### Generated Power BI project (2026-12-08)
+`src/powerbi_project.py` writes the dashboard as a Power BI Project (`powerbi/ecommerce_funnel_retention.pbip`: TMDL model + PBIR report) from the validated export only; no manual model building. It adds **no metric**. Nine **display measures** were added to the export (134 measures in total): six "… CI label" / subtitle measures that format existing measures as text for card subtitles, `Recovered carts subtitle` ("≈ N purchasing sessions (rough proxy, not orders)"), and `Sensitivity cell colour` (red < 0, grey = 0, blue > 0). Four measures were rewritten from `NOT x` to `NOT ( x )` (same logic). Every check still passes: export 57/57, Python mirror 96/96. The generator's own validations (labels, periods, hypothetical visuals on page 5 only, propensity wording, no figure typed by hand, pinned `DataRoot`) must all pass before it writes anything. `powerbi/tools/run_checks.ps1` runs the 96 reconciliation checks and the model inventory in Power BI Desktop (read-only).
+
 ## 4. Cart abandonment window ✅ decided 2026-12-06: W2 with N = 14 days, unit = first cart (§3c)
 
 *Kept for the record: the options as presented on 2026-11-18.*
@@ -511,6 +514,7 @@ So "cart without purchase in the same session" will overstate abandonment by an 
 ## Change log
 | Date | Change |
 |---|---|
+| 2026-12-08 | Day 10 dashboard generated as a Power BI Project (`src/powerbi_project.py`); 9 display-only measures added (134 in total), 4 `NOT` expressions rewritten in the parenthesised form with identical logic; export 57/57, mirror 96/96. No metric definition changed. |
 | 2026-12-08 | Day 10 Power BI plan approved (P1–P8) with four corrections (labels "Purchasing sessions" and "Observed revenue"; dataset vs recovery periods; propensity illustration wording). §3g added. No metric definition changed. |
 | 2026-12-08 | Day 9 decisions D9-1..D9-11 approved with modifications (D9-5: recovered carts primary, purchasing-session equivalents a rough proxy, never orders; D9-6: one reminder per user per UTC due day, sent at the day's last due time, content re-checked at send). §3f added. |
 | 2026-12-06 | Day 8 decisions D8-1..D8-8 and the user's safeguards approved; §3e added (abandoned-cart propensity scored 1 hour after carting, chronological split with gaps, point-in-time features, LR vs boosting with the 0.01 PR-AUC rule, validation-only calibration and threshold, single test evaluation, whole-user bootstrap). |

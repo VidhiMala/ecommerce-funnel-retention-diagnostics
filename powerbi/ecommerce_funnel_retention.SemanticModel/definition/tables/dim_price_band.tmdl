@@ -1,0 +1,75 @@
+table dim_price_band
+	lineageTag: 9057bc7e-459e-5521-9d32-5863b2a9f7a4
+
+	column band_order
+		dataType: int64
+		isHidden
+		lineageTag: 22858c1b-f434-5ed8-9e9e-099e81c78b37
+		summarizeBy: none
+		sourceColumn: band_order
+
+		annotation SummarizationSetBy = User
+
+	column band_key
+		dataType: string
+		isHidden
+		lineageTag: 01ea09a7-8752-52fc-add2-bfe9cf9b027e
+		summarizeBy: none
+		sourceColumn: band_key
+
+		annotation SummarizationSetBy = User
+
+	column products
+		dataType: int64
+		lineageTag: 1c15ea7e-97bb-5365-ad1f-0b094b2373f6
+		summarizeBy: none
+		sourceColumn: products
+
+		annotation SummarizationSetBy = User
+
+	column min_median_price
+		dataType: double
+		lineageTag: 50bc852c-51d3-5d49-8ee8-ec9f861225df
+		summarizeBy: none
+		sourceColumn: min_median_price
+
+		annotation SummarizationSetBy = User
+
+	column max_median_price
+		dataType: double
+		lineageTag: 195e7652-e4d5-5c0d-803c-32608d4a2b48
+		summarizeBy: none
+		sourceColumn: max_median_price
+
+		annotation SummarizationSetBy = User
+
+	column band_short
+		dataType: string
+		lineageTag: 16647b9f-4aa2-588b-9e71-d7eb9f366250
+		summarizeBy: none
+		sourceColumn: band_short
+		sortByColumn: band_order
+
+		annotation SummarizationSetBy = User
+
+	column band_label
+		dataType: string
+		lineageTag: 69199d04-af13-5500-b902-78ca3a2fb03d
+		summarizeBy: none
+		sourceColumn: band_label
+		sortByColumn: band_order
+
+		annotation SummarizationSetBy = User
+
+	partition dim_price_band = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "dim_price_band.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"band_order", "products", "min_median_price", "max_median_price"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"band_order", Int64.Type}, {"band_key", type text}, {"products", Int64.Type}, {"min_median_price", type number}, {"max_median_price", type number}, {"band_short", type text}, {"band_label", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

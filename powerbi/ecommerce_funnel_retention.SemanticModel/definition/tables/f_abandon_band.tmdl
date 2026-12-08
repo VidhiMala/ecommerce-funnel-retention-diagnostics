@@ -1,0 +1,168 @@
+table f_abandon_band
+	lineageTag: 180e7d84-12d1-50a6-9de8-bc4d3c32f704
+
+	column band_order
+		dataType: int64
+		isHidden
+		lineageTag: f6923912-cb09-512a-ab73-74ebc045ebf1
+		summarizeBy: none
+		sourceColumn: band_order
+
+		annotation SummarizationSetBy = User
+
+	column eligible
+		dataType: int64
+		isHidden
+		lineageTag: 735d0087-73fa-56e2-9985-a16a017a6413
+		summarizeBy: none
+		sourceColumn: eligible
+
+		annotation SummarizationSetBy = User
+
+	column converted_within_window
+		dataType: int64
+		isHidden
+		lineageTag: d8e92c19-489c-5801-b3d8-7a6ecd68b669
+		summarizeBy: none
+		sourceColumn: converted_within_window
+
+		annotation SummarizationSetBy = User
+
+	column abandoned
+		dataType: int64
+		isHidden
+		lineageTag: e3de2316-74bb-5df5-9fcc-ce32b1fa2268
+		summarizeBy: none
+		sourceColumn: abandoned
+
+		annotation SummarizationSetBy = User
+
+	column censored_not_classified
+		dataType: int64
+		isHidden
+		lineageTag: 2a194e13-5a7a-5e7b-ad44-a7fd92d27f91
+		summarizeBy: none
+		sourceColumn: censored_not_classified
+
+		annotation SummarizationSetBy = User
+
+	column abandonment_rate
+		dataType: double
+		isHidden
+		lineageTag: 5b1d0186-0d48-5be4-b25d-fbd6fc2b0cb9
+		summarizeBy: none
+		sourceColumn: abandonment_rate
+
+		annotation SummarizationSetBy = User
+
+	column abandonment_rate_ci_low
+		dataType: double
+		isHidden
+		lineageTag: 8ca83267-ae1e-5b94-b181-8e0451bb0772
+		summarizeBy: none
+		sourceColumn: abandonment_rate_ci_low
+
+		annotation SummarizationSetBy = User
+
+	column abandonment_rate_ci_high
+		dataType: double
+		isHidden
+		lineageTag: e9ed03a8-d9a4-5b76-a34e-0fc0ed2609a1
+		summarizeBy: none
+		sourceColumn: abandonment_rate_ci_high
+
+		annotation SummarizationSetBy = User
+
+	column removal_rate_ci_low
+		dataType: double
+		isHidden
+		lineageTag: cd6bdb92-bf4a-57d3-9607-2952fbb45cd3
+		summarizeBy: none
+		sourceColumn: removal_rate_ci_low
+
+		annotation SummarizationSetBy = User
+
+	column removal_rate_ci_high
+		dataType: double
+		isHidden
+		lineageTag: 02e35499-dabf-58af-81b2-c4b381a9833a
+		summarizeBy: none
+		sourceColumn: removal_rate_ci_high
+
+		annotation SummarizationSetBy = User
+
+	column valued_pairs
+		dataType: int64
+		isHidden
+		lineageTag: 0d5c072b-f85e-50b8-a00d-1c63f66cfe5c
+		summarizeBy: none
+		sourceColumn: valued_pairs
+
+		annotation SummarizationSetBy = User
+
+	column leakage_at_cart_price
+		dataType: double
+		isHidden
+		lineageTag: 3b04d972-c195-5837-98f7-3c4858cf4fd1
+		summarizeBy: none
+		sourceColumn: leakage_at_cart_price
+
+		annotation SummarizationSetBy = User
+
+	column share_of_leakage
+		dataType: double
+		isHidden
+		lineageTag: a96bc4ef-f123-5d08-92ff-10fa634e235a
+		summarizeBy: none
+		sourceColumn: share_of_leakage
+
+		annotation SummarizationSetBy = User
+
+	column leakage_at_latest_price
+		dataType: double
+		isHidden
+		lineageTag: 1d81498e-4f6c-5917-a327-da20412a0bc6
+		summarizeBy: none
+		sourceColumn: leakage_at_latest_price
+
+		annotation SummarizationSetBy = User
+
+	column eligible_rm
+		dataType: int64
+		isHidden
+		lineageTag: 03206966-bce4-5873-919e-a764016d5da2
+		summarizeBy: none
+		sourceColumn: eligible_rm
+
+		annotation SummarizationSetBy = User
+
+	column removed
+		dataType: int64
+		isHidden
+		lineageTag: 863ad203-5dff-5e0c-84da-4b5e45f3dc7d
+		summarizeBy: none
+		sourceColumn: removed
+
+		annotation SummarizationSetBy = User
+
+	column removal_rate
+		dataType: double
+		isHidden
+		lineageTag: 747d2ca4-7d93-5f7d-83cb-637dee236fdc
+		summarizeBy: none
+		sourceColumn: removal_rate
+
+		annotation SummarizationSetBy = User
+
+	partition f_abandon_band = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_abandon_band.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"band_order", "eligible", "converted_within_window", "abandoned", "censored_not_classified", "abandonment_rate", "abandonment_rate_ci_low", "abandonment_rate_ci_high", "removal_rate_ci_low", "removal_rate_ci_high", "valued_pairs", "leakage_at_cart_price", "share_of_leakage", "leakage_at_latest_price", "eligible_rm", "removed", "removal_rate"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"band_order", Int64.Type}, {"eligible", Int64.Type}, {"converted_within_window", Int64.Type}, {"abandoned", Int64.Type}, {"censored_not_classified", Int64.Type}, {"abandonment_rate", type number}, {"abandonment_rate_ci_low", type number}, {"abandonment_rate_ci_high", type number}, {"removal_rate_ci_low", type number}, {"removal_rate_ci_high", type number}, {"valued_pairs", Int64.Type}, {"leakage_at_cart_price", type number}, {"share_of_leakage", type number}, {"leakage_at_latest_price", type number}, {"eligible_rm", Int64.Type}, {"removed", Int64.Type}, {"removal_rate", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

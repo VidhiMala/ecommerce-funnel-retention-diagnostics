@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "ecommerce_funnel_retention"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "95a207f1-1ea0-5b43-a23e-102970d9a54d"
+  }
+}

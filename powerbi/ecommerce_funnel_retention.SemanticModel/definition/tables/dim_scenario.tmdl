@@ -1,0 +1,59 @@
+table dim_scenario
+	lineageTag: 1567c9ab-1051-5e84-a677-111a234eddc7
+
+	column scenario_key
+		dataType: string
+		isHidden
+		lineageTag: 7cd1ade9-9233-5739-8380-1362477bf509
+		summarizeBy: none
+		sourceColumn: scenario_key
+
+		annotation SummarizationSetBy = User
+
+	column scenario_order
+		dataType: int64
+		isHidden
+		lineageTag: fa2543fd-c0df-5013-b946-d9c31bc76ea1
+		summarizeBy: none
+		sourceColumn: scenario_order
+
+		annotation SummarizationSetBy = User
+
+	column recovery_rate
+		dataType: double
+		lineageTag: 4042da98-eedb-56b1-87b2-a4c3a29dc0db
+		summarizeBy: none
+		sourceColumn: recovery_rate
+
+		annotation SummarizationSetBy = User
+
+	column rate_bp
+		dataType: int64
+		isHidden
+		lineageTag: a9f55dda-1088-580c-a378-ef7d69238286
+		summarizeBy: none
+		sourceColumn: rate_bp
+
+		annotation SummarizationSetBy = User
+
+	column scenario_label
+		dataType: string
+		lineageTag: 2bb31f8f-21ea-5296-9c30-68c2d2aed618
+		summarizeBy: none
+		sourceColumn: scenario_label
+		sortByColumn: scenario_order
+
+		annotation SummarizationSetBy = User
+
+	partition dim_scenario = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "dim_scenario.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"scenario_order", "recovery_rate", "rate_bp"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"scenario_key", type text}, {"scenario_order", Int64.Type}, {"recovery_rate", type number}, {"rate_bp", Int64.Type}, {"scenario_label", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

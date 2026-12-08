@@ -1,0 +1,92 @@
+table f_funnel_stage
+	lineageTag: 27671763-b6c2-5575-ad3a-869fad643b06
+
+	column funnel_key
+		dataType: string
+		lineageTag: 3ea786a6-eba1-50c7-8026-1d31f148a358
+		summarizeBy: none
+		sourceColumn: funnel_key
+
+		annotation SummarizationSetBy = User
+
+	column unit
+		dataType: string
+		lineageTag: f8062afa-bd79-5457-bdcc-e706db615538
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = User
+
+	column method
+		dataType: string
+		lineageTag: 102d623b-9622-5900-8123-832ceec075b9
+		summarizeBy: none
+		sourceColumn: method
+
+		annotation SummarizationSetBy = User
+
+	column stage_order
+		dataType: int64
+		lineageTag: 55db57e5-cc82-5a45-9b06-f537e6ad73cc
+		summarizeBy: none
+		sourceColumn: stage_order
+
+		annotation SummarizationSetBy = User
+
+	column stage
+		dataType: string
+		lineageTag: d5036d00-1e04-5d23-89ff-3cd67dcf693b
+		summarizeBy: none
+		sourceColumn: stage
+		sortByColumn: stage_order
+
+		annotation SummarizationSetBy = User
+
+	column count
+		dataType: int64
+		isHidden
+		lineageTag: beae85e3-1157-59cb-a911-e213590f4e34
+		summarizeBy: none
+		sourceColumn: count
+
+		annotation SummarizationSetBy = User
+
+	column conversion_from_previous
+		dataType: double
+		isHidden
+		lineageTag: 20cd3e17-0440-5001-a589-0d471965d47b
+		summarizeBy: none
+		sourceColumn: conversion_from_previous
+
+		annotation SummarizationSetBy = User
+
+	column dropoff_from_previous
+		dataType: double
+		isHidden
+		lineageTag: 188d53b5-44f4-5059-a34e-7496838391b5
+		summarizeBy: none
+		sourceColumn: dropoff_from_previous
+
+		annotation SummarizationSetBy = User
+
+	column conversion_from_first_stage
+		dataType: double
+		isHidden
+		lineageTag: 11a24623-db61-55cd-a933-31a2e22ed8a1
+		summarizeBy: none
+		sourceColumn: conversion_from_first_stage
+
+		annotation SummarizationSetBy = User
+
+	partition f_funnel_stage = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_funnel_stage.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"stage_order", "count", "conversion_from_previous", "dropoff_from_previous", "conversion_from_first_stage"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"funnel_key", type text}, {"unit", type text}, {"method", type text}, {"stage_order", Int64.Type}, {"stage", type text}, {"count", Int64.Type}, {"conversion_from_previous", type number}, {"dropoff_from_previous", type number}, {"conversion_from_first_stage", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

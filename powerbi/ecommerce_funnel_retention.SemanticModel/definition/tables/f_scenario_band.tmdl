@@ -1,0 +1,177 @@
+table f_scenario_band
+	lineageTag: 0a7c8e16-1f60-5766-9142-53d03e36aed2
+
+	column policy_key
+		dataType: string
+		isHidden
+		lineageTag: cbe40f0f-fa89-5e0d-8e50-209ad44d6ff6
+		summarizeBy: none
+		sourceColumn: policy_key
+
+		annotation SummarizationSetBy = User
+
+	column band_order
+		dataType: int64
+		isHidden
+		lineageTag: 7adb46af-38c1-528a-83aa-d7fbc7b4db30
+		summarizeBy: none
+		sourceColumn: band_order
+
+		annotation SummarizationSetBy = User
+
+	column scenario_key
+		dataType: string
+		isHidden
+		lineageTag: e374c9f6-22dc-5b56-9760-49ab7d38fc83
+		summarizeBy: none
+		sourceColumn: scenario_key
+
+		annotation SummarizationSetBy = User
+
+	column recovery_rate
+		dataType: double
+		isHidden
+		lineageTag: 7d6dca86-1737-504a-a26c-32a2d567fe96
+		summarizeBy: none
+		sourceColumn: recovery_rate
+
+		annotation SummarizationSetBy = User
+
+	column rate_bp
+		dataType: int64
+		isHidden
+		lineageTag: e51120ec-327b-5c4a-999f-2ce280b3064b
+		summarizeBy: none
+		sourceColumn: rate_bp
+
+		annotation SummarizationSetBy = User
+
+	column recovered_carts
+		dataType: double
+		isHidden
+		lineageTag: 2c585a0e-73a7-5fa0-b102-0867b9e03e90
+		summarizeBy: none
+		sourceColumn: recovered_carts
+
+		annotation SummarizationSetBy = User
+
+	column purchasing_session_equivalent
+		dataType: double
+		isHidden
+		lineageTag: 5d9300c0-ae13-57da-8bca-c33674b0461a
+		summarizeBy: none
+		sourceColumn: purchasing_session_equivalent
+
+		annotation SummarizationSetBy = User
+
+	column recovered_revenue
+		dataType: double
+		isHidden
+		lineageTag: a46b1aa9-90f9-5bb4-a390-b5a81e74d1b3
+		summarizeBy: none
+		sourceColumn: recovered_revenue
+
+		annotation SummarizationSetBy = User
+
+	column implied_relative_uplift
+		dataType: double
+		isHidden
+		lineageTag: e4572d97-dc36-5349-aabb-072d73e8ddff
+		summarizeBy: none
+		sourceColumn: implied_relative_uplift
+
+		annotation SummarizationSetBy = User
+
+	column share_of_total_revenue
+		dataType: double
+		isHidden
+		lineageTag: 72af3119-c508-511d-a6cd-85aaf32fff7f
+		summarizeBy: none
+		sourceColumn: share_of_total_revenue
+
+		annotation SummarizationSetBy = User
+
+	column message_cost
+		dataType: double
+		isHidden
+		lineageTag: 8215e578-e8db-5d48-b5a2-e5f0e4b0d982
+		summarizeBy: none
+		sourceColumn: message_cost
+
+		annotation SummarizationSetBy = User
+
+	column discount_cost
+		dataType: double
+		isHidden
+		lineageTag: 53dee4b1-d4d2-5a66-b382-2110dc5f604b
+		summarizeBy: none
+		sourceColumn: discount_cost
+
+		annotation SummarizationSetBy = User
+
+	column total_cost
+		dataType: double
+		isHidden
+		lineageTag: 33fd68f9-8022-5719-b52a-2e9c714dcf57
+		summarizeBy: none
+		sourceColumn: total_cost
+
+		annotation SummarizationSetBy = User
+
+	column gross_margin_on_recovered
+		dataType: double
+		isHidden
+		lineageTag: 9501199e-af22-5f59-a26b-fa46f9dfca5a
+		summarizeBy: none
+		sourceColumn: gross_margin_on_recovered
+
+		annotation SummarizationSetBy = User
+
+	column net_contribution
+		dataType: double
+		isHidden
+		lineageTag: 3306465e-2cdb-56fa-9ba4-d1fc32855adc
+		summarizeBy: none
+		sourceColumn: net_contribution
+
+		annotation SummarizationSetBy = User
+
+	column return_on_cost
+		dataType: double
+		isHidden
+		lineageTag: 0ab21a7c-bad4-5ec2-869a-c582e964e0f5
+		summarizeBy: none
+		sourceColumn: return_on_cost
+
+		annotation SummarizationSetBy = User
+
+	column cost_per_recovered_cart
+		dataType: double
+		isHidden
+		lineageTag: 60b51af7-f463-5189-8290-328e75e96f39
+		summarizeBy: none
+		sourceColumn: cost_per_recovered_cart
+
+		annotation SummarizationSetBy = User
+
+	column break_even_rate
+		dataType: double
+		isHidden
+		lineageTag: 6b220bfa-18c2-5019-b740-face7ff1ad38
+		summarizeBy: none
+		sourceColumn: break_even_rate
+
+		annotation SummarizationSetBy = User
+
+	partition f_scenario_band = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_scenario_band.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"band_order", "recovery_rate", "rate_bp", "recovered_carts", "purchasing_session_equivalent", "recovered_revenue", "implied_relative_uplift", "share_of_total_revenue", "message_cost", "discount_cost", "total_cost", "gross_margin_on_recovered", "net_contribution", "return_on_cost", "cost_per_recovered_cart", "break_even_rate"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"policy_key", type text}, {"band_order", Int64.Type}, {"scenario_key", type text}, {"recovery_rate", type number}, {"rate_bp", Int64.Type}, {"recovered_carts", type number}, {"purchasing_session_equivalent", type number}, {"recovered_revenue", type number}, {"implied_relative_uplift", type number}, {"share_of_total_revenue", type number}, {"message_cost", type number}, {"discount_cost", type number}, {"total_cost", type number}, {"gross_margin_on_recovered", type number}, {"net_contribution", type number}, {"return_on_cost", type number}, {"cost_per_recovered_cart", type number}, {"break_even_rate", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

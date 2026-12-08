@@ -716,7 +716,7 @@ MEASURES: list[tuple[str, str, str, str, str]] = [
     ("Abandonment rate CI high", "3", F_PCT, "SWITCH ( TRUE (), [Price band filtered] && [Month filtered], BLANK (), [Price band filtered], IF ( HASONEVALUE ( dim_price_band[band_order] ), SUM ( f_abandon_band[abandonment_rate_ci_high] ) ), [Month filtered], IF ( HASONEVALUE ( dim_month[month_key] ), SUM ( f_abandon_month[abandonment_rate_ci_high] ) ), " + _hl("abandonment_rate", "ci_high") + " )", "95% CI."),
     ("Value at risk", "3", F_MONEY, _band_month_switch("SUM ( f_abandon_band[leakage_at_cart_price] )", "SUM ( f_abandon_month[leakage_at_cart_price] )"), "Upper bound at cart-time price; not lost revenue."),
     ("Share of value at risk", "3", F_PCT1, "DIVIDE ( [Value at risk], CALCULATE ( [Value at risk], REMOVEFILTERS ( dim_price_band ), REMOVEFILTERS ( dim_month ) ) )", ""),
-    ("Removal rate", "3", F_PCT1, "IF ( NOT [Month filtered], DIVIDE ( SUM ( f_abandon_band[removed] ), SUM ( f_abandon_band[eligible_rm] ) ) )", "Published by price band only (BLANK when a month is selected)."),
+    ("Removal rate", "3", F_PCT1, "IF ( NOT ( [Month filtered] ), DIVIDE ( SUM ( f_abandon_band[removed] ), SUM ( f_abandon_band[eligible_rm] ) ) )", "Published by price band only (BLANK when a month is selected)."),
     ("Removal rate CI low", "3", F_PCT, "SWITCH ( TRUE (), [Month filtered], BLANK (), [Price band filtered], IF ( HASONEVALUE ( dim_price_band[band_order] ), SUM ( f_abandon_band[removal_rate_ci_low] ) ), " + _hl("removal_rate", "ci_low") + " )", "95% CI."),
     ("Removal rate CI high", "3", F_PCT, "SWITCH ( TRUE (), [Month filtered], BLANK (), [Price band filtered], IF ( HASONEVALUE ( dim_price_band[band_order] ), SUM ( f_abandon_band[removal_rate_ci_high] ) ), " + _hl("removal_rate", "ci_high") + " )", "95% CI."),
     ("Bought after removing", "3", F_PCT1, _hl("conversion_after_removal"), "Purchase strictly after the first removal. Association, not cause."),
@@ -752,7 +752,7 @@ MEASURES: list[tuple[str, str, str, str, str]] = [
     # ---- page 5: observed bases
     ("Flow carts", "5", F_COUNT, "SUM ( f_recovery_flow[carts] )", "Waterfall: eligible first carts to reminder candidates (observed)."),
     ("Policy selected", "5", F_TEXT, "HASONEVALUE ( dim_policy[policy_key] )", "Exactly one message policy."),
-    ("Recovery base available", "5", F_TEXT, "[Policy selected] && NOT [Month filtered]", "Scenarios were published overall and by price band, not by month."),
+    ("Recovery base available", "5", F_TEXT, "[Policy selected] && NOT ( [Month filtered] )", "Scenarios were published overall and by price band, not by month."),
     ("Contacted carts", "5", F_COUNT, "IF ( [Recovery base available], SUM ( f_recovery_base[contacted_carts] ) )", "Observed."),
     ("Carts bought anyway", "5", F_COUNT, "IF ( [Recovery base available], SUM ( f_recovery_base[organic_later] ) )", "Observed: contacted carts bought within 14 days anyway."),
     ("Abandoned contacted carts", "5", F_COUNT, "IF ( [Recovery base available], SUM ( f_recovery_base[abandoned] ) )", "Observed."),
@@ -769,7 +769,7 @@ MEASURES: list[tuple[str, str, str, str, str]] = [
      f"[Selected cost per message] = {_default('p_cost', 'cost_per_message')} && [Selected discount rate] = {_default('p_discount', 'discount_rate')} && [Selected gross margin] = {_default('p_margin', 'gross_margin')}",
      "TRUE at the Day 9 default cost, discount and margin."),
     ("At a published scenario", "5", F_TEXT,
-     "VAR rb = [Selected recovery rate bp] RETURN [Policy selected] && NOT [Price band filtered] && NOT [Month filtered] && [Assumptions at defaults] && NOT ISEMPTY ( FILTER ( ALL ( dim_scenario ), dim_scenario[rate_bp] = rb ) )",
+     "VAR rb = [Selected recovery rate bp] RETURN [Policy selected] && NOT ( [Price band filtered] ) && NOT ( [Month filtered] ) && [Assumptions at defaults] && NOT ( ISEMPTY ( FILTER ( ALL ( dim_scenario ), dim_scenario[rate_bp] = rb ) ) )",
      "TRUE when the inputs equal one of the three published scenarios (the only ones with CIs)."),
     # ---- page 5: hypothetical outputs (Day 9 formulas)
     ("Recovered carts", "5", F_COUNT, "[Selected recovery rate] * [Abandoned contacted carts]", "HYPOTHETICAL: rate × abandoned contacted carts. Not actual purchases."),
@@ -810,6 +810,38 @@ MEASURES += [
      "Observed on the test set: carts bought later WITHOUT any reminder. Not reminder persuadability."),
     ("Decile mean predicted", "5", F_PCT1, "IF ( HASONEVALUE ( f_propensity_decile[decile] ), SUM ( f_propensity_decile[mean_predicted] ) )", "Model score (test set)."),
     ("Cumulative share of later purchases", "5", F_PCT1, "IF ( HASONEVALUE ( f_propensity_decile[decile] ), SUM ( f_propensity_decile[cumulative_share_of_bought_later] ) )", ""),
+]
+
+
+def _ci_label(low: str, high: str, fmt: str) -> str:
+    """Card subtitle text from two existing CI measures (formatting only; BLANK when either bound is BLANK)."""
+    return (f"VAR l = {low} VAR h = {high} RETURN IF ( NOT ( ISBLANK ( l ) ) && NOT ( ISBLANK ( h ) ), "
+            f"\"95% CI \" & FORMAT ( l, \"{fmt}\" ) & \" – \" & FORMAT ( h, \"{fmt}\" ) )")
+
+
+def _scenario_ci_label(lab: str, fmt: str) -> str:
+    return (f"IF ( [At a published scenario], {_ci_label(f'[{lab} CI low]', f'[{lab} CI high]', fmt)}, "
+            f"\"No CI: custom assumptions\" )")
+
+
+# Display labels: card subtitles that show existing CIs and shares as text. Formatting only: no new figure.
+LABEL_DESC = "Display text only (card subtitle); built from existing measures, no new figure."
+MEASURES += [
+    ("Session conversion CI label", "1", F_TEXT, _ci_label("[Session conversion CI low]", "[Session conversion CI high]", "0.00%"), LABEL_DESC),
+    ("Abandonment rate CI label", "3", F_TEXT, _ci_label("[Abandonment rate CI low]", "[Abandonment rate CI high]", "0.00%"), LABEL_DESC),
+    ("Repeat within 30 days CI label", "4", F_TEXT, _ci_label(_hl("repeat_30d", "ci_low"), _hl("repeat_30d", "ci_high"), "0.0%"), LABEL_DESC),
+    ("October cohort month +1 retention CI label", "4", F_TEXT,
+     _ci_label(_hl("retention_oct_m1", "ci_low"), _hl("retention_oct_m1", "ci_high"), "0.0%"), LABEL_DESC),
+    ("One-time buyers subtitle", "4", F_TEXT,
+     "\"of buyers · they bring \" & FORMAT ( [One-time buyers' revenue share], \"0.0%\" ) & \" of observed revenue\"", LABEL_DESC),
+    ("Recovered carts subtitle", "5", F_TEXT,
+     "IF ( NOT ( ISBLANK ( [Purchasing-session equivalent] ) ), \"≈ \" & FORMAT ( [Purchasing-session equivalent], \"#,0\" ) "
+     "& \" purchasing sessions (rough proxy, not orders)\" )", LABEL_DESC),
+    ("Recovered revenue CI label", "5", F_TEXT, _scenario_ci_label("Recovered revenue", "#,0.00"), LABEL_DESC),
+    ("Net contribution CI label", "5", F_TEXT, _scenario_ci_label("Net contribution", "#,0.00"), LABEL_DESC),
+    ("Sensitivity cell colour", "5", F_TEXT,
+     "VAR x = [Sensitivity net contribution] RETURN IF ( NOT ( ISBLANK ( x ) ), SWITCH ( TRUE (), x < 0, \"#FBD5D5\", x = 0, \"#EFEFEF\", \"#D3E5FB\" ) )",
+     "Formatting only: diverging cell colour (red below 0, grey at 0, blue above)."),
 ]
 
 
@@ -972,7 +1004,7 @@ CHECK_MEASURES = [
     ("Check status", "6", F_TEXT,
      "VAR a = [Check actual] VAR e = SELECTEDVALUE ( pbi_checks[expected] ) VAR tol = SELECTEDVALUE ( pbi_checks[tolerance] ) "
      "RETURN IF ( SELECTEDVALUE ( pbi_checks[expect_blank] ) = 1, IF ( ISBLANK ( a ), \"PASS\", \"FAIL\" ), "
-     "IF ( NOT ISBLANK ( a ) && ABS ( a - e ) <= tol, \"PASS\", \"FAIL\" ) )", "PASS / FAIL."),
+     "IF ( NOT ( ISBLANK ( a ) ) && ABS ( a - e ) <= tol, \"PASS\", \"FAIL\" ) )", "PASS / FAIL."),
     ("Checks passed", "6", F_COUNT, "SUMX ( pbi_checks, IF ( [Check status] = \"PASS\", 1, 0 ) )", ""),
     ("Checks total", "6", F_COUNT, "COUNTROWS ( pbi_checks )", ""),
     ("Check status colour", "6", F_TEXT, "IF ( [Check status] = \"PASS\", \"#0AAC23\", \"#DC3C3D\" )", "Formatting only."),

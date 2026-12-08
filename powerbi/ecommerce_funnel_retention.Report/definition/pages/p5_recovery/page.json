@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "p5_recovery",
+  "displayName": "Recovery opportunities",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "sl_policy",
+      "target": "ch_messages",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sl_lever",
+      "target": "ch_flow",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sl_lever",
+      "target": "ch_messages",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sl_lever",
+      "target": "ch_propensity",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sl_lever",
+      "target": "c_rcarts",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sl_lever",
+      "target": "c_rrev",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sl_lever",
+      "target": "c_net",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sl_lever",
+      "target": "c_breakeven",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sl_lever",
+      "target": "tb_scenarios",
+      "type": "NoFilter"
+    },
+    {
+      "source": "sl_lever",
+      "target": "ch_rec_band",
+      "type": "NoFilter"
+    }
+  ]
+}

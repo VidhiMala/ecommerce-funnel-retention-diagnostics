@@ -1,0 +1,51 @@
+table dim_date
+	lineageTag: 78fdc902-f32c-5f5a-b4a2-4f4fbf7d7f8f
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 9d095dbf-9078-52a5-92b8-deaa80448df9
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_key
+		dataType: string
+		isHidden
+		lineageTag: 58de0258-0012-54e0-940b-fef30eb9a732
+		summarizeBy: none
+		sourceColumn: month_key
+
+		annotation SummarizationSetBy = User
+
+	column weekday_utc
+		dataType: string
+		lineageTag: da93845b-7b6b-54e9-98ea-4acde249eb11
+		summarizeBy: none
+		sourceColumn: weekday_utc
+
+		annotation SummarizationSetBy = User
+
+	column observed_period
+		dataType: string
+		lineageTag: 6cad79a6-be6e-5059-b180-6fbe8989d396
+		summarizeBy: none
+		sourceColumn: observed_period
+
+		annotation SummarizationSetBy = User
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "dim_date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"date"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"date", type date}, {"month_key", type text}, {"weekday_utc", type text}, {"observed_period", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

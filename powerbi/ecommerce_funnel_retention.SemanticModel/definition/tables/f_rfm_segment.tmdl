@@ -1,0 +1,123 @@
+table f_rfm_segment
+	lineageTag: dd64c0ce-ee81-5804-b703-eaaa3fed32c7
+
+	column segment_order
+		dataType: int64
+		isHidden
+		lineageTag: b545fedd-4975-5fe1-8c5f-0e4a80dba863
+		summarizeBy: none
+		sourceColumn: segment_order
+
+		annotation SummarizationSetBy = User
+
+	column buyers
+		dataType: int64
+		isHidden
+		lineageTag: 12a9066c-b6b7-505f-b2ae-49a9af1fa166
+		summarizeBy: none
+		sourceColumn: buyers
+
+		annotation SummarizationSetBy = User
+
+	column revenue
+		dataType: double
+		isHidden
+		lineageTag: a1b672f0-4aae-5d82-9eea-e2371261014c
+		summarizeBy: none
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = User
+
+	column revenue_per_buyer
+		dataType: double
+		isHidden
+		lineageTag: fd54f388-101c-593e-98e9-115b43ae3fcc
+		summarizeBy: none
+		sourceColumn: revenue_per_buyer
+
+		annotation SummarizationSetBy = User
+
+	column mean_recency_days
+		dataType: double
+		formatString: 0.0
+		lineageTag: befbd98d-276f-508b-a460-016af0e254a6
+		summarizeBy: none
+		sourceColumn: mean_recency_days
+
+		annotation SummarizationSetBy = User
+
+	column mean_purchasing_sessions
+		dataType: double
+		formatString: 0.00
+		lineageTag: 5faa00bb-423d-50bc-a6b5-2d47ee0714f7
+		summarizeBy: none
+		sourceColumn: mean_purchasing_sessions
+
+		annotation SummarizationSetBy = User
+
+	column share_of_buyers
+		dataType: double
+		isHidden
+		lineageTag: 500bc5ac-7c3b-57e3-b4a1-368bc264b0a4
+		summarizeBy: none
+		sourceColumn: share_of_buyers
+
+		annotation SummarizationSetBy = User
+
+	column share_of_revenue
+		dataType: double
+		isHidden
+		lineageTag: 14615449-efad-5e76-9484-43b8d1f46196
+		summarizeBy: none
+		sourceColumn: share_of_revenue
+
+		annotation SummarizationSetBy = User
+
+	column buyers_profile
+		dataType: int64
+		isHidden
+		lineageTag: 3182f977-f2af-5927-8538-8bb2e747f598
+		summarizeBy: none
+		sourceColumn: buyers_profile
+
+		annotation SummarizationSetBy = User
+
+	column purchasing_sessions
+		dataType: int64
+		isHidden
+		lineageTag: b4ef8ee6-9e4c-5f2a-b8a5-b8990f184be3
+		summarizeBy: none
+		sourceColumn: purchasing_sessions
+
+		annotation SummarizationSetBy = User
+
+	column revenue_per_purchasing_session
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a62fc8a5-5382-55cf-a885-2976b246ebec
+		summarizeBy: none
+		sourceColumn: revenue_per_purchasing_session
+
+		annotation SummarizationSetBy = User
+
+	column median_revenue_per_buyer
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a3ecdb9a-5697-508c-8ddd-75daa4badd4d
+		summarizeBy: none
+		sourceColumn: median_revenue_per_buyer
+
+		annotation SummarizationSetBy = User
+
+	partition f_rfm_segment = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_rfm_segment.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"segment_order", "buyers", "revenue", "revenue_per_buyer", "mean_recency_days", "mean_purchasing_sessions", "share_of_buyers", "share_of_revenue", "buyers_profile", "purchasing_sessions", "revenue_per_purchasing_session", "median_revenue_per_buyer"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"segment_order", Int64.Type}, {"buyers", Int64.Type}, {"revenue", type number}, {"revenue_per_buyer", type number}, {"mean_recency_days", type number}, {"mean_purchasing_sessions", type number}, {"share_of_buyers", type number}, {"share_of_revenue", type number}, {"buyers_profile", Int64.Type}, {"purchasing_sessions", Int64.Type}, {"revenue_per_purchasing_session", type number}, {"median_revenue_per_buyer", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

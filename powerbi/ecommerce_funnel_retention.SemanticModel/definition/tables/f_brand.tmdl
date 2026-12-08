@@ -1,0 +1,176 @@
+table f_brand
+	lineageTag: cfc17265-632d-5c04-9a7b-41f8324485f5
+
+	column brand_order
+		dataType: int64
+		isHidden
+		lineageTag: c814eadf-5b3e-5d73-b355-8e58f79f8cbc
+		summarizeBy: none
+		sourceColumn: brand_order
+
+		annotation SummarizationSetBy = User
+
+	column brand
+		dataType: string
+		lineageTag: 73814c7d-0a91-57e4-9de7-6f052fd45d08
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = User
+
+	column revenue_rank
+		dataType: int64
+		isHidden
+		lineageTag: 7afb66cb-893e-5d55-8186-22e35b5ec500
+		summarizeBy: none
+		sourceColumn: revenue_rank
+
+		annotation SummarizationSetBy = User
+
+	column brands_in_row
+		dataType: int64
+		isHidden
+		lineageTag: 4f0f89e6-7838-5cfa-9ee8-b291d68c2475
+		summarizeBy: none
+		sourceColumn: brands_in_row
+
+		annotation SummarizationSetBy = User
+
+	column est_revenue
+		dataType: double
+		isHidden
+		lineageTag: f25216ed-b17d-519c-aba6-4822fa695202
+		summarizeBy: none
+		sourceColumn: est_revenue
+
+		annotation SummarizationSetBy = User
+
+	column revenue_share
+		dataType: double
+		isHidden
+		lineageTag: 6a788df6-857b-5ca9-8262-29d210907dd9
+		summarizeBy: none
+		sourceColumn: revenue_share
+
+		annotation SummarizationSetBy = User
+
+	column share_of_known_brand_revenue
+		dataType: double
+		isHidden
+		lineageTag: c4985a76-7e6e-5c20-ac23-7ef258667f42
+		summarizeBy: none
+		sourceColumn: share_of_known_brand_revenue
+
+		annotation SummarizationSetBy = User
+
+	column valid_purchase_events
+		dataType: int64
+		isHidden
+		lineageTag: a4fbdd48-24b5-55ee-9415-4909f1ce503f
+		summarizeBy: none
+		sourceColumn: valid_purchase_events
+
+		annotation SummarizationSetBy = User
+
+	column purchasing_sessions
+		dataType: int64
+		isHidden
+		lineageTag: 4138c356-a4c2-5683-b695-eb969b6dac39
+		summarizeBy: none
+		sourceColumn: purchasing_sessions
+
+		annotation SummarizationSetBy = User
+
+	column eligible
+		dataType: int64
+		isHidden
+		lineageTag: 8ad0fa64-51c6-5582-96d8-228db49c18b0
+		summarizeBy: none
+		sourceColumn: eligible
+
+		annotation SummarizationSetBy = User
+
+	column converted_within_window
+		dataType: int64
+		isHidden
+		lineageTag: b21d578a-cbbc-5225-b301-8de7d6801947
+		summarizeBy: none
+		sourceColumn: converted_within_window
+
+		annotation SummarizationSetBy = User
+
+	column abandoned
+		dataType: int64
+		isHidden
+		lineageTag: d22cffd7-1b9e-52cb-92cd-c5e678bc8582
+		summarizeBy: none
+		sourceColumn: abandoned
+
+		annotation SummarizationSetBy = User
+
+	column abandonment_rate
+		dataType: double
+		isHidden
+		lineageTag: 93c0c7b0-08d5-521e-a700-89b7acadbc14
+		summarizeBy: none
+		sourceColumn: abandonment_rate
+
+		annotation SummarizationSetBy = User
+
+	column leakage_at_cart_price
+		dataType: double
+		isHidden
+		lineageTag: 7e1d2da5-64c4-5463-ba9f-0cee6127d4ec
+		summarizeBy: none
+		sourceColumn: leakage_at_cart_price
+
+		annotation SummarizationSetBy = User
+
+	column share_of_leakage
+		dataType: double
+		isHidden
+		lineageTag: 327d091b-2390-51a1-bec1-2dfdf3033a28
+		summarizeBy: none
+		sourceColumn: share_of_leakage
+
+		annotation SummarizationSetBy = User
+
+	column removed
+		dataType: int64
+		isHidden
+		lineageTag: e9200166-82d5-5f27-9515-54245d808645
+		summarizeBy: none
+		sourceColumn: removed
+
+		annotation SummarizationSetBy = User
+
+	column removal_rate
+		dataType: double
+		isHidden
+		lineageTag: 1c338647-a44a-5d02-9fd7-52383c796576
+		summarizeBy: none
+		sourceColumn: removal_rate
+
+		annotation SummarizationSetBy = User
+
+	column brand_label
+		dataType: string
+		lineageTag: 54001ace-e4a8-54e2-8588-10e9114a33ee
+		summarizeBy: none
+		sourceColumn: brand_label
+		sortByColumn: brand_order
+
+		annotation SummarizationSetBy = User
+
+	partition f_brand = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_brand.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"brand_order", "revenue_rank", "brands_in_row", "est_revenue", "revenue_share", "share_of_known_brand_revenue", "valid_purchase_events", "purchasing_sessions", "eligible", "converted_within_window", "abandoned", "abandonment_rate", "leakage_at_cart_price", "share_of_leakage", "removed", "removal_rate"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"brand_order", Int64.Type}, {"brand", type text}, {"revenue_rank", Int64.Type}, {"brands_in_row", Int64.Type}, {"est_revenue", type number}, {"revenue_share", type number}, {"share_of_known_brand_revenue", type number}, {"valid_purchase_events", Int64.Type}, {"purchasing_sessions", Int64.Type}, {"eligible", Int64.Type}, {"converted_within_window", Int64.Type}, {"abandoned", Int64.Type}, {"abandonment_rate", type number}, {"leakage_at_cart_price", type number}, {"share_of_leakage", type number}, {"removed", Int64.Type}, {"removal_rate", type number}, {"brand_label", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

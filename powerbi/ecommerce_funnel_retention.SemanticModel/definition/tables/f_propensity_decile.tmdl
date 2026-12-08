@@ -1,0 +1,123 @@
+table f_propensity_decile
+	lineageTag: 5617eb3d-a60d-5bd6-b2fe-b0e9f2fb45bd
+
+	column decile
+		dataType: int64
+		isHidden
+		lineageTag: e34df5a6-1917-5364-a311-07a1d2378ffe
+		summarizeBy: none
+		sourceColumn: decile
+
+		annotation SummarizationSetBy = User
+
+	column carts
+		dataType: int64
+		isHidden
+		lineageTag: ba220e66-8f74-5f24-8a96-ebe49b5c4a7f
+		summarizeBy: none
+		sourceColumn: carts
+
+		annotation SummarizationSetBy = User
+
+	column bought_later
+		dataType: int64
+		isHidden
+		lineageTag: f922b029-bf64-528f-84cd-adf8ceb4e4f0
+		summarizeBy: none
+		sourceColumn: bought_later
+
+		annotation SummarizationSetBy = User
+
+	column later_purchase_rate
+		dataType: double
+		isHidden
+		lineageTag: b7f6b330-c7a2-5276-840d-cc737f3a7591
+		summarizeBy: none
+		sourceColumn: later_purchase_rate
+
+		annotation SummarizationSetBy = User
+
+	column mean_predicted
+		dataType: double
+		isHidden
+		lineageTag: 43311028-8de1-5c4e-b9a6-56730169f60c
+		summarizeBy: none
+		sourceColumn: mean_predicted
+
+		annotation SummarizationSetBy = User
+
+	column lift
+		dataType: double
+		isHidden
+		lineageTag: 20aa1b15-be88-5a79-a302-1046eb45869f
+		summarizeBy: none
+		sourceColumn: lift
+
+		annotation SummarizationSetBy = User
+
+	column share_of_bought_later
+		dataType: double
+		isHidden
+		lineageTag: a4686fba-9150-5f4c-a050-a36dabfc9bc2
+		summarizeBy: none
+		sourceColumn: share_of_bought_later
+
+		annotation SummarizationSetBy = User
+
+	column cumulative_share_of_bought_later
+		dataType: double
+		isHidden
+		lineageTag: a27a1111-61d8-51d8-8f88-de0769b846ec
+		summarizeBy: none
+		sourceColumn: cumulative_share_of_bought_later
+
+		annotation SummarizationSetBy = User
+
+	column cumulative_share_of_carts
+		dataType: double
+		isHidden
+		lineageTag: 3efacb36-6a89-585f-bdc2-62ff081a6690
+		summarizeBy: none
+		sourceColumn: cumulative_share_of_carts
+
+		annotation SummarizationSetBy = User
+
+	column value_at_cart_price
+		dataType: double
+		isHidden
+		lineageTag: f16139a2-37f7-55e7-9563-1d1c0c037665
+		summarizeBy: none
+		sourceColumn: value_at_cart_price
+
+		annotation SummarizationSetBy = User
+
+	column value_not_bought_at_cart_price
+		dataType: double
+		isHidden
+		lineageTag: 03f20def-1e53-5e21-bdd5-061f5894cd8e
+		summarizeBy: none
+		sourceColumn: value_not_bought_at_cart_price
+
+		annotation SummarizationSetBy = User
+
+	column decile_label
+		dataType: string
+		lineageTag: 9b4e8c86-0131-5872-85a0-acb3f92b6b0e
+		summarizeBy: none
+		sourceColumn: decile_label
+		sortByColumn: decile
+
+		annotation SummarizationSetBy = User
+
+	partition f_propensity_decile = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_propensity_decile.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"decile", "carts", "bought_later", "later_purchase_rate", "mean_predicted", "lift", "share_of_bought_later", "cumulative_share_of_bought_later", "cumulative_share_of_carts", "value_at_cart_price", "value_not_bought_at_cart_price"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"decile", Int64.Type}, {"carts", Int64.Type}, {"bought_later", Int64.Type}, {"later_purchase_rate", type number}, {"mean_predicted", type number}, {"lift", type number}, {"share_of_bought_later", type number}, {"cumulative_share_of_bought_later", type number}, {"cumulative_share_of_carts", type number}, {"value_at_cart_price", type number}, {"value_not_bought_at_cart_price", type number}, {"decile_label", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

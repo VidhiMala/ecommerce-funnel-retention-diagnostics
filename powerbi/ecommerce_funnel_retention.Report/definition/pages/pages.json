@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "p1_overview",
+    "p2_funnel",
+    "p3_abandonment",
+    "p4_customers",
+    "p5_recovery",
+    "p6_about"
+  ],
+  "activePageName": "p1_overview"
+}

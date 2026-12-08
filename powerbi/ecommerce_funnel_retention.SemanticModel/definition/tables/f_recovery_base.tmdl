@@ -1,0 +1,105 @@
+table f_recovery_base
+	lineageTag: 56d8c548-c6f9-54d9-a3cf-377a7981b595
+
+	column policy_key
+		dataType: string
+		isHidden
+		lineageTag: b5b6b9dc-b229-5d50-a961-62765dea73df
+		summarizeBy: none
+		sourceColumn: policy_key
+
+		annotation SummarizationSetBy = User
+
+	column month_key
+		dataType: string
+		isHidden
+		lineageTag: 09fbd11a-94bd-5389-b528-bcb977e01232
+		summarizeBy: none
+		sourceColumn: month_key
+
+		annotation SummarizationSetBy = User
+
+	column band_order
+		dataType: int64
+		isHidden
+		lineageTag: 00b1c1eb-5988-5c7c-8f64-2d04c762e764
+		summarizeBy: none
+		sourceColumn: band_order
+
+		annotation SummarizationSetBy = User
+
+	column contacted_carts
+		dataType: int64
+		isHidden
+		lineageTag: 5bc037b3-4000-57f7-9490-05534c1277f6
+		summarizeBy: none
+		sourceColumn: contacted_carts
+
+		annotation SummarizationSetBy = User
+
+	column organic_later
+		dataType: int64
+		isHidden
+		lineageTag: c29c6bb7-f940-5438-a74c-de94dca05081
+		summarizeBy: none
+		sourceColumn: organic_later
+
+		annotation SummarizationSetBy = User
+
+	column abandoned
+		dataType: int64
+		isHidden
+		lineageTag: 3ad143d5-a445-59f5-bd6e-817060255356
+		summarizeBy: none
+		sourceColumn: abandoned
+
+		annotation SummarizationSetBy = User
+
+	column abandoned_valued
+		dataType: int64
+		isHidden
+		lineageTag: 3f10b79b-5b4e-5c8c-ac81-2feb8f2ed001
+		summarizeBy: none
+		sourceColumn: abandoned_valued
+
+		annotation SummarizationSetBy = User
+
+	column value_abandoned
+		dataType: double
+		isHidden
+		lineageTag: 5ca6070e-b0e4-593d-8e0d-9dbeb6d44212
+		summarizeBy: none
+		sourceColumn: value_abandoned
+
+		annotation SummarizationSetBy = User
+
+	column value_organic_later
+		dataType: double
+		isHidden
+		lineageTag: ccd23a47-af15-56aa-94b5-abf8eda7ede8
+		summarizeBy: none
+		sourceColumn: value_organic_later
+
+		annotation SummarizationSetBy = User
+
+	column messages
+		dataType: double
+		isHidden
+		lineageTag: 72377ca8-f535-5971-bcfc-20086e49d1c4
+		summarizeBy: none
+		sourceColumn: messages
+
+		annotation SummarizationSetBy = User
+
+	partition f_recovery_base = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_recovery_base.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"band_order", "contacted_carts", "organic_later", "abandoned", "abandoned_valued", "value_abandoned", "value_organic_later", "messages"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"policy_key", type text}, {"month_key", type text}, {"band_order", Int64.Type}, {"contacted_carts", Int64.Type}, {"organic_later", Int64.Type}, {"abandoned", Int64.Type}, {"abandoned_valued", Int64.Type}, {"value_abandoned", type number}, {"value_organic_later", type number}, {"messages", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

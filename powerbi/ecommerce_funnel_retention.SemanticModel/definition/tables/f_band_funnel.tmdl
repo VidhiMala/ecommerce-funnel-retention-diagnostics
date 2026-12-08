@@ -1,0 +1,141 @@
+table f_band_funnel
+	lineageTag: 64be114b-b1eb-5eba-b42a-b59ac39fb3ac
+
+	column band_order
+		dataType: int64
+		isHidden
+		lineageTag: 543e20f5-079f-5300-b9ea-2f065e50e955
+		summarizeBy: none
+		sourceColumn: band_order
+
+		annotation SummarizationSetBy = User
+
+	column sessions_touched
+		dataType: int64
+		isHidden
+		lineageTag: 69098340-e1de-5d35-9378-fbcf0177a53d
+		summarizeBy: none
+		sourceColumn: sessions_touched
+
+		annotation SummarizationSetBy = User
+
+	column users_touched
+		dataType: int64
+		isHidden
+		lineageTag: fd65c89e-e923-5eea-a475-2732a3f21d4b
+		summarizeBy: none
+		sourceColumn: users_touched
+
+		annotation SummarizationSetBy = User
+
+	column sessions_cart_in_segment
+		dataType: int64
+		isHidden
+		lineageTag: 669927d2-4e1b-558f-9548-fcf99467ab8b
+		summarizeBy: none
+		sourceColumn: sessions_cart_in_segment
+
+		annotation SummarizationSetBy = User
+
+	column sessions_purchase_in_segment
+		dataType: int64
+		isHidden
+		lineageTag: 9512ab81-a56d-501b-a208-a66052aec8d9
+		summarizeBy: none
+		sourceColumn: sessions_purchase_in_segment
+
+		annotation SummarizationSetBy = User
+
+	column rest_sessions
+		dataType: int64
+		isHidden
+		lineageTag: 45b67fcb-93a6-5695-8195-51d90a16cf11
+		summarizeBy: none
+		sourceColumn: rest_sessions
+
+		annotation SummarizationSetBy = User
+
+	column cart_rate
+		dataType: double
+		isHidden
+		lineageTag: bc74c7e5-bbc1-53bf-b3a7-a75ee4aea34d
+		summarizeBy: none
+		sourceColumn: cart_rate
+
+		annotation SummarizationSetBy = User
+
+	column purchase_rate
+		dataType: double
+		isHidden
+		lineageTag: 94efa9c0-e0cc-59ae-80a9-88a685e0e480
+		summarizeBy: none
+		sourceColumn: purchase_rate
+
+		annotation SummarizationSetBy = User
+
+	column rest_cart_rate
+		dataType: double
+		isHidden
+		lineageTag: 1bba5591-1e8e-5e79-8f20-30b7beef8ca5
+		summarizeBy: none
+		sourceColumn: rest_cart_rate
+
+		annotation SummarizationSetBy = User
+
+	column rest_purchase_rate
+		dataType: double
+		isHidden
+		lineageTag: 964784c6-3e6f-557a-857c-126bb17e2175
+		summarizeBy: none
+		sourceColumn: rest_purchase_rate
+
+		annotation SummarizationSetBy = User
+
+	column purchase_rate_ci_low
+		dataType: double
+		isHidden
+		lineageTag: e2507cbb-2d17-55bd-ac09-e6a4d1569b8a
+		summarizeBy: none
+		sourceColumn: purchase_rate_ci_low
+
+		annotation SummarizationSetBy = User
+
+	column purchase_rate_ci_high
+		dataType: double
+		isHidden
+		lineageTag: 4b3aaae6-10ad-58c0-95a1-3432d5eaf3b6
+		summarizeBy: none
+		sourceColumn: purchase_rate_ci_high
+
+		annotation SummarizationSetBy = User
+
+	column purchase_rate_rest_ci_low
+		dataType: double
+		isHidden
+		lineageTag: 91cbc582-7621-5c5a-9080-34a2e88c34bb
+		summarizeBy: none
+		sourceColumn: purchase_rate_rest_ci_low
+
+		annotation SummarizationSetBy = User
+
+	column purchase_rate_rest_ci_high
+		dataType: double
+		isHidden
+		lineageTag: cbde079c-56f2-51fb-a169-50eda7d3de8c
+		summarizeBy: none
+		sourceColumn: purchase_rate_rest_ci_high
+
+		annotation SummarizationSetBy = User
+
+	partition f_band_funnel = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_band_funnel.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"band_order", "sessions_touched", "users_touched", "sessions_cart_in_segment", "sessions_purchase_in_segment", "rest_sessions", "cart_rate", "purchase_rate", "rest_cart_rate", "rest_purchase_rate", "purchase_rate_ci_low", "purchase_rate_ci_high", "purchase_rate_rest_ci_low", "purchase_rate_rest_ci_high"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"band_order", Int64.Type}, {"sessions_touched", Int64.Type}, {"users_touched", Int64.Type}, {"sessions_cart_in_segment", Int64.Type}, {"sessions_purchase_in_segment", Int64.Type}, {"rest_sessions", Int64.Type}, {"cart_rate", type number}, {"purchase_rate", type number}, {"rest_cart_rate", type number}, {"rest_purchase_rate", type number}, {"purchase_rate_ci_low", type number}, {"purchase_rate_ci_high", type number}, {"purchase_rate_rest_ci_low", type number}, {"purchase_rate_rest_ci_high", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,91 @@
+table pbi_checks
+	lineageTag: b736717b-8002-5c63-a43c-0db629ea685c
+
+	column check_id
+		dataType: string
+		lineageTag: 7899a725-4a8c-5b3c-b136-dc526e3eb94c
+		summarizeBy: none
+		sourceColumn: check_id
+
+		annotation SummarizationSetBy = User
+
+	column page
+		dataType: int64
+		lineageTag: a6e7be62-e1a4-526d-aa5a-bcc44f99104e
+		summarizeBy: none
+		sourceColumn: page
+
+		annotation SummarizationSetBy = User
+
+	column description
+		dataType: string
+		lineageTag: f2689a95-9035-5107-926f-8e1f097cb42d
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = User
+
+	column measure
+		dataType: string
+		isHidden
+		lineageTag: 229089fd-35c7-5816-8320-56ca814766eb
+		summarizeBy: none
+		sourceColumn: measure
+
+		annotation SummarizationSetBy = User
+
+	column filters
+		dataType: string
+		isHidden
+		lineageTag: fa809a8d-8362-5a76-b2a8-0b43e9639334
+		summarizeBy: none
+		sourceColumn: filters
+
+		annotation SummarizationSetBy = User
+
+	column expected
+		dataType: double
+		lineageTag: 6fbf1712-42b2-5946-8a6c-6356ca80e66e
+		summarizeBy: none
+		sourceColumn: expected
+
+		annotation SummarizationSetBy = User
+
+	column expect_blank
+		dataType: int64
+		isHidden
+		lineageTag: ad6f3f0e-14b8-54c6-893a-a4fa57a28deb
+		summarizeBy: none
+		sourceColumn: expect_blank
+
+		annotation SummarizationSetBy = User
+
+	column tolerance
+		dataType: double
+		isHidden
+		lineageTag: 1e0a7927-411e-51fb-9f1f-60d3baa3fb25
+		summarizeBy: none
+		sourceColumn: tolerance
+
+		annotation SummarizationSetBy = User
+
+	column source
+		dataType: string
+		lineageTag: 4b01f44a-fd7c-58fd-863d-1432264d2c5a
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	partition pbi_checks = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "pbi_checks.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"page", "expected", "expect_blank", "tolerance"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"check_id", type text}, {"page", Int64.Type}, {"description", type text}, {"measure", type text}, {"filters", type text}, {"expected", type number}, {"expect_blank", Int64.Type}, {"tolerance", type number}, {"source", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

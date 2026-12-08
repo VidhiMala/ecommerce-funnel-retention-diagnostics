@@ -118,6 +118,15 @@ Sensitivity break-even rate,5,0.000%,HYPOTHETICAL.
 Decile later purchase rate,5,0.0%,Observed on the test set: carts bought later WITHOUT any reminder. Not reminder persuadability.
 Decile mean predicted,5,0.0%,Model score (test set).
 Cumulative share of later purchases,5,0.0%,
+Session conversion CI label,1,(text / boolean: leave as is),"Display text only (card subtitle); built from existing measures, no new figure."
+Abandonment rate CI label,3,(text / boolean: leave as is),"Display text only (card subtitle); built from existing measures, no new figure."
+Repeat within 30 days CI label,4,(text / boolean: leave as is),"Display text only (card subtitle); built from existing measures, no new figure."
+October cohort month +1 retention CI label,4,(text / boolean: leave as is),"Display text only (card subtitle); built from existing measures, no new figure."
+One-time buyers subtitle,4,(text / boolean: leave as is),"Display text only (card subtitle); built from existing measures, no new figure."
+Recovered carts subtitle,5,(text / boolean: leave as is),"Display text only (card subtitle); built from existing measures, no new figure."
+Recovered revenue CI label,5,(text / boolean: leave as is),"Display text only (card subtitle); built from existing measures, no new figure."
+Net contribution CI label,5,(text / boolean: leave as is),"Display text only (card subtitle); built from existing measures, no new figure."
+Sensitivity cell colour,5,(text / boolean: leave as is),"Formatting only: diverging cell colour (red below 0, grey at 0, blue above)."
 Check actual,6,General,The DAX measure under the check's filters.
 Check status,6,(text / boolean: leave as is),PASS / FAIL.
 Checks passed,6,"#,0",

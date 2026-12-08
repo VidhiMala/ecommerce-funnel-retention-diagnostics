@@ -23,3 +23,7 @@ Thumbs.db
 
 # Office temp/lock files
 ~$*
+
+# Power BI Desktop local files (PBIP): per-user settings and the data cache stay local
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

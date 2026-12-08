@@ -1,0 +1,52 @@
+table p_cost
+	lineageTag: a0491886-281d-56a3-945a-215c56feefd5
+
+	column cost_key
+		dataType: int64
+		isHidden
+		lineageTag: a37bd6d0-4e4a-5d3f-b465-ce36c6ac280d
+		summarizeBy: none
+		sourceColumn: cost_key
+
+		annotation SummarizationSetBy = User
+
+	column cost_per_message
+		dataType: double
+		isHidden
+		lineageTag: 9389396e-c520-53d6-aab8-deb98d28568f
+		summarizeBy: none
+		sourceColumn: cost_per_message
+
+		annotation SummarizationSetBy = User
+
+	column cost_label
+		dataType: double
+		formatString: 0.000
+		lineageTag: 619ba061-abdd-5cd1-8de3-983474a2a222
+		summarizeBy: none
+		sourceColumn: cost_label
+		sortByColumn: cost_key
+
+		annotation SummarizationSetBy = User
+
+	column is_default
+		dataType: int64
+		isHidden
+		lineageTag: a017c9ad-64c9-58ac-8b87-952dd0155a11
+		summarizeBy: none
+		sourceColumn: is_default
+
+		annotation SummarizationSetBy = User
+
+	partition p_cost = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "p_cost.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"cost_key", "cost_per_message", "cost_label", "is_default"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"cost_key", Int64.Type}, {"cost_per_message", type number}, {"cost_label", type number}, {"is_default", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

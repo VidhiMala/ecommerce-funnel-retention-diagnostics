@@ -1,0 +1,108 @@
+table headline_metrics
+	lineageTag: b658565f-c7ca-5c0d-a082-fd3620510868
+
+	column metric_id
+		dataType: string
+		lineageTag: 19689684-67e3-50e0-869e-56b9aa934a7a
+		summarizeBy: none
+		sourceColumn: metric_id
+
+		annotation SummarizationSetBy = User
+
+	column page
+		dataType: int64
+		isHidden
+		lineageTag: 7fdecc1b-1b4b-5baf-acf0-2ce8094ee5c9
+		summarizeBy: none
+		sourceColumn: page
+
+		annotation SummarizationSetBy = User
+
+	column label
+		dataType: string
+		lineageTag: 1df5963b-e3f9-5a86-867e-76285c03bb4a
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = User
+
+	column value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d8fcdf48-ee99-5d99-a3a9-1af68fed29f0
+		summarizeBy: none
+		sourceColumn: value
+
+		annotation SummarizationSetBy = User
+
+	column ci_low
+		dataType: double
+		isHidden
+		lineageTag: 722ac024-3b74-554e-96cc-c0ba67586b72
+		summarizeBy: none
+		sourceColumn: ci_low
+
+		annotation SummarizationSetBy = User
+
+	column ci_high
+		dataType: double
+		isHidden
+		lineageTag: 10e8e8bd-69f1-5d09-b57b-0679bcb32f67
+		summarizeBy: none
+		sourceColumn: ci_high
+
+		annotation SummarizationSetBy = User
+
+	column unit
+		dataType: string
+		lineageTag: d8a0e182-b38c-5f25-b424-a9d89dcb2dfa
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = User
+
+	column kind
+		dataType: string
+		lineageTag: d428a06f-545a-5381-aaeb-42a6c0099fff
+		summarizeBy: none
+		sourceColumn: kind
+
+		annotation SummarizationSetBy = User
+
+	column period_key
+		dataType: string
+		isHidden
+		lineageTag: d68f710c-779b-5111-8bcb-ff7fb294cfe8
+		summarizeBy: none
+		sourceColumn: period_key
+
+		annotation SummarizationSetBy = User
+
+	column caveat
+		dataType: string
+		lineageTag: 1b508e57-db5a-5d29-973f-b03716ca783e
+		summarizeBy: none
+		sourceColumn: caveat
+
+		annotation SummarizationSetBy = User
+
+	column source
+		dataType: string
+		lineageTag: 6cb1acb4-456c-5ba4-8b9a-b9c1d6f16db7
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = User
+
+	partition headline_metrics = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "headline_metrics.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"page", "value", "ci_low", "ci_high"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"metric_id", type text}, {"page", Int64.Type}, {"label", type text}, {"value", type number}, {"ci_low", type number}, {"ci_high", type number}, {"unit", type text}, {"kind", type text}, {"period_key", type text}, {"caveat", type text}, {"source", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

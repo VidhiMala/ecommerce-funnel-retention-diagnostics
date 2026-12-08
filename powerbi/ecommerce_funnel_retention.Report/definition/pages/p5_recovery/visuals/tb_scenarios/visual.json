@@ -1,0 +1,324 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "tb_scenarios",
+  "position": {
+    "x": 424,
+    "y": 280,
+    "z": 18000,
+    "height": 160,
+    "width": 600,
+    "tabOrder": 15000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_scenario"
+                    }
+                  },
+                  "Property": "scenario_label"
+                }
+              },
+              "queryRef": "dim_scenario.scenario_label",
+              "nativeQueryRef": "scenario_label",
+              "displayName": "Scenario"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_scenario"
+                    }
+                  },
+                  "Property": "recovered_carts"
+                }
+              },
+              "queryRef": "f_scenario.recovered_carts",
+              "nativeQueryRef": "recovered_carts",
+              "displayName": "Carts"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_scenario"
+                    }
+                  },
+                  "Property": "recovered_revenue"
+                }
+              },
+              "queryRef": "f_scenario.recovered_revenue",
+              "nativeQueryRef": "recovered_revenue",
+              "displayName": "Revenue"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_scenario"
+                    }
+                  },
+                  "Property": "recovered_revenue_ci_low"
+                }
+              },
+              "queryRef": "f_scenario.recovered_revenue_ci_low",
+              "nativeQueryRef": "recovered_revenue_ci_low",
+              "displayName": "Revenue CI low"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_scenario"
+                    }
+                  },
+                  "Property": "recovered_revenue_ci_high"
+                }
+              },
+              "queryRef": "f_scenario.recovered_revenue_ci_high",
+              "nativeQueryRef": "recovered_revenue_ci_high",
+              "displayName": "Revenue CI high"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_scenario"
+                    }
+                  },
+                  "Property": "net_contribution"
+                }
+              },
+              "queryRef": "f_scenario.net_contribution",
+              "nativeQueryRef": "net_contribution",
+              "displayName": "Net"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_scenario"
+                    }
+                  },
+                  "Property": "net_contribution_ci_low"
+                }
+              },
+              "queryRef": "f_scenario.net_contribution_ci_low",
+              "nativeQueryRef": "net_contribution_ci_low",
+              "displayName": "Net CI low"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_scenario"
+                    }
+                  },
+                  "Property": "net_contribution_ci_high"
+                }
+              },
+              "queryRef": "f_scenario.net_contribution_ci_high",
+              "nativeQueryRef": "net_contribution_ci_high",
+              "displayName": "Net CI high"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_scenario"
+                    }
+                  },
+                  "Property": "break_even_rate"
+                }
+              },
+              "queryRef": "f_scenario.break_even_rate",
+              "nativeQueryRef": "break_even_rate",
+              "displayName": "Break-even"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "dim_scenario"
+                  }
+                },
+                "Property": "scenario_label"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table of the three published recovery scenarios with 95% confidence intervals.'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Hypothetical: the three published scenarios (95% CI = sampling only)'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Published Day 9 defaults: cost 0.010 per message, discount 0%, margin 30%'"
+                }
+              }
+            },
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#666666'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#F47230'"
+                    }
+                  }
+                }
+              }
+            },
+            "width": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "6D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

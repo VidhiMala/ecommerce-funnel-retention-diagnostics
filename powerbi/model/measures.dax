@@ -92,7 +92,7 @@ DEFINE
     MEASURE '_measures'[Share of value at risk] =
         DIVIDE ( [Value at risk], CALCULATE ( [Value at risk], REMOVEFILTERS ( dim_price_band ), REMOVEFILTERS ( dim_month ) ) )
     MEASURE '_measures'[Removal rate] =
-        IF ( NOT [Month filtered], DIVIDE ( SUM ( f_abandon_band[removed] ), SUM ( f_abandon_band[eligible_rm] ) ) )
+        IF ( NOT ( [Month filtered] ), DIVIDE ( SUM ( f_abandon_band[removed] ), SUM ( f_abandon_band[eligible_rm] ) ) )
     MEASURE '_measures'[Removal rate CI low] =
         SWITCH ( TRUE (), [Month filtered], BLANK (), [Price band filtered], IF ( HASONEVALUE ( dim_price_band[band_order] ), SUM ( f_abandon_band[removal_rate_ci_low] ) ), LOOKUPVALUE ( headline_metrics[ci_low], headline_metrics[metric_id], "removal_rate" ) )
     MEASURE '_measures'[Removal rate CI high] =
@@ -160,7 +160,7 @@ DEFINE
     MEASURE '_measures'[Policy selected] =
         HASONEVALUE ( dim_policy[policy_key] )
     MEASURE '_measures'[Recovery base available] =
-        [Policy selected] && NOT [Month filtered]
+        [Policy selected] && NOT ( [Month filtered] )
     MEASURE '_measures'[Contacted carts] =
         IF ( [Recovery base available], SUM ( f_recovery_base[contacted_carts] ) )
     MEASURE '_measures'[Carts bought anyway] =
@@ -186,7 +186,7 @@ DEFINE
     MEASURE '_measures'[Assumptions at defaults] =
         [Selected cost per message] = CALCULATE ( MAX ( p_cost[cost_per_message] ), REMOVEFILTERS ( p_cost ), p_cost[is_default] = 1 ) && [Selected discount rate] = CALCULATE ( MAX ( p_discount[discount_rate] ), REMOVEFILTERS ( p_discount ), p_discount[is_default] = 1 ) && [Selected gross margin] = CALCULATE ( MAX ( p_margin[gross_margin] ), REMOVEFILTERS ( p_margin ), p_margin[is_default] = 1 )
     MEASURE '_measures'[At a published scenario] =
-        VAR rb = [Selected recovery rate bp] RETURN [Policy selected] && NOT [Price band filtered] && NOT [Month filtered] && [Assumptions at defaults] && NOT ISEMPTY ( FILTER ( ALL ( dim_scenario ), dim_scenario[rate_bp] = rb ) )
+        VAR rb = [Selected recovery rate bp] RETURN [Policy selected] && NOT ( [Price band filtered] ) && NOT ( [Month filtered] ) && [Assumptions at defaults] && NOT ( ISEMPTY ( FILTER ( ALL ( dim_scenario ), dim_scenario[rate_bp] = rb ) ) )
     MEASURE '_measures'[Recovered carts] =
         [Selected recovery rate] * [Abandoned contacted carts]
     MEASURE '_measures'[Recovered revenue] =
@@ -241,6 +241,24 @@ DEFINE
         IF ( HASONEVALUE ( f_propensity_decile[decile] ), SUM ( f_propensity_decile[mean_predicted] ) )
     MEASURE '_measures'[Cumulative share of later purchases] =
         IF ( HASONEVALUE ( f_propensity_decile[decile] ), SUM ( f_propensity_decile[cumulative_share_of_bought_later] ) )
+    MEASURE '_measures'[Session conversion CI label] =
+        VAR l = [Session conversion CI low] VAR h = [Session conversion CI high] RETURN IF ( NOT ( ISBLANK ( l ) ) && NOT ( ISBLANK ( h ) ), "95% CI " & FORMAT ( l, "0.00%" ) & " – " & FORMAT ( h, "0.00%" ) )
+    MEASURE '_measures'[Abandonment rate CI label] =
+        VAR l = [Abandonment rate CI low] VAR h = [Abandonment rate CI high] RETURN IF ( NOT ( ISBLANK ( l ) ) && NOT ( ISBLANK ( h ) ), "95% CI " & FORMAT ( l, "0.00%" ) & " – " & FORMAT ( h, "0.00%" ) )
+    MEASURE '_measures'[Repeat within 30 days CI label] =
+        VAR l = LOOKUPVALUE ( headline_metrics[ci_low], headline_metrics[metric_id], "repeat_30d" ) VAR h = LOOKUPVALUE ( headline_metrics[ci_high], headline_metrics[metric_id], "repeat_30d" ) RETURN IF ( NOT ( ISBLANK ( l ) ) && NOT ( ISBLANK ( h ) ), "95% CI " & FORMAT ( l, "0.0%" ) & " – " & FORMAT ( h, "0.0%" ) )
+    MEASURE '_measures'[October cohort month +1 retention CI label] =
+        VAR l = LOOKUPVALUE ( headline_metrics[ci_low], headline_metrics[metric_id], "retention_oct_m1" ) VAR h = LOOKUPVALUE ( headline_metrics[ci_high], headline_metrics[metric_id], "retention_oct_m1" ) RETURN IF ( NOT ( ISBLANK ( l ) ) && NOT ( ISBLANK ( h ) ), "95% CI " & FORMAT ( l, "0.0%" ) & " – " & FORMAT ( h, "0.0%" ) )
+    MEASURE '_measures'[One-time buyers subtitle] =
+        "of buyers · they bring " & FORMAT ( [One-time buyers' revenue share], "0.0%" ) & " of observed revenue"
+    MEASURE '_measures'[Recovered carts subtitle] =
+        IF ( NOT ( ISBLANK ( [Purchasing-session equivalent] ) ), "≈ " & FORMAT ( [Purchasing-session equivalent], "#,0" ) & " purchasing sessions (rough proxy, not orders)" )
+    MEASURE '_measures'[Recovered revenue CI label] =
+        IF ( [At a published scenario], VAR l = [Recovered revenue CI low] VAR h = [Recovered revenue CI high] RETURN IF ( NOT ( ISBLANK ( l ) ) && NOT ( ISBLANK ( h ) ), "95% CI " & FORMAT ( l, "#,0.00" ) & " – " & FORMAT ( h, "#,0.00" ) ), "No CI: custom assumptions" )
+    MEASURE '_measures'[Net contribution CI label] =
+        IF ( [At a published scenario], VAR l = [Net contribution CI low] VAR h = [Net contribution CI high] RETURN IF ( NOT ( ISBLANK ( l ) ) && NOT ( ISBLANK ( h ) ), "95% CI " & FORMAT ( l, "#,0.00" ) & " – " & FORMAT ( h, "#,0.00" ) ), "No CI: custom assumptions" )
+    MEASURE '_measures'[Sensitivity cell colour] =
+        VAR x = [Sensitivity net contribution] RETURN IF ( NOT ( ISBLANK ( x ) ), SWITCH ( TRUE (), x < 0, "#FBD5D5", x = 0, "#EFEFEF", "#D3E5FB" ) )
     MEASURE '_measures'[Check actual] =
         VAR id = SELECTEDVALUE ( pbi_checks[check_id] )
         RETURN
@@ -346,7 +364,7 @@ DEFINE
                 REMOVEFILTERS ( dim_month ), REMOVEFILTERS ( dim_date ), REMOVEFILTERS ( dim_price_band ), REMOVEFILTERS ( dim_policy ), REMOVEFILTERS ( dim_scenario ), REMOVEFILTERS ( dim_rfm_segment ), REMOVEFILTERS ( p_recovery_rate ), REMOVEFILTERS ( p_cost ), REMOVEFILTERS ( p_discount ), REMOVEFILTERS ( p_margin ), REMOVEFILTERS ( f_funnel_stage ), REMOVEFILTERS ( f_brand ), REMOVEFILTERS ( f_cohort ), REMOVEFILTERS ( f_repeat_window ), REMOVEFILTERS ( f_delay_curve ), REMOVEFILTERS ( f_propensity_decile ), REMOVEFILTERS ( f_sensitivity )
             )
     MEASURE '_measures'[Check status] =
-        VAR a = [Check actual] VAR e = SELECTEDVALUE ( pbi_checks[expected] ) VAR tol = SELECTEDVALUE ( pbi_checks[tolerance] ) RETURN IF ( SELECTEDVALUE ( pbi_checks[expect_blank] ) = 1, IF ( ISBLANK ( a ), "PASS", "FAIL" ), IF ( NOT ISBLANK ( a ) && ABS ( a - e ) <= tol, "PASS", "FAIL" ) )
+        VAR a = [Check actual] VAR e = SELECTEDVALUE ( pbi_checks[expected] ) VAR tol = SELECTEDVALUE ( pbi_checks[tolerance] ) RETURN IF ( SELECTEDVALUE ( pbi_checks[expect_blank] ) = 1, IF ( ISBLANK ( a ), "PASS", "FAIL" ), IF ( NOT ( ISBLANK ( a ) ) && ABS ( a - e ) <= tol, "PASS", "FAIL" ) )
     MEASURE '_measures'[Checks passed] =
         SUMX ( pbi_checks, IF ( [Check status] = "PASS", 1, 0 ) )
     MEASURE '_measures'[Checks total] =

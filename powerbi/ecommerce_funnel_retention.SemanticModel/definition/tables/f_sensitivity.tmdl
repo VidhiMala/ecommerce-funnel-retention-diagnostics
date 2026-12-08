@@ -1,0 +1,114 @@
+table f_sensitivity
+	lineageTag: 469c933e-5a1f-5593-90ce-e3819bd2e28d
+
+	column lever
+		dataType: string
+		lineageTag: 98760ac2-e1fb-5f10-87dc-0d13bf8cfaf8
+		summarizeBy: none
+		sourceColumn: lever
+		sortByColumn: lever_order
+
+		annotation SummarizationSetBy = User
+
+	column lever_order
+		dataType: int64
+		isHidden
+		lineageTag: aa64e86e-b1ed-5b8b-b899-0b7a6f0d07e1
+		summarizeBy: none
+		sourceColumn: lever_order
+
+		annotation SummarizationSetBy = User
+
+	column policy_key
+		dataType: string
+		isHidden
+		lineageTag: f565ca36-d038-548d-858f-a82c743e5297
+		summarizeBy: none
+		sourceColumn: policy_key
+
+		annotation SummarizationSetBy = User
+
+	column recovery_rate
+		dataType: double
+		isHidden
+		lineageTag: 653a4517-4f6b-5a2e-be74-672189112423
+		summarizeBy: none
+		sourceColumn: recovery_rate
+
+		annotation SummarizationSetBy = User
+
+	column lever_value
+		dataType: double
+		isHidden
+		lineageTag: 10b575eb-dd79-5897-96c5-1f047e8a70e7
+		summarizeBy: none
+		sourceColumn: lever_value
+
+		annotation SummarizationSetBy = User
+
+	column rate_bp
+		dataType: int64
+		isHidden
+		lineageTag: ecd9e5ba-3491-519b-b661-32ddff5b96ba
+		summarizeBy: none
+		sourceColumn: rate_bp
+
+		annotation SummarizationSetBy = User
+
+	column lever_key
+		dataType: int64
+		isHidden
+		lineageTag: 95e0fb27-9199-5115-8f11-f20162b2b9b5
+		summarizeBy: none
+		sourceColumn: lever_key
+
+		annotation SummarizationSetBy = User
+
+	column net_contribution
+		dataType: double
+		isHidden
+		lineageTag: 6e60a150-8ced-5981-955f-c70e52c6ccb0
+		summarizeBy: none
+		sourceColumn: net_contribution
+
+		annotation SummarizationSetBy = User
+
+	column break_even_rate
+		dataType: double
+		isHidden
+		lineageTag: 7e3118f1-d86d-5510-93b6-1347e47761ef
+		summarizeBy: none
+		sourceColumn: break_even_rate
+
+		annotation SummarizationSetBy = User
+
+	column lever_value_label
+		dataType: string
+		lineageTag: fe9545ca-03be-53df-ac7f-26bb812a0295
+		summarizeBy: none
+		sourceColumn: lever_value_label
+		sortByColumn: lever_key
+
+		annotation SummarizationSetBy = User
+
+	column rate_label
+		dataType: string
+		lineageTag: 3883eacf-6572-5351-a354-9a41651907ea
+		summarizeBy: none
+		sourceColumn: rate_label
+		sortByColumn: rate_bp
+
+		annotation SummarizationSetBy = User
+
+	partition f_sensitivity = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_sensitivity.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"lever_order", "recovery_rate", "lever_value", "rate_bp", "lever_key", "net_contribution", "break_even_rate"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"lever", type text}, {"lever_order", Int64.Type}, {"policy_key", type text}, {"recovery_rate", type number}, {"lever_value", type number}, {"rate_bp", Int64.Type}, {"lever_key", Int64.Type}, {"net_contribution", type number}, {"break_even_rate", type number}, {"lever_value_label", type text}, {"rate_label", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

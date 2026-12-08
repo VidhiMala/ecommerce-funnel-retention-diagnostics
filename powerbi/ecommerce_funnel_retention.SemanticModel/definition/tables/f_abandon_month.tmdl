@@ -1,0 +1,123 @@
+table f_abandon_month
+	lineageTag: 1adb20d6-2961-5c2f-9274-dc2238087e5b
+
+	column month_key
+		dataType: string
+		isHidden
+		lineageTag: 22d2d114-414d-5722-b1e1-56aeb6374c88
+		summarizeBy: none
+		sourceColumn: month_key
+
+		annotation SummarizationSetBy = User
+
+	column first_carts
+		dataType: int64
+		isHidden
+		lineageTag: a26fbce4-afa7-5ed6-aa0a-c2383b894881
+		summarizeBy: none
+		sourceColumn: first_carts
+
+		annotation SummarizationSetBy = User
+
+	column censored_not_classified
+		dataType: int64
+		isHidden
+		lineageTag: df867d38-f329-5e41-a982-65a56a10f22e
+		summarizeBy: none
+		sourceColumn: censored_not_classified
+
+		annotation SummarizationSetBy = User
+
+	column eligible
+		dataType: int64
+		isHidden
+		lineageTag: 2a3ddd8c-c145-557a-b289-dc6003379e2c
+		summarizeBy: none
+		sourceColumn: eligible
+
+		annotation SummarizationSetBy = User
+
+	column converted_within_window
+		dataType: int64
+		isHidden
+		lineageTag: 27459ad0-4061-5a6c-acd7-b837e65b933a
+		summarizeBy: none
+		sourceColumn: converted_within_window
+
+		annotation SummarizationSetBy = User
+
+	column abandoned
+		dataType: int64
+		isHidden
+		lineageTag: cf6b122d-7bbd-5967-b549-db2e25eacd5e
+		summarizeBy: none
+		sourceColumn: abandoned
+
+		annotation SummarizationSetBy = User
+
+	column abandonment_rate
+		dataType: double
+		isHidden
+		lineageTag: 1544f70c-8e98-572b-b255-6c3eaf9a5600
+		summarizeBy: none
+		sourceColumn: abandonment_rate
+
+		annotation SummarizationSetBy = User
+
+	column abandonment_rate_ci_low
+		dataType: double
+		isHidden
+		lineageTag: 34b1511c-6343-56a1-aa46-2891fc7e6d57
+		summarizeBy: none
+		sourceColumn: abandonment_rate_ci_low
+
+		annotation SummarizationSetBy = User
+
+	column abandonment_rate_ci_high
+		dataType: double
+		isHidden
+		lineageTag: 663b399b-a848-5ed8-9b6b-a369961d237f
+		summarizeBy: none
+		sourceColumn: abandonment_rate_ci_high
+
+		annotation SummarizationSetBy = User
+
+	column valued_pairs
+		dataType: int64
+		isHidden
+		lineageTag: 22b3805c-33f6-5eeb-8e25-463e4534d6f2
+		summarizeBy: none
+		sourceColumn: valued_pairs
+
+		annotation SummarizationSetBy = User
+
+	column leakage_at_cart_price
+		dataType: double
+		isHidden
+		lineageTag: 336979d6-6987-55c8-8abb-d6452ef8d32d
+		summarizeBy: none
+		sourceColumn: leakage_at_cart_price
+
+		annotation SummarizationSetBy = User
+
+	column leakage_at_latest_price
+		dataType: double
+		isHidden
+		lineageTag: 0a076563-e1d7-5297-889e-1ba319165175
+		summarizeBy: none
+		sourceColumn: leakage_at_latest_price
+
+		annotation SummarizationSetBy = User
+
+	partition f_abandon_month = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_abandon_month.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"first_carts", "censored_not_classified", "eligible", "converted_within_window", "abandoned", "abandonment_rate", "abandonment_rate_ci_low", "abandonment_rate_ci_high", "valued_pairs", "leakage_at_cart_price", "leakage_at_latest_price"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"month_key", type text}, {"first_carts", Int64.Type}, {"censored_not_classified", Int64.Type}, {"eligible", Int64.Type}, {"converted_within_window", Int64.Type}, {"abandoned", Int64.Type}, {"abandonment_rate", type number}, {"abandonment_rate_ci_low", type number}, {"abandonment_rate_ci_high", type number}, {"valued_pairs", Int64.Type}, {"leakage_at_cart_price", type number}, {"leakage_at_latest_price", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

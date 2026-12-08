@@ -1,0 +1,50 @@
+table dim_period
+	lineageTag: 6106aa25-3b65-5b32-8f06-e922cb4870e7
+
+	column period_key
+		dataType: string
+		isHidden
+		lineageTag: a12c5805-77a3-5aee-bef7-af79b1a469f7
+		summarizeBy: none
+		sourceColumn: period_key
+
+		annotation SummarizationSetBy = User
+
+	column start_utc
+		dataType: string
+		isHidden
+		lineageTag: 40d93529-6b88-5624-94ba-626991c21fc8
+		summarizeBy: none
+		sourceColumn: start_utc
+
+		annotation SummarizationSetBy = User
+
+	column end_utc
+		dataType: string
+		isHidden
+		lineageTag: 0f41250d-2c07-5fa4-a677-bca77ce4e0b8
+		summarizeBy: none
+		sourceColumn: end_utc
+
+		annotation SummarizationSetBy = User
+
+	column label
+		dataType: string
+		lineageTag: c21fb7d6-d00d-5483-8d4e-1cec8b3da34d
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = User
+
+	partition dim_period = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "dim_period.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Headers,
+				    Typed = Table.TransformColumnTypes(Blanks, {{"period_key", type text}, {"start_utc", type text}, {"end_utc", type text}, {"label", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

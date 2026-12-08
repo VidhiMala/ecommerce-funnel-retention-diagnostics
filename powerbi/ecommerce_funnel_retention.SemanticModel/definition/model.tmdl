@@ -1,0 +1,45 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+	annotation __PBI_TimeIntelligenceEnabled = 0
+
+	annotation PBI_QueryOrder = ["DataRoot","dim_month","dim_date","dim_price_band","dim_policy","dim_scenario","dim_rfm_segment","p_recovery_rate","p_cost","p_discount","p_margin","dim_period","headline_metrics","f_daily","f_month_kpi","f_brand","f_funnel_stage","f_band_funnel","f_abandon_month","f_abandon_band","f_delay_curve","f_cohort","f_repeat_window","f_rfm_segment","f_rfm_band_mix","f_rfm_rf_grid","f_recovery_flow","f_recovery_base","f_scenario","f_scenario_band","f_sensitivity","f_propensity_decile","_measures","pbi_checks"]
+
+ref table dim_month
+ref table dim_date
+ref table dim_price_band
+ref table dim_policy
+ref table dim_scenario
+ref table dim_rfm_segment
+ref table p_recovery_rate
+ref table p_cost
+ref table p_discount
+ref table p_margin
+ref table dim_period
+ref table headline_metrics
+ref table f_daily
+ref table f_month_kpi
+ref table f_brand
+ref table f_funnel_stage
+ref table f_band_funnel
+ref table f_abandon_month
+ref table f_abandon_band
+ref table f_delay_curve
+ref table f_cohort
+ref table f_repeat_window
+ref table f_rfm_segment
+ref table f_rfm_band_mix
+ref table f_rfm_rf_grid
+ref table f_recovery_flow
+ref table f_recovery_base
+ref table f_scenario
+ref table f_scenario_band
+ref table f_sensitivity
+ref table f_propensity_decile
+ref table _measures
+ref table pbi_checks

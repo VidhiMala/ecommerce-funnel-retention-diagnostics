@@ -1,0 +1,4 @@
+expression DataRoot = "https://raw.githubusercontent.com/VidhiMala/ecommerce-funnel-retention-diagnostics/25b76079dbf8daac6acaf5d3e831c1b4794c2c83/powerbi/data/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 43ba44b8-18cb-53e5-9d41-e7bc773509bf
+
+	annotation PBI_ResultType = Text

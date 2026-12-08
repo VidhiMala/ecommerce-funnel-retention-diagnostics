@@ -1,0 +1,62 @@
+table f_daily
+	lineageTag: 4ceaa66b-f909-5286-9344-76262c227c19
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c915d4a5-7de1-58e4-b85b-6ff116bd2b90
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column est_revenue
+		dataType: double
+		isHidden
+		lineageTag: 48e31764-c61f-519a-b37c-f9b2ead61579
+		summarizeBy: none
+		sourceColumn: est_revenue
+
+		annotation SummarizationSetBy = User
+
+	column purchasing_sessions
+		dataType: int64
+		isHidden
+		lineageTag: 0ee7065b-b2d6-54ec-9326-3423ddc9ce6e
+		summarizeBy: none
+		sourceColumn: purchasing_sessions
+
+		annotation SummarizationSetBy = User
+
+	column sessions
+		dataType: int64
+		isHidden
+		lineageTag: 55f13aa3-c3bd-544a-8a5a-f7e8560d8c81
+		summarizeBy: none
+		sourceColumn: sessions
+
+		annotation SummarizationSetBy = User
+
+	column valid_purchase_events
+		dataType: int64
+		isHidden
+		lineageTag: a901c2fc-0a1b-53e3-9347-4c38493b9702
+		summarizeBy: none
+		sourceColumn: valid_purchase_events
+
+		annotation SummarizationSetBy = User
+
+	partition f_daily = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataRoot & "f_daily.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, {"date", "est_revenue", "purchasing_sessions", "sessions", "valid_purchase_events"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"date", type date}, {"est_revenue", type number}, {"purchasing_sessions", Int64.Type}, {"sessions", Int64.Type}, {"valid_purchase_events", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

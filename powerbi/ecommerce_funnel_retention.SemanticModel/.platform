@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "ecommerce_funnel_retention"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8264c486-0734-575b-84a1-4d9875e352b1"
+  }
+}
