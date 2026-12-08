@@ -1,0 +1,13 @@
+model,params,val_pr_auc,val_roc_auc,val_brier,best_of_family,selected
+logistic regression,C=0.01,0.2416983000952767,0.7153978120933328,0.10150182992219925,False,False
+logistic regression,C=0.1,0.24175616994779509,0.7153653870856118,0.10151298344135284,False,False
+logistic regression,C=1.0,0.24176412846559073,0.7154017753524894,0.10151612013578415,True,False
+gradient boosting,"learning_rate=0.1, max_leaf_nodes=15, iterations=100",0.2751986854114266,0.7361684591659694,0.09923914745550463,False,False
+gradient boosting,"learning_rate=0.1, max_leaf_nodes=15, iterations=200",0.27681246928098874,0.7377761015468127,0.09912032011415393,True,True
+gradient boosting,"learning_rate=0.1, max_leaf_nodes=15, iterations=300",0.2755343224631643,0.7368942178491108,0.09922552736417485,False,False
+gradient boosting,"learning_rate=0.1, max_leaf_nodes=31, iterations=100",0.2732466551685621,0.7344486963169921,0.09939653750515647,False,False
+gradient boosting,"learning_rate=0.1, max_leaf_nodes=31, iterations=200",0.27313991709260144,0.7341949768488849,0.09947051280995509,False,False
+gradient boosting,"learning_rate=0.1, max_leaf_nodes=31, iterations=300",0.2722012712474451,0.7330429512846971,0.09961993052477838,False,False
+gradient boosting,"learning_rate=0.1, max_leaf_nodes=63, iterations=100",0.2767567656383976,0.7356546347339741,0.09924874359405673,False,False
+gradient boosting,"learning_rate=0.1, max_leaf_nodes=63, iterations=200",0.27419581859884506,0.7342946184691206,0.09946279239889032,False,False
+gradient boosting,"learning_rate=0.1, max_leaf_nodes=63, iterations=300",0.2716010847666399,0.732734844370809,0.09971745287126409,False,False

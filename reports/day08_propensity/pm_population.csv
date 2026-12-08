@@ -1,0 +1,2 @@
+eligible_first_carts,bought_within_first_hour,scored_carts,bought_later_within_window,not_bought_within_window,later_purchase_rate_pct,score_delay_s,window_days,lookback_days
+3170427,420487,2749940,347475,2402465,12.6357,3600,14,14

@@ -1,0 +1,6 @@
+scenario,validation_pr_auc,change_vs_published
+as published (validation),0.27681246928098874,0.0
+"sess_minutes capped at training p99 (25,267.9 min)",0.27676956012937776,-4.290915161098141e-05
+sess_minutes fixed at training median (23.0 min),0.2396830310816738,-0.03712943819931494
+"subset: rows <= training p99 (395,096 rows, base rate 12.31%)",0.27697970705365255,
+"subset: rows > training p99 (5,489 rows, base rate 14.16%)",0.2858997806677829,

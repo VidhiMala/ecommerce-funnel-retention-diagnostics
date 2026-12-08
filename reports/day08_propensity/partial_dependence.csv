@@ -1,0 +1,19 @@
+model,feature_rank,feature,grid_order,value,mean_predicted_pct,validation_rows
+gradient boosting,1,removed_in_hour,1,0.0,17.39117871228774,20000
+gradient boosting,1,removed_in_hour,2,1.0,4.13044621186137,20000
+gradient boosting,2,sess_minutes,1,0.733333,7.413958367691855,20000
+gradient boosting,2,sess_minutes,2,4.15,8.696883216832173,20000
+gradient boosting,2,sess_minutes,3,8.35,9.502854998064302,20000
+gradient boosting,2,sess_minutes,4,13.166667,10.453298899168335,20000
+gradient boosting,2,sess_minutes,5,18.65,11.528184445638553,20000
+gradient boosting,2,sess_minutes,6,25.983334,12.652744097724227,20000
+gradient boosting,2,sess_minutes,7,37.133335,13.455851477253683,20000
+gradient boosting,2,sess_minutes,8,51.966667,16.180715581336617,20000
+gradient boosting,2,sess_minutes,9,70.25,18.967194373064267,20000
+gradient boosting,2,sess_minutes,10,139.883331,18.928019203242048,20000
+gradient boosting,3,user_removals_in_hour,1,0.0,10.89924545770141,20000
+gradient boosting,3,user_removals_in_hour,2,1.0,15.12061748283168,20000
+gradient boosting,3,user_removals_in_hour,3,3.0,15.364918911138911,20000
+gradient boosting,3,user_removals_in_hour,4,6.0,15.67790473656459,20000
+gradient boosting,3,user_removals_in_hour,5,10.0,16.026996195906275,20000
+gradient boosting,3,user_removals_in_hour,6,27.0,16.270977735007573,20000

@@ -1,0 +1,2 @@
+selected_model,params,calibration,threshold,precision,recall,f1,flagged_share
+gradient boosting,"learning_rate=0.1, max_leaf_nodes=15, iterations=200",none,0.18955308652474953,0.26530719448646833,0.5110495001416603,0.34928560561003613,0.23761249173084364

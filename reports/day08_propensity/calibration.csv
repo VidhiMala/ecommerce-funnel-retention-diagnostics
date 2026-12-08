@@ -1,0 +1,2 @@
+validation_rows,first_half_rows,brier_uncalibrated,brier_isotonic_cross_fitted,isotonic_adopted
+400585,200292,0.09912032011415393,0.09912681985129826,False

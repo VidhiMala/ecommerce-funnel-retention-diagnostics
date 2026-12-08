@@ -1,0 +1,7 @@
+validation,expected,actual,result
+set sizes = published pm_split_summary (train/validation/test),839169/400585/406711,839169/400585/406711,PASS
+per-set feature means reproduce published feature_means.csv (max relative difference < 1e-9),True,True,PASS
+decomposition: sess_minutes = (cart - session start) + (last event <= s - cart) for every cart with a session,0,0,PASS
+"decomposition: the part after the cart is within [0, 60] minutes",0,0,PASS
+carts without a session have sess_minutes = 0,0,0,PASS
+saved model reproduces the published validation PR-AUC of the selected setting (|diff| < 1e-6),True,True,PASS

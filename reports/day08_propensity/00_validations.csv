@@ -1,0 +1,42 @@
+validation,expected,actual,result
+population: sql/09-based rule = independent recomputation (every eligible cart: scored flag and label),0,0,PASS
+population: eligible = scored + bought within the first hour,3170427,3170427,PASS
+population: eligible first carts = this run's Day 6 eligible carts,3170427,3170427,PASS
+population: bought within the first hour = this run's Day 6 conversions within 1 hour,420487,420487,PASS
+labels: positives = Day 6 conversions within 14 days - conversions within 1 hour,347475,347475,PASS
+"population: no scored cart has a valid purchase of the pair in (cart, cart + 1 h]",0,0,PASS
+population: every scored cart has a complete 14-day follow-up,0,0,PASS
+"parameters: 1-hour scoring delay, 14-day window = Day 6 window, 14-day lookback",3600/1209600/1209600,3600/1209600/1209600,PASS
+splits: every model cart lies inside its set's period,0,0,PASS
+splits: each set's 14-day outcomes end before the next set starts (train < validation < test),True,True,PASS
+splits: training feature windows start on or after the first day of data,0,0,PASS
+splits: no user x product pair in two sets,0,0,PASS
+splits: set sizes sum to the scored carts,2749940,2749940,PASS
+features: one row per model cart,1646465,1646465,PASS
+features: no missing values,0,0,PASS
+features: counts and values non-negative,0,0,PASS
+"features: windows include the cart itself (user carts >= 1, product carts >= 1)",0,0,PASS
+features: product removed in the first hour implies >= 1 user removal in the first hour,0,0,PASS
+features: session features are zero exactly when the cart has no session,0,0,PASS
+"features: days since previous session within [0, 14]; flags are 0/1",0,0,PASS
+Day 6: eligible first carts,3170427,3170427,PASS
+Day 6: scored carts = eligible - converted within 1 hour,2749940,2749940,PASS
+Day 6: positives = converted within 14 days - converted within 1 hour,347475,347475,PASS
+features: independent pandas recomputation of 300 sampled rows x 18 features = SQL,0 mismatches,0 mismatches,PASS
+"sets: train, validation and test each contain both classes",3/3,3/3,PASS
+frozen maps: fitted on training rows only (category and brand counts each sum to the training carts),839169/839169,839169/839169,PASS
+frozen maps: every validation and test row maps to a frozen level (no missing level),0,0,PASS
+frozen maps: at most 20 named categories and 20 named brands,True,True,PASS
+preprocessing: scaling fitted on training rows only (scaler means = training means),True,True,PASS
+logistic regression converged for every C,True,True,PASS
+gradient boosting: the refitted final model reproduces its validation PR-AUC,True,True,PASS
+model choice follows D8-5 (boosting only if validation PR-AUC is >= 0.01 higher),gradient boosting,gradient boosting,PASS
+calibration: isotonic kept only if it lowers the cross-fitted validation Brier score,True,True,PASS
+threshold: F1-maximising on validation (independent check with scikit-learn's PR curve),True,True,PASS
+metrics: vectorised PR-AUC / ROC-AUC = scikit-learn on validation (unit weights),True,True,PASS
+"interpretation: coefficients, permutation importance and partial dependence are finite",True,True,PASS
+"rows used: fitting = training rows; selection, calibration and threshold = validation rows; test = scored once at the end",839169/400585/400585/406711,839169/400585/400585/406711,PASS
+"test: predicted probabilities finite and within [0, 1]",0,0,PASS
+metrics: vectorised PR-AUC / ROC-AUC = scikit-learn on test (unit weights),True,True,PASS
+bootstrap CIs: finite and low <= high for every test metric,0,0,PASS
+"deciles: carts, later purchases and cart value (cents) sum to the test totals",406711/50026/218179980,406711/50026/218179980,PASS
