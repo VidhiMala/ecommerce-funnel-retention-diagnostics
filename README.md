@@ -1,6 +1,6 @@
 # E-commerce Funnel & Retention Diagnostics
 
-> 🚧 Work in progress: Days 1–8 complete on real data; Day 9 (recovery scenarios and Excel what-if model) next. Executive summary will be added once the analysis is complete.
+> 🚧 Work in progress: Days 1–9 complete on real data; Day 10 (Power BI dashboard) next. Executive summary will be added once the analysis is complete.
 
 End-to-end analysis of real e-commerce clickstream data (REES46 cosmetics store, Oct 2019 – Jan 2020):
 conversion funnel, cart abandonment, cohort retention, RFM segmentation, purchase-propensity modelling,
@@ -89,7 +89,9 @@ Tests on real data skip automatically when the cleaned data isn't present.
 | `src/day08_diagnostics.py`, `reports/day08_diagnostics_report.md` | Read-only check of feature drift between the chronological sets (session duration in detail): distributions, PSI, effect on the saved model on validation rows; nothing is retrained (6/6 on real data) |
 | `reports/day08_findings.md` | Day 8 findings: test PR-AUC 2.25× the base rate, gains by decile, key signals, the session-duration investigation, propensity vs reminder persuadability, limitations |
 | `sql/19`, `src/recovery.py` | Cart-recovery what-if scenarios: reminder due 1 hour after carting, carts removed by then excluded, daily-bundle or per-cart messages, recovery counted only on otherwise-abandoned carts, hypothetical 1% / 3% / 5% rates, costs, break-even, sensitivity grids, whole-user bootstrap CIs of the observed bases |
-| `src/recovery_workbook.py`, `excel/recovery_what_if.xlsx` | Excel what-if model built from the Day 9 tables: editable hypothetical inputs, live formulas, by-band view, sensitivity grids, charts, a Checks sheet; verified by formula lint and a headless LibreOffice recalculation (workbook committed after the real-data run) |
+| `src/recovery_workbook.py`, `excel/recovery_what_if.xlsx` | Excel what-if model built from the Day 9 tables: editable hypothetical inputs, live formulas, by-band view, sensitivity grids, charts, a Checks sheet; verified by formula lint and a headless LibreOffice recalculation |
+| `reports/day09_recovery_report.md` | Day 9 results, bootstrap confidence intervals and validations (46/46 on real data) |
+| `reports/day09_findings.md` | Day 9 findings: who a 1-hour reminder could reach, daily-bundle economics, hypothetical 1% / 3% / 5% scenarios, break-even and sensitivity (discounts dominate), price bands, limitations; observed vs hypothetical labelled throughout |
 
 ## Data
 REES46 eCommerce events, cosmetics shop — Kaggle: `mkechinov/ecommerce-events-history-in-cosmetics-shop`.
