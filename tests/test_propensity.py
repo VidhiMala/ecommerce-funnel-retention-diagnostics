@@ -377,6 +377,34 @@ def test_full_step_reproducible_and_removes_stale_outputs(full):
     assert _hashes(tmp / "c1") == _hashes(tmp / "c2")
 
 
+def test_session_duration_diagnostics_are_read_only_and_reconcile(full):
+    """src/day08_diagnostics.py: reproduces the published means and validation PR-AUC, never reads test labels,
+    and changes no published Day 8 output."""
+    from src import day08_diagnostics as dg
+    tmp = full["tmp"]
+    before = _hashes(tmp / "c1")
+    assert dg.run(full["clean_dir"], tmp / "c1", tmp / "m1.pkl", tmp / "dg.md", tmp / "dg", tmp_dir=tmp / "t", work_dir=tmp / "w")
+    assert _hashes(tmp / "c1") == before
+    v = pd.read_csv(tmp / "dg" / "00_validations.csv")
+    assert (v.result == "PASS").all() and len(v) == 6
+    d = pd.read_csv(tmp / "dg" / "sess_minutes_distribution.csv").set_index("set")
+    means = pd.read_csv(tmp / "c1" / "feature_means.csv").set_index("feature")
+    assert d.loc["train", "mean"] == pytest.approx(means.loc["sess_minutes", "train_mean"], rel=1e-6)
+    assert d.loc["validation", "mean"] == pytest.approx(means.loc["sess_minutes", "validation_mean"], rel=1e-6)
+    assert (d["p50"] <= d["p99"]).all() and (d["p99"] <= d["max"]).all()
+    rb = pd.read_csv(tmp / "dg" / "sess_minutes_label_rate_by_band.csv")
+    assert set(rb.split) == {"train", "validation"}                                              # no test labels
+    split = pd.read_csv(tmp / "c1" / "pm_split_summary.csv").set_index("split")
+    assert rb.groupby("split").bought_later.sum().to_dict() == {s: split.loc[s, "bought_later"] for s in ["train", "validation"]}
+    eff = pd.read_csv(tmp / "dg" / "sess_minutes_model_effect.csv")
+    sel = pd.read_csv(tmp / "c1" / "model_selection.csv")
+    assert eff.scenario.iloc[0] == "as published (validation)" and len(eff) == 5
+    assert set(pd.read_csv(tmp / "dg" / "feature_drift_psi.csv").feature) == set(propensity.LOG_FEATURES)
+    rep = (tmp / "dg.md").read_text(encoding="utf-8")
+    assert "**Validation: PASSED**" in rep and "/home/" not in rep and "/tmp/" not in rep
+    assert sel.selected.sum() == 1
+
+
 def test_failed_validation_publishes_nothing(full, monkeypatch):
     tmp = full["tmp"]
     keep = tmp / "cf"

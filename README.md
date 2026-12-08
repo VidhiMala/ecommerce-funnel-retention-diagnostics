@@ -86,6 +86,7 @@ Tests on real data skip automatically when the cleaned data isn't present.
 | `reports/day07_findings.md` | Day 7 findings: cohort retention, 30-day repeat rate, six RFM segments and their revenue, hypotheses to test, limitations |
 | `sql/17`–`sql/18`, `src/propensity.py` | Abandoned-cart purchase propensity: carts still unbought 1 hour after carting, point-in-time features, chronological train / validation / test split, logistic regression vs gradient boosting, validation-only calibration and threshold, one test evaluation with whole-user bootstrap CIs |
 | `reports/day08_propensity_report.md` | Day 8 results and validations (produced by the user's real-data run) |
+| `src/day08_diagnostics.py`, `reports/day08_diagnostics_report.md` | Read-only check of feature drift between the chronological sets (session duration in detail): distributions, PSI, effect on the saved model on validation rows; nothing is retrained |
 
 ## Data
 REES46 eCommerce events, cosmetics shop — Kaggle: `mkechinov/ecommerce-events-history-in-cosmetics-shop`.
