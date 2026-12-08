@@ -671,10 +671,6 @@ def _checks(wb, t, srows: dict, brows: dict, spos: dict, bands: list[str]) -> in
     _cell(ws, "A5", "Tolerance (relative)", F_BOLD)
     _cell(ws, "B5", TOL, fmt="0.0E+00")
     _name(wb, "chk_tol", "Checks", "$B$5")
-    _cell(ws, "C5", "Absolute tolerance", F_BOLD, border=False)
-    _cell(ws, "D5", rc.MSG_TOL, fmt="0.0E+00")
-    _cell(ws, "E5", "message shares are rounded to 6 decimals per data row", Font(italic=True, color="595959"), border=False)
-    _name(wb, "chk_abs", "Checks", "$D$5")
     _cell(ws, "A6", "Inputs at defaults?", F_BOLD)
     _hdr(ws, 8, 1, ["#", "Check", "Excel value", "Expected", "Status", "Kind"])
     items = []          # (label, excel formula, expected formula/value, kind, mode)
@@ -782,11 +778,11 @@ def _checks(wb, t, srows: dict, brows: dict, spos: dict, bands: list[str]) -> in
         else:
             _cell(ws, f"D{r}", exp, fmt="#,##0.000000")
             if mode == "eq":
-                st = f'=IF(ABS(C{r}-D{r})<=MAX(chk_abs,chk_tol*ABS(D{r})),"PASS","FAIL")'
+                st = f'=IF(ABS(C{r}-D{r})<=chk_tol*MAX(1,ABS(D{r})),"PASS","FAIL")'
             elif mode == "zero":
-                st = f'=IF(ABS(C{r})<=MAX(chk_abs,chk_tol*sel_V),"PASS","FAIL")'
+                st = f'=IF(ABS(C{r})<=chk_tol*MAX(1,sel_V),"PASS","FAIL")'
             else:
-                st = f'=IF(C{r}<=MAX(chk_abs,chk_tol*sel_V),"PASS","FAIL")'
+                st = f'=IF(C{r}<=chk_tol*MAX(1,sel_V),"PASS","FAIL")'
             _cell(ws, f"E{r}", st)
         _cell(ws, f"F{r}", kind, fill=FILL_OBS if kind == "Reconciliation" else (FILL_DER if kind == "Python" else None))
     last = 8 + len(items)

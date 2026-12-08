@@ -41,7 +41,7 @@ import openpyxl
 import pandas as pd
 import pytest
 
-from src import abandonment, config, kpis, recovery
+from src import abandonment, config, kpis, recovery, stats
 from src import recovery_workbook as rw
 from src.clean import Check
 from src.kpis import SQL_DIR, run_sql_files
@@ -158,6 +158,23 @@ def test_message_shares(sqlres):
     assert u.groupby("policy").messages.sum().to_dict() == {"daily_bundle": 6.0, "per_cart": 11.0}
 
 
+def test_message_allocation_is_exact(sqlres):
+    sc = one(sqlres["con"], "_rc_share_check")
+    assert (sc.messages_not_summing_to_1, sc.policies_segment_sum_differs, sc.share_sum_type) == (0, 0, "DECIMAL(38,18)")
+    # a 3-cart and a 7-cart message: 1/k is not exact in binary or decimal, yet each message sums to exactly 1
+    from decimal import Decimal
+    con = sqlres["con"]
+    con.execute("""CREATE OR REPLACE TEMP TABLE t_k AS SELECT 1 AS user_id, DATE '2019-10-01' AS due_day, range AS product_id
+                   FROM range(3) UNION ALL SELECT 2, DATE '2019-10-01', range FROM range(7)""")
+    got = con.execute("""SELECT user_id, SUM(CASE WHEN pos < k THEN unit ELSE CAST(1 AS DECIMAL(38,18)) - (k - 1) * unit END)
+                         FROM (SELECT *, COUNT(*) OVER w AS k, ROW_NUMBER() OVER (w ORDER BY product_id) AS pos,
+                                      CAST(1.0 / COUNT(*) OVER w AS DECIMAL(38,18)) AS unit
+                               FROM t_k WINDOW w AS (PARTITION BY user_id, due_day)) GROUP BY 1 ORDER BY 1""").fetchall()
+    assert got == [(1, Decimal(1)), (2, Decimal(1))]
+    naive = con.execute("SELECT SUM(1.0 / 3) FROM range(3000000)").fetchone()[0]      # the DOUBLE sum this replaces
+    assert naive != 1000000.0
+
+
 def test_bundle_profile(sqlres):
     p = one(sqlres["con"], "rc_bundle_profile")
     assert (p.messages, p.max_carts_per_message, p.p50_carts_per_message) == (6, 2, 1)
@@ -221,6 +238,26 @@ def test_scenario_formulas_by_hand():
     assert d["discount_cost"] == pytest.approx(0.10 * (9.0 + 0.05 * 31.0)) and d["purchasing_session_equivalent"] == pytest.approx(0.15)
     assert d["break_even_rate"] == pytest.approx((0.06 + 0.9) / (0.2 * 31.0))
     assert np.isnan(recovery.scenario(b, 0.05, 0.01, 0.4, 0.3, 1.0, 25.0)["break_even_rate"])   # margin <= discount: unreachable
+
+
+def test_money_bootstrap_is_exact_to_the_cent_in_float64_but_not_float32():
+    """The failure seen in the full-scale benchmark: ~10^6 users with cent values summing to ~10^7.
+    float32 accumulation (adequate for Days 5-8 integer counts) drifts by far more than a cent."""
+    rng = np.random.default_rng(1)
+    n = 1_200_000
+    idx = np.arange(n)
+    val = np.round(rng.uniform(0.5, 20.0, n), 2)
+    bases = [stats.Base("daily_bundle|all|value_abandoned", idx, val),
+             stats.Base("daily_bundle|all|abandoned", idx, np.ones(n))]
+    m64, index, point = recovery.build_matrix64(bases, n)
+    s64 = recovery.bootstrap_sums64(m64, B=4, seed=7, batch=4)
+    assert recovery.exact_cents_check(bases, index, n, s64, seed=7, batch=4) < 0.005
+    assert np.allclose(recovery.bootstrap_sums64(m64, B=1, weights_one=True)[0], point, rtol=1e-12, atol=1e-9)
+    m32, index32, _ = stats.build_matrix(bases, n)
+    s32 = stats.bootstrap_base_sums(m32, B=4, seed=7, batch=4)
+    assert recovery.exact_cents_check(bases, index32, n, s32, seed=7, batch=4) > 0.005
+    assert np.array_equal(stats.poisson_weights(np.random.default_rng(7), 5, 2),
+                          stats.poisson_weights(np.random.default_rng(7), 5, 2))   # same stream in both paths
 
 
 def test_scenario_tables_shapes():

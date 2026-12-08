@@ -49,7 +49,7 @@ POLICY_LABEL = {"daily_bundle": "Daily bundle", "per_cart": "Per cart"}
 PRIMARY = "daily_bundle"
 METRICS = ["contacted_carts", "organic_later", "abandoned", "value_abandoned", "value_organic_later", "messages"]
 BAND_ORDERS = [1, 2, 3, 4, 5, 6]
-MSG_TOL = 1e-4      # message shares are rounded to 6 decimals per output row (<= 48 rows): sums agree within 1e-4
+VALUE_METRICS = ["value_abandoned", "value_organic_later"]     # money (2 decimals): bootstrapped to the cent
 
 # --- ASSUMPTIONS (hypothetical; approved 2026-12-08 as illustrative, editable in Excel) -------------------
 SCENARIOS = {"conservative": 0.01, "moderate": 0.03, "optimistic": 0.05}          # D9-4
@@ -155,6 +155,9 @@ def validate_sql(con, dirs: dict[str, Path | None]) -> list[Check]:
     add("daily bundle: contacted carts = listed carts", int(pop.bundle_listed_carts), int(tot.loc["daily_bundle", "contacted_carts"]))
     add("daily bundle: message shares add up to whole messages (one per user x UTC due day)",
         f"{float(pop.bundle_messages):.6f}", f"{float(tot.loc['daily_bundle', 'messages']):.6f}")
+    sc = con.execute("SELECT * FROM q__rc_share_check").df().iloc[0]
+    add("message allocation (exact decimals): every bundle message sums to exactly 1; segment sums = policy totals exactly",
+        "0/0/DECIMAL(38,18)", f"{int(sc.messages_not_summing_to_1)}/{int(sc.policies_segment_sum_differs)}/{sc.share_sum_type}")
     add("daily bundle: every message lists >= 1 cart", 0,
         _one(con, "SELECT COUNT(*) FROM (SELECT user_id, due_day FROM q__rc_bundle GROUP BY 1, 2 HAVING COUNT(*) FILTER (WHERE listed) = 0)"))
     add("daily bundle: send time = the last due time of the user's UTC day; every cart waits [0, 24 h) and is >= 1 hour old", 0,
@@ -170,10 +173,8 @@ def validate_sql(con, dirs: dict[str, Path | None]) -> list[Check]:
         add(f"{p}: contacted carts = bought later anyway + abandoned", int(tot.loc[p, "contacted_carts"]),
             int(tot.loc[p, "organic_later"] + tot.loc[p, "abandoned"]))
         base = con.execute(f"SELECT * FROM q_rc_base WHERE policy = '{p}'").df()
-        exact = [k for k in METRICS if k != "messages"]
-        add(f"{p}: the base table (month x band) sums to the policy totals (messages within {MSG_TOL:g}: rows rounded to 1e-6)",
-            "/".join(f"{tot.loc[p, k]:.2f}" for k in exact) + "/True",
-            "/".join(f"{base[k].sum():.2f}" for k in exact) + f"/{abs(base.messages.sum() - tot.loc[p, 'messages']) <= MSG_TOL}")
+        add(f"{p}: the base table (month x band) sums to the policy totals",
+            "/".join(f"{tot.loc[p, k]:.6f}" for k in METRICS), "/".join(f"{base[k].sum():.6f}" for k in METRICS))
         add(f"{p}: valued abandoned carts <= abandoned carts; all counts and values >= 0", 0,
             int((base.abandoned_valued > base.abandoned).sum() + (base[METRICS] < 0).to_numpy().sum()))
     add("daily bundle: contacted carts <= per-cart contacted carts (bundling only drops carts)", True,
@@ -254,6 +255,54 @@ def build_bases(user: pd.DataFrame) -> tuple[list[stats.Base], int]:
     return bases, len(users)
 
 
+def build_matrix64(bases: list[stats.Base], n_users: int) -> tuple:
+    """As stats.build_matrix, but FLOAT64. Day 9 bases include money totals of ~10^7 with cents, which
+    float32 (24-bit mantissa, used by Days 5-8 for integer counts only) cannot hold to the cent."""
+    from scipy import sparse
+    rows = np.concatenate([np.full(len(b.idx), i, dtype=np.int32) for i, b in enumerate(bases)])
+    cols = np.concatenate([b.idx for b in bases]).astype(np.int32)
+    vals = np.concatenate([b.val for b in bases]).astype(np.float64)
+    m = sparse.csr_matrix((vals, (rows, cols)), shape=(len(bases), n_users))
+    m.sum_duplicates()
+    m.sort_indices()
+    totals = np.array([b.val.sum() for b in bases], dtype=np.float64)
+    return m, {b.name: i for i, b in enumerate(bases)}, totals
+
+
+def bootstrap_sums64(matrix, B: int, seed: int = stats.DEFAULT_SEED, batch: int = stats.DEFAULT_BATCH,
+                     weights_one: bool = False) -> np.ndarray:
+    """(B x n_bases) whole-user Poisson-bootstrap sums in FLOAT64. Same random stream as
+    stats.bootstrap_base_sums (same seed -> same weights); the weights are integers, cast exactly."""
+    n_users = matrix.shape[1]
+    rng = np.random.default_rng(seed)
+    out = np.empty((B, matrix.shape[0]))
+    done = 0
+    while done < B:
+        b = min(batch, B - done)
+        w = np.ones((n_users, b)) if weights_one else stats.poisson_weights(rng, n_users, b).astype(np.float64)
+        out[done:done + b] = (matrix @ w).T
+        done += b
+    return out
+
+
+def exact_cents_check(bases: list[stats.Base], index: dict, n_users: int, sums: np.ndarray, seed: int, batch: int) -> float:
+    """Recompute the first bootstrap batch in EXACT integer arithmetic (money in integer cents, counts as
+    integers, integer Poisson weights from the same stream) and return the largest absolute difference, in
+    currency units, between the float64 replicate sums and the exact ones (messages are fractional: excluded)."""
+    from scipy import sparse
+    keep = [b for b in bases if not b.name.endswith("|messages")]
+    rows = np.concatenate([np.full(len(b.idx), i, dtype=np.int64) for i, b in enumerate(keep)])
+    cols = np.concatenate([b.idx for b in keep]).astype(np.int64)
+    scale = np.concatenate([np.full(len(b.idx), 100 if b.name.split("|")[2] in VALUE_METRICS else 1) for b in keep])
+    ints = np.rint(np.concatenate([b.val for b in keep]) * scale).astype(np.int64)
+    m = sparse.csr_matrix((ints, (rows, cols)), shape=(len(keep), n_users), dtype=np.int64)
+    w = stats.poisson_weights(np.random.default_rng(seed), n_users, batch).astype(np.int64)
+    exact = (m @ w).T                                                        # int64, exact
+    div = np.array([100.0 if b.name.split("|")[2] in VALUE_METRICS else 1.0 for b in keep])
+    cols_f = [index[b.name] for b in keep]
+    return float(np.max(np.abs(sums[:batch, cols_f] - exact / div))) if len(keep) else 0.0
+
+
 def base_cis(index: dict, totals: np.ndarray, sums: np.ndarray) -> pd.DataFrame:
     lo, hi = np.percentile(sums, [100 * stats.ALPHA / 2, 100 * (1 - stats.ALPHA / 2)], axis=0)
     rows = []
@@ -322,7 +371,7 @@ def validate_derived(t: dict, totals: pd.DataFrame, by_band: pd.DataFrame, cis: 
     add("monotonic: revenue rises with the recovery rate; net falls as the message cost rises", True, bool(ok_mono))
     add("recovery applies to abandoned carts only (carts bought anyway are never counted as recovered)", True, bool(ok_org))
     # bootstrap
-    add("bootstrap: all weights = 1 reproduces the observed totals", True, bool(ones_ok))
+    add("bootstrap: all weights = 1 reproduces the observed totals (float64; relative 1e-12)", True, bool(ones_ok))
     add("bootstrap: replicates reproducible with the fixed seed", True, bool(repro_ok))
     add("bootstrap: base CIs finite and low <= high", 0, int((~np.isfinite(cis.ci_low) | ~np.isfinite(cis.ci_high) | (cis.ci_low > cis.ci_high)).sum()))
     add("bootstrap: scenario CIs finite and low <= high", 0, int((~np.isfinite(scis.ci_low) | ~np.isfinite(scis.ci_high) | (scis.ci_low > scis.ci_high)).sum()))
@@ -417,14 +466,18 @@ def run_recovery(clean_dir: Path, out_md: Path, csv_dir: Path, dirs: dict[str, P
     print("bootstrap ...", file=sys.stderr, flush=True)
     bases, n_users = build_bases(user)
     del user
-    matrix, index, point = stats.build_matrix(bases, n_users)
-    ones_ok = bool(np.allclose(stats.bootstrap_base_sums(matrix, B=1, weights_one=True)[0], point, rtol=1e-5, atol=1e-6))
-    sums = stats.bootstrap_base_sums(matrix, B=B, seed=seed, batch=batch)
-    repro_ok = bool(np.array_equal(stats.bootstrap_base_sums(matrix, B=min(batch, B), seed=seed, batch=batch), sums[:min(batch, B)]))
+    matrix, index, point = build_matrix64(bases, n_users)
+    ones_ok = bool(np.allclose(bootstrap_sums64(matrix, B=1, weights_one=True)[0], point, rtol=1e-12, atol=1e-9))
+    sums = bootstrap_sums64(matrix, B=B, seed=seed, batch=batch)
+    repro_ok = bool(np.array_equal(bootstrap_sums64(matrix, B=min(batch, B), seed=seed, batch=batch), sums[:min(batch, B)]))
+    cents_err = exact_cents_check(bases, index, n_users, sums, seed, min(batch, B))
+    del bases
     cis = base_cis(index, point, sums)
     scis = scenario_cis(index, sums, pps, revenue)
     derived = scenario_tables(totals, by_band, pps, revenue)
     checks += validate_derived(derived, totals, by_band, cis, scis, ones_ok, repro_ok, pps, revenue)
+    checks.append(Check("bootstrap precision: first batch of replicates = exact integer recomputation (money in cents) "
+                        "to within half a cent", True, bool(cents_err < 0.005)))
 
     out = {**tables, **derived, "assumptions": assumptions_table(), "base_ci": cis, "scenario_ci": scis}
     # workbook: built from exactly these tables, then checked (lint always; formulas recalculated if LibreOffice exists)
