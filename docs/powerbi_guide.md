@@ -15,7 +15,7 @@ The dashboard has five analytical pages plus an **About & Checks** page. Python 
    powershell -ExecutionPolicy Bypass -File powerbi\tools\run_checks.ps1
    ```
 
-   It is read-only. It must end with **"PASS: 96 of 96 reconciliation checks pass"**, and it also checks the model inventory (33 tables and their row counts against the CSVs, every measure, the 18 relationships, `DataRoot`). Results go to `reports/day10_powerbi_desktop_checks/`. If anything fails, **stop**: don't edit a measure; push that folder.
+   It is read-only. It must end with **"PASS: 96 of 96 reconciliation checks pass"**, and it also checks the model inventory (33 tables and their row counts against the CSVs, every measure by name and whether the engine could compile it, the 18 relationships, `DataRoot`). Results go to `reports/day10_powerbi_desktop_checks/`: `summary.md`, `reconciliation.csv`, `measure_status.csv` (the engine's state and error message for every measure) and `queries.log` (every query sent, in order). Add `-ShowQueries` to print each query before it is sent. If anything fails, **stop**: don't edit a measure; push that folder.
 5. **File → Save as →** `powerbi\ecommerce_funnel_retention.pbix`.
 6. **File → Export → Export to PDF →** `powerbi\ecommerce_funnel_retention.pdf`.
 7. **Commit and push** the `.pbix`, the PDF and `reports/day10_powerbi_desktop_checks/`. Page screenshots are made from the PDF afterwards; Desktop's local files (`.pbi/localSettings.json`, `.pbi/cache.abf`) are git-ignored.
@@ -451,5 +451,6 @@ If `powerbi/data/` is ever regenerated with different contents, commit it, rerun
 | Decimals read as thousands | The query must keep the `"en-US"` culture argument in `Table.TransformColumnTypes`. |
 | A check fails | Don't edit the measure. Push `reports/day10_powerbi_desktop_checks/` (or send the failing check ID and the actual value). |
 | The `.pbip` won't open ("unsupported format") | Update Power BI Desktop, or enable the three preview features in §0 step 1 and restart. |
+| `Failed to resolve name 'SYNTAXERROR'` | The engine could not compile a measure and stored it as `SYNTAXERROR`; every query that uses it fails. `run_checks.ps1` names the measure and the engine's message in `summary.md` and `measure_status.csv`. Push that folder; don't edit the measure in Desktop. |
 | `run_checks.ps1` can't connect | Keep the `.pbip` / `.pbix` open in Desktop. If several Desktop windows are open, pass `-Port` (see `%LOCALAPPDATA%\Microsoft\Power BI Desktop\AnalysisServicesWorkspaces\*\Data\msmdsrv.port.txt`). |
 | `run_checks.ps1` can't find ADOMD.NET | It downloads Microsoft's package from nuget.org once; behind a proxy, pass `-AdomdPath` to an existing `Microsoft.AnalysisServices.AdomdClient.dll`. |

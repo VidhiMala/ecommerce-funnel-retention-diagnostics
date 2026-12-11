@@ -8,13 +8,24 @@
       2. re-derives PASS / FAIL itself from expected, tolerance and actual (a second, independent comparison);
       3. checks the model inventory: tables and row counts (vs powerbi/data/*.csv), measures, relationships
          (vs the TMDL definition), the DataRoot parameter (vs powerbi/model/power_query.m), no auto date tables.
+      4. checks that every measure compiles in the engine ($SYSTEM.TMSCHEMA_MEASURES State / ErrorMessage) and
+         names any measure that does not, with the engine's own error message. Analysis Services replaces an
+         invalid measure by the placeholder SYNTAXERROR, so any query that uses it fails with
+         "Failed to resolve name 'SYNTAXERROR'"; this step says which measure and why.
+    Every query is written to queries.log before it is sent (and echoed with -ShowQueries). A query that fails
+    is reported with its text and the engine's message; the script never stops half-way without a summary.
     It changes nothing in the model. Results:
       reports/day10_powerbi_desktop_checks/reconciliation.csv
+      reports/day10_powerbi_desktop_checks/measure_status.csv
+      reports/day10_powerbi_desktop_checks/queries.log
       reports/day10_powerbi_desktop_checks/summary.md
     Exit code 0 only if every check and every inventory item passes.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File powerbi\tools\run_checks.ps1
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File powerbi\tools\run_checks.ps1 -ShowQueries
 
 .NOTES
     Needs the ADOMD.NET client library. It uses the copy installed with Power BI Desktop when it can find one;
@@ -24,7 +35,9 @@
 [CmdletBinding()]
 param(
     [int]$Port = 0,             # optional: the Analysis Services port, if auto-detection fails
-    [string]$AdomdPath = ''     # optional: path to Microsoft.AnalysisServices.AdomdClient.dll, if auto-detection fails
+    [string]$AdomdPath = '',    # optional: path to Microsoft.AnalysisServices.AdomdClient.dll, if auto-detection fails
+    [switch]$ShowQueries,       # optional: print every query immediately before it is sent
+    [string]$OutDir = ''        # optional: results folder (default reports\day10_powerbi_desktop_checks)
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,7 +45,7 @@ Set-StrictMode -Version 2.0
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $dataDir = Join-Path $repo 'powerbi\data'
-$outDir = Join-Path $repo 'reports\day10_powerbi_desktop_checks'
+$outDir = if ($OutDir) { $OutDir } else { Join-Path $repo 'reports\day10_powerbi_desktop_checks' }
 $modelDir = Join-Path $repo 'powerbi\ecommerce_funnel_retention.SemanticModel\definition'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
@@ -104,7 +117,27 @@ function Get-CandidatePorts {
     return $ports
 }
 
-function Invoke-Query($conn, [string]$query) {
+$queryLog = New-Object System.Collections.Generic.List[string]
+
+# Sends one query. The exact text is logged (and printed with -ShowQueries) before it is sent; a failure is
+# re-thrown with the query's purpose and text so the caller can report it.
+function Invoke-Query($conn, [string]$query, [string]$purpose = '') {
+    $queryLog.Add("-- $purpose`n$query`n")
+    if ($ShowQueries) { Write-Host "---- query ($purpose):" -ForegroundColor DarkGray; Write-Host $query -ForegroundColor DarkGray }
+    try { return , (Invoke-QueryRaw $conn $query) }
+    catch {
+        $msg = $_.Exception.Message
+        if ($_.Exception.InnerException) { $msg = $_.Exception.InnerException.Message }
+        $queryLog.Add("-- FAILED: $msg`n")
+        throw "Query failed ($purpose): $msg"
+    }
+}
+
+# ObjectState values of Analysis Services (TOM ObjectState enum).
+$stateNames = @{ 1 = 'Ready'; 3 = 'NoData'; 4 = 'CalculationNeeded'; 5 = 'SemanticError'; 6 = 'EvaluationError';
+                 7 = 'DependencyError'; 8 = 'Incomplete'; 9 = 'SyntaxError'; 10 = 'ForceCalculationNeeded' }
+
+function Invoke-QueryRaw($conn, [string]$query) {
     $cmd = $conn.CreateCommand()
     $cmd.CommandText = $query
     $cmd.CommandTimeout = 600
@@ -139,7 +172,7 @@ foreach ($p in (Get-CandidatePorts)) {
         $cats = $c.GetSchemaDataSet('DBSCHEMA_CATALOGS', $null).Tables[0]
         foreach ($row in $cats.Rows) {
             $c.ChangeDatabase([string]$row['CATALOG_NAME'])
-            $t = Invoke-Query $c 'SELECT [Name] FROM $SYSTEM.TMSCHEMA_TABLES'
+            $t = Invoke-QueryRaw $c 'SELECT [Name] FROM $SYSTEM.TMSCHEMA_TABLES'
             if (@($t.Rows | Where-Object { $_['Name'] -eq 'pbi_checks' }).Count -gt 0) { $conn = $c; break }
         }
         if ($conn) { Write-Host "    connected on port $p"; break }
@@ -153,11 +186,18 @@ if (-not $conn) {
 $problems = New-Object System.Collections.Generic.List[string]
 $inventory = New-Object System.Collections.Generic.List[string]
 
+# Defaults, so a summary is always written even if a step stops early.
+$lines = New-Object System.Collections.Generic.List[string]
+$statusLines = New-Object System.Collections.Generic.List[string]
+$badMeasures = New-Object System.Collections.Generic.List[string]
+$modelMeasures = @(); $resRows = @(); $total = 0; $daxPass = 0; $scriptPass = 0; $disagree = 0; $summaryText = ''
+
+try {
 # ------------------------------------------------------------------ inventory
 Write-Step 'Checking the model inventory'
 $schema = Import-Csv -Path (Join-Path $dataDir '_schema.csv') -Encoding UTF8
 $tables = @($schema | Select-Object -ExpandProperty table -Unique)
-$mt = Invoke-Query $conn 'SELECT [ID], [Name] FROM $SYSTEM.TMSCHEMA_TABLES'
+$mt = Invoke-Query $conn 'SELECT [ID], [Name] FROM $SYSTEM.TMSCHEMA_TABLES' 'model tables'
 $modelTables = @($mt.Rows | ForEach-Object { [string]$_['Name'] })
 $missing = @($tables | Where-Object { $modelTables -notcontains $_ })
 $extra = @($modelTables | Where-Object { $tables -notcontains $_ })
@@ -169,23 +209,42 @@ $rowProblems = 0
 foreach ($t in $tables) {
     $expected = @(Import-Csv -Path (Join-Path $dataDir "$t.csv") -Encoding UTF8).Count
     $q = "EVALUATE ROW ( ""n"", COUNTROWS ( '" + $t.Replace("'", "''") + "' ) )"
-    $r = Invoke-Query $conn $q
-    $n = $r.Rows[0]['n']
-    $actual = 0
-    if (-not ($n -is [System.DBNull])) { $actual = [int64]$n }
+    $actual = -1
+    try {
+        $r = Invoke-Query $conn $q "row count of $t"
+        $n = $r.Rows[0]['n']
+        $actual = 0
+        if (-not ($n -is [System.DBNull])) { $actual = [int64]$n }
+    } catch { $problems.Add([string]$_.Exception.Message) }
     if ($actual -ne $expected) { $rowProblems++; $problems.Add("Rows in ${t}: model $actual, CSV $expected (refresh the model?)") }
 }
 $inventory.Add("Row counts equal to the exported CSVs: $($tables.Count - $rowProblems) of $($tables.Count) tables")
 
-$mm = Invoke-Query $conn 'SELECT [Name] FROM $SYSTEM.TMSCHEMA_MEASURES'
-$expectedMeasures = @(Import-Csv -Path (Join-Path $repo 'powerbi\model\measures.csv') -Encoding UTF8).Count
-$inventory.Add("Measures: $($mm.Rows.Count) (expected $expectedMeasures)")
-if ($mm.Rows.Count -ne $expectedMeasures) { $problems.Add("Measure count $($mm.Rows.Count) differs from $expectedMeasures") }
+$mm = Invoke-Query $conn 'SELECT [Name], [State], [ErrorMessage] FROM $SYSTEM.TMSCHEMA_MEASURES' 'measures and their engine state'
+$expectedNames = @(Import-Csv -Path (Join-Path $repo 'powerbi\model\measures.csv') -Encoding UTF8 | ForEach-Object { [string]$_.measure })
+$modelMeasures = @($mm.Rows | ForEach-Object { [string]$_['Name'] })
+$mMissing = @($expectedNames | Where-Object { $modelMeasures -notcontains $_ })
+$mExtra = @($modelMeasures | Where-Object { $expectedNames -notcontains $_ })
+$inventory.Add("Measures: $($modelMeasures.Count) in the model, $($expectedNames.Count) expected; missing: $($mMissing.Count); extra: $($mExtra.Count)")
+if ($mMissing.Count -gt 0) { $problems.Add("Measures missing from the model: $($mMissing -join ', ')") }
+if ($mExtra.Count -gt 0) { $problems.Add("Measures not in powerbi/model/measures.csv: $($mExtra -join ', ')") }
 
-$cols = Invoke-Query $conn 'SELECT [ID], [TableID], [ExplicitName] FROM $SYSTEM.TMSCHEMA_COLUMNS'
+# Every measure must compile. An invalid one is stored by the engine as SYNTAXERROR.
+$statusLines.Add((ConvertTo-CsvLine @('measure', 'state', 'error_message')))
+foreach ($r in $mm.Rows) {
+    $st = 0; if (-not ($r['State'] -is [System.DBNull])) { $st = [int]$r['State'] }
+    $sn = if ($stateNames.ContainsKey($st)) { $stateNames[$st] } else { "State $st" }
+    $em = if ($r['ErrorMessage'] -is [System.DBNull]) { '' } else { [string]$r['ErrorMessage'] }
+    $statusLines.Add((ConvertTo-CsvLine @([string]$r['Name'], $sn, $em)))
+    if ($st -ne 1) { $badMeasures.Add("[$([string]$r['Name'])] $($sn): $em") }
+}
+$inventory.Add("Measures that compile in the engine (State = Ready): $($modelMeasures.Count - $badMeasures.Count) of $($modelMeasures.Count)")
+foreach ($b in $badMeasures) { $problems.Add("Measure not valid in the engine: $b") }
+
+$cols = Invoke-Query $conn 'SELECT [ID], [TableID], [ExplicitName] FROM $SYSTEM.TMSCHEMA_COLUMNS' 'model columns'
 $tableName = @{}; foreach ($r in $mt.Rows) { $tableName[[string]$r['ID']] = [string]$r['Name'] }
 $colName = @{}; foreach ($r in $cols.Rows) { $colName[[string]$r['ID']] = $tableName[[string]$r['TableID']] + '.' + [string]$r['ExplicitName'] }
-$rels = Invoke-Query $conn 'SELECT [FromColumnID], [ToColumnID], [IsActive], [CrossFilteringBehavior], [FromCardinality], [ToCardinality] FROM $SYSTEM.TMSCHEMA_RELATIONSHIPS'
+$rels = Invoke-Query $conn 'SELECT [FromColumnID], [ToColumnID], [IsActive], [CrossFilteringBehavior], [FromCardinality], [ToCardinality] FROM $SYSTEM.TMSCHEMA_RELATIONSHIPS' 'relationships'
 $actualRels = @($rels.Rows | ForEach-Object { $colName[[string]$_['FromColumnID']] + ' -> ' + $colName[[string]$_['ToColumnID']] } | Sort-Object)
 $relText = [System.IO.File]::ReadAllText((Join-Path $modelDir 'relationships.tmdl'), $utf8)
 $froms = [regex]::Matches($relText, 'fromColumn: (\S+)') | ForEach-Object { $_.Groups[1].Value }
@@ -197,7 +256,7 @@ if ($relDiff.Count -gt 0) { $problems.Add('Relationships differ from the definit
 $badRel = @($rels.Rows | Where-Object { -not $_['IsActive'] -or [int]$_['CrossFilteringBehavior'] -ne 1 -or [int]$_['FromCardinality'] -ne 2 -or [int]$_['ToCardinality'] -ne 1 })
 if ($badRel.Count -gt 0) { $problems.Add("$($badRel.Count) relationships are not active, many-to-one, single direction") }
 
-$ex = Invoke-Query $conn 'SELECT [Name], [Expression] FROM $SYSTEM.TMSCHEMA_EXPRESSIONS'
+$ex = Invoke-Query $conn 'SELECT [Name], [Expression] FROM $SYSTEM.TMSCHEMA_EXPRESSIONS' 'DataRoot parameter'
 $pq = [System.IO.File]::ReadAllText((Join-Path $repo 'powerbi\model\power_query.m'), $utf8)
 $pinned = ([regex]::Match($pq, 'https://raw\.githubusercontent\.com/\S+/powerbi/data/')).Value
 $dr = @($ex.Rows | Where-Object { $_['Name'] -eq 'DataRoot' })
@@ -217,13 +276,28 @@ SELECTCOLUMNS (
 )
 ORDER BY [check_id]
 '@
-$res = Invoke-Query $conn $q
-$summary = Invoke-Query $conn 'EVALUATE ROW ( "summary", [Checks summary], "passed", [Checks passed], "total", [Checks total] )'
+$res = $null
+try {
+    $res = Invoke-Query $conn $q 'reconciliation checks'
+    $summary = Invoke-Query $conn 'EVALUATE ROW ( "summary", [Checks summary], "passed", [Checks passed], "total", [Checks total] )' 'checks summary card'
+    $summaryText = [string]$summary.Rows[0]['summary']
+} catch {
+    $problems.Add([string]$_.Exception.Message)
+    if ($badMeasures.Count -eq 0) {
+        # The engine reported every measure as Ready, yet the query failed: evaluate each measure on its own
+        # so the report names the ones that fail.
+        Write-Step 'Reconciliation query failed: evaluating each measure on its own'
+        foreach ($name in $modelMeasures) {
+            $ref = '[' + $name.Replace(']', ']]') + ']'
+            try { [void](Invoke-Query $conn "EVALUATE ROW ( ""v"", $ref )" "measure $name") }
+            catch { $problems.Add("Measure fails when evaluated: [$name] - $($_.Exception.Message)") }
+        }
+    }
+}
 
-$lines = New-Object System.Collections.Generic.List[string]
 $lines.Add((ConvertTo-CsvLine @('check_id', 'page', 'description', 'expected', 'actual', 'dax_status', 'script_status')))
-$daxPass = 0; $scriptPass = 0; $disagree = 0
-foreach ($r in $res.Rows) {
+$resRows = @(); if ($null -ne $res) { $resRows = @($res.Rows) }
+foreach ($r in $resRows) {
     $a = $r['actual']
     $blank = ($a -is [System.DBNull]) -or ($null -eq $a)
     if ([int64]$r['expect_blank'] -eq 1) { $ok = $blank }
@@ -235,14 +309,20 @@ foreach ($r in $res.Rows) {
     $exp = ''; if ([int64]$r['expect_blank'] -eq 1) { $exp = '(blank)' } else { $exp = Format-Value $r['expected'] }
     $lines.Add((ConvertTo-CsvLine @([string]$r['check_id'], (Format-Value $r['page']), [string]$r['description'], $exp, (Format-Value $a), [string]$r['status'], $s)))
 }
-$total = $res.Rows.Count
-if ($daxPass -ne $total) { $problems.Add("DAX: $daxPass of $total checks pass") }
+$total = $resRows.Count
+if ($total -eq 0) { $problems.Add('No reconciliation check could be evaluated') }
+elseif ($daxPass -ne $total) { $problems.Add("DAX: $daxPass of $total checks pass") }
 if ($scriptPass -ne $total) { $problems.Add("Independent comparison: $scriptPass of $total checks pass") }
 if ($disagree -gt 0) { $problems.Add("$disagree checks where the DAX status and the independent comparison disagree") }
+} catch {
+    $problems.Add("The checks stopped early: $($_.Exception.Message)")
+}
 
 # ------------------------------------------------------------------ write results
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 [System.IO.File]::WriteAllLines((Join-Path $outDir 'reconciliation.csv'), $lines, $utf8)
+[System.IO.File]::WriteAllLines((Join-Path $outDir 'measure_status.csv'), $statusLines, $utf8)
+[System.IO.File]::WriteAllLines((Join-Path $outDir 'queries.log'), $queryLog, $utf8)
 $desktop = ''
 try { $pd = Get-Process -Name PBIDesktop -ErrorAction SilentlyContinue | Select-Object -First 1; if ($pd) { $desktop = $pd.MainModule.FileVersionInfo.ProductVersion } } catch { }
 $ok = $problems.Count -eq 0
@@ -251,14 +331,14 @@ $md.Add('# Day 10: reconciliation in Power BI Desktop')
 $md.Add('')
 $md.Add("Generated by ``powerbi/tools/run_checks.ps1`` on $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm', $inv)) UTC against the model open in Power BI Desktop $desktop.")
 $md.Add('')
-$md.Add("**Result: $(if ($ok) { 'PASS' } else { 'FAIL' }).** Card text: ""$([string]$summary.Rows[0]['summary'])"".")
+$md.Add("**Result: $(if ($ok) { 'PASS' } else { 'FAIL' }).** Card text: ""$summaryText"".")
 $md.Add('')
 $md.Add("- Reconciliation checks, DAX status: $daxPass of $total PASS")
 $md.Add("- Reconciliation checks, independent comparison in this script: $scriptPass of $total PASS (disagreements: $disagree)")
 foreach ($i in $inventory) { $md.Add("- $i") }
 if (-not $ok) { $md.Add(''); $md.Add('## Problems'); $md.Add(''); foreach ($p in $problems) { $md.Add("- $p") } }
 $md.Add('')
-$md.Add('Per-check results: `reconciliation.csv` in this folder.')
+$md.Add('Per-check results: `reconciliation.csv`; engine state of every measure: `measure_status.csv`; every query sent: `queries.log` (all in this folder).')
 [System.IO.File]::WriteAllLines((Join-Path $outDir 'summary.md'), $md, $utf8)
 $conn.Close()
 
@@ -266,7 +346,7 @@ Write-Host ''
 foreach ($i in $inventory) { Write-Host "    $i" }
 Write-Host "    Reconciliation: DAX $daxPass / $total PASS, independent $scriptPass / $total PASS"
 if ($ok) {
-    Write-Host "PASS: $([string]$summary.Rows[0]['summary']). Results in reports\day10_powerbi_desktop_checks\" -ForegroundColor Green
+    Write-Host "PASS: $summaryText. Results in reports\day10_powerbi_desktop_checks\" -ForegroundColor Green
     exit 0
 }
 Write-Host 'FAIL:' -ForegroundColor Red

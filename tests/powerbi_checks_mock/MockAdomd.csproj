@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- TEST DOUBLE ONLY: a stand-in for ADOMD.NET used by tests/test_run_checks_script.py. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Microsoft.AnalysisServices.AdomdClient</AssemblyName>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+</Project>
