@@ -104,4 +104,4 @@ Inputs: the published CSVs in `reports/day04_kpis` … `reports/day09_recovery` 
 | `_measures` | 1 | 1 |
 | `pbi_checks` | 96 | 9 |
 
-DAX measures: 134. Reconciliation checks: 96.
+DAX measures: 139. Reconciliation checks: 96.

@@ -68,12 +68,18 @@ def responses(variant: str) -> list:
         rec.append([r.check_id, int(r.page), r.description, float(r.expected) if r.expected else None,
                     int(r.expect_blank), float(r.tolerance), got, st])
     passed = sum(x[-1] == "PASS" for x in rec)
-    measures = [[m[0], 1, None] for m in pe.all_measures()]
+    measures = [[m[0], 1, None, m[3].replace("\n", "\r\n")] for m in pe.all_measures()]   # engine copy: CRLF
     out = []
     if variant == "syntax_error":                       # what Power BI Desktop reported
         for m in measures:
             if m[0] == "Check status":
                 m[1], m[2] = 9, "The syntax for 'e' is incorrect. (DAX(VAR a = [Check actual] VAR e = ...))."
+        out += [{"match": r"SELECTCOLUMNS", "error": SYNTAX_MSG}, {"match": r"\"summary\", \[Checks summary\]", "error": SYNTAX_MSG}]
+    if variant == "truncated":     # as Desktop did on 2026-12-11 to the old 11,045-character [Check actual] (cut at 8,192)
+        for m in measures:
+            if m[0] == "Check actual part 3":
+                m[3] = m[3][:1000]
+                m[1], m[2] = 5, f"The syntax for '' is incorrect. ({m[3]})."
         out += [{"match": r"SELECTCOLUMNS", "error": SYNTAX_MSG}, {"match": r"\"summary\", \[Checks summary\]", "error": SYNTAX_MSG}]
     if variant == "fails_while_ready":                  # engine says Ready, but evaluation fails
         out += [{"match": r"SELECTCOLUMNS", "error": SYNTAX_MSG},
@@ -81,7 +87,7 @@ def responses(variant: str) -> list:
                 {"match": re.escape('ROW ( "v", [Check actual] )'), "error": SYNTAX_MSG}]
     out += [
         {"match": r"TMSCHEMA_TABLES", "columns": ["ID", "Name"], "types": ["l", "s"], "rows": [[tid[t], t] for t in tables]},
-        {"match": r"TMSCHEMA_MEASURES", "columns": ["Name", "State", "ErrorMessage"], "types": ["s", "l", "s"],
+        {"match": r"TMSCHEMA_MEASURES", "columns": ["Name", "State", "ErrorMessage", "Expression"], "types": ["s", "l", "s", "s"],
          "rows": measures},
         {"match": r"TMSCHEMA_COLUMNS", "columns": ["ID", "TableID", "ExplicitName"], "types": ["l", "l", "s"],
          "rows": [list(c) for c in cols]},
@@ -157,6 +163,20 @@ def test_query_failure_with_ready_measures_probes_each_measure(mock_dll, tmp_pat
     summary = (out / "summary.md").read_text(encoding="utf-8")
     assert "Measure fails when evaluated: [Check actual]" in summary
     assert summary.count("Measure fails when evaluated") == 1        # every other measure evaluated on its own
+
+
+def test_truncated_expression_is_reported(mock_dll, tmp_path):
+    code, log, out = run("truncated", mock_dll, tmp_path)
+    assert code == 1, log
+    summary = (out / "summary.md").read_text(encoding="utf-8")
+    want = pe.nonblank_chars(dict((m[0], m[3]) for m in pe.all_measures())["Check actual part 3"])
+    got = pe.nonblank_chars(dict((m[0], m[3]) for m in pe.all_measures())["Check actual part 3"].replace("\n", "\r\n")[:1000])
+    assert "Stored expression length differs from powerbi/model/measures.csv" in summary
+    assert f"[Check actual part 3] {got} vs {want}" in summary
+    assert len(re.findall(r"\] \d+ vs \d+", summary)) == 1          # only the cut one; CRLF copies are not flagged
+    assert "Measure not valid in the engine: [Check actual part 3] SemanticError: The syntax for '' is incorrect" in summary
+    status = pd.read_csv(out / "measure_status.csv", keep_default_na=False).set_index("measure")
+    assert (status.loc["Check actual part 3", "expression_nonblank_chars"], status.loc["Check actual part 3", "expected_nonblank_chars"]) == (got, want)
 
 
 def test_wrong_value_fails(mock_dll, tmp_path):

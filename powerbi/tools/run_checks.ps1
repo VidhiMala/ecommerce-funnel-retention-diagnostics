@@ -11,7 +11,9 @@
       4. checks that every measure compiles in the engine ($SYSTEM.TMSCHEMA_MEASURES State / ErrorMessage) and
          names any measure that does not, with the engine's own error message. Analysis Services replaces an
          invalid measure by the placeholder SYNTAXERROR, so any query that uses it fails with
-         "Failed to resolve name 'SYNTAXERROR'"; this step says which measure and why.
+         "Failed to resolve name 'SYNTAXERROR'"; this step says which measure and why. It also compares the
+         length of every stored expression (non-blank characters) with powerbi/model/measures.csv, which shows a
+         truncated expression or a model opened from an older version of the project.
     Every query is written to queries.log before it is sent (and echoed with -ShowQueries). A query that fails
     is reported with its text and the engine's message; the script never stops half-way without a summary.
     It changes nothing in the model. Results:
@@ -220,8 +222,10 @@ foreach ($t in $tables) {
 }
 $inventory.Add("Row counts equal to the exported CSVs: $($tables.Count - $rowProblems) of $($tables.Count) tables")
 
-$mm = Invoke-Query $conn 'SELECT [Name], [State], [ErrorMessage] FROM $SYSTEM.TMSCHEMA_MEASURES' 'measures and their engine state'
-$expectedNames = @(Import-Csv -Path (Join-Path $repo 'powerbi\model\measures.csv') -Encoding UTF8 | ForEach-Object { [string]$_.measure })
+$mm = Invoke-Query $conn 'SELECT [Name], [State], [ErrorMessage], [Expression] FROM $SYSTEM.TMSCHEMA_MEASURES' 'measures and their engine state'
+$expectedRows = @(Import-Csv -Path (Join-Path $repo 'powerbi\model\measures.csv') -Encoding UTF8)
+$expectedNames = @($expectedRows | ForEach-Object { [string]$_.measure })
+$expectedLen = @{}; foreach ($e in $expectedRows) { $expectedLen[[string]$e.measure] = [int]$e.expression_nonblank_chars }
 $modelMeasures = @($mm.Rows | ForEach-Object { [string]$_['Name'] })
 $mMissing = @($expectedNames | Where-Object { $modelMeasures -notcontains $_ })
 $mExtra = @($modelMeasures | Where-Object { $expectedNames -notcontains $_ })
@@ -230,13 +234,24 @@ if ($mMissing.Count -gt 0) { $problems.Add("Measures missing from the model: $($
 if ($mExtra.Count -gt 0) { $problems.Add("Measures not in powerbi/model/measures.csv: $($mExtra -join ', ')") }
 
 # Every measure must compile. An invalid one is stored by the engine as SYNTAXERROR.
-$statusLines.Add((ConvertTo-CsvLine @('measure', 'state', 'error_message')))
+# Every stored expression must be as long as the generated one (a truncated or older expression is not).
+$lenDiff = New-Object System.Collections.Generic.List[string]
+$statusLines.Add((ConvertTo-CsvLine @('measure', 'state', 'expression_nonblank_chars', 'expected_nonblank_chars', 'error_message')))
 foreach ($r in $mm.Rows) {
+    $name = [string]$r['Name']
     $st = 0; if (-not ($r['State'] -is [System.DBNull])) { $st = [int]$r['State'] }
     $sn = if ($stateNames.ContainsKey($st)) { $stateNames[$st] } else { "State $st" }
     $em = if ($r['ErrorMessage'] -is [System.DBNull]) { '' } else { [string]$r['ErrorMessage'] }
-    $statusLines.Add((ConvertTo-CsvLine @([string]$r['Name'], $sn, $em)))
-    if ($st -ne 1) { $badMeasures.Add("[$([string]$r['Name'])] $($sn): $em") }
+    $ex = if ($r['Expression'] -is [System.DBNull]) { '' } else { [string]$r['Expression'] }
+    $len = ($ex -replace '\s', '').Length
+    $want = if ($expectedLen.ContainsKey($name)) { [string]$expectedLen[$name] } else { '' }
+    $statusLines.Add((ConvertTo-CsvLine @($name, $sn, [string]$len, $want, $em)))
+    if ($st -ne 1) { $badMeasures.Add("[$name] $($sn): $em") }
+    if ($want -ne '' -and [int]$want -ne $len) { $lenDiff.Add("[$name] $len vs $want") }
+}
+if ($lenDiff.Count -gt 0) {
+    $problems.Add("Stored expression length differs from powerbi/model/measures.csv (non-blank characters, engine vs generated; " +
+        "a truncated expression, or a model opened before the latest git pull): $($lenDiff -join '; ')")
 }
 $inventory.Add("Measures that compile in the engine (State = Ready): $($modelMeasures.Count - $badMeasures.Count) of $($modelMeasures.Count)")
 foreach ($b in $badMeasures) { $problems.Add("Measure not valid in the engine: $b") }

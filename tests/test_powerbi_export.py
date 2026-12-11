@@ -158,6 +158,41 @@ def test_dax_lint_catches_unknown_references(monkeypatch, exported):
     assert any("f_daily[nope]" in e for e in errs) and any("[Missing]" in e for e in errs)
 
 
+def test_every_measure_is_far_below_the_length_desktop_truncated():
+    """Regression, Power BI Desktop 2026-12-11: the single-SWITCH [Check actual] (11,045 characters) was compiled
+    from its first 8,192 characters only and failed with "The syntax for '' is incorrect"."""
+    lengths = {n: len(e) for n, _p, _f, e, _d in pe.all_measures()}
+    assert max(lengths.values()) <= pe.MAX_MEASURE_CHARS < 8192
+    assert pe.CHECK_PART_CHARS <= pe.MAX_MEASURE_CHARS
+
+
+def test_check_actual_dispatches_each_check_to_exactly_one_part():
+    import re
+    exprs = {n: e for n, _p, _f, e, _d in pe.all_measures()}
+    parts = pe.check_actual_parts()
+    assert len(parts) >= 2
+    arms = re.findall(r'id >= "(C\d{3})" && id <= "(C\d{3})", \[(Check actual part \d+)\]', exprs["Check actual"])
+    assert [a[2] for a in arms] == [pe.check_part_name(k) for k in range(1, len(parts) + 1)]
+    ids = [c[0] for c in pe.CHECKS]
+    for cid, (cid_, measure, filters) in zip(ids, [(c[0], c[3], c[4]) for c in pe.CHECKS]):
+        owners = [a[2] for a in arms if a[0] <= cid <= a[1]]           # text order of Cddd = id order
+        assert len(owners) == 1, cid
+        branch = re.search(rf'^\s*"{cid}", (.*?),?$', exprs[owners[0]], re.M)
+        assert branch, (cid, owners)
+        assert f"[{measure}]" in branch.group(1) and all(c in branch.group(1) for c, _k in
+                                                         (pe.FILTER_COLUMNS[k] for k in filters))
+    for k in range(1, len(parts) + 1):                                # every part keeps the filter resets
+        assert all(f"REMOVEFILTERS ( {t} )" in exprs[pe.check_part_name(k)] for t in pe.RESET_TABLES)
+
+
+def test_dax_lint_rejects_an_overlong_measure(monkeypatch, exported):
+    _, _, out = exported
+    schema = pd.read_csv(out / "data" / "_schema.csv")
+    long_expr = " + ".join(["[Visitors]"] * 400)
+    monkeypatch.setattr(pe, "MEASURES", pe.MEASURES + [("Too long", "1", "", long_expr, "")])
+    assert any("Too long: expression is" in e for e in pe.dax_lint(schema))
+
+
 def test_no_label_calls_purchasing_sessions_orders(exported):
     _, _, out = exported
     for p in (out / "data").glob("*.csv"):
