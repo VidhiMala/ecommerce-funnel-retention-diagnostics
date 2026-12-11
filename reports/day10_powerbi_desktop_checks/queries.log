@@ -1,0 +1,126 @@
+-- model tables
+SELECT [ID], [Name] FROM $SYSTEM.TMSCHEMA_TABLES
+
+-- row count of dim_month
+EVALUATE ROW ( "n", COUNTROWS ( 'dim_month' ) )
+
+-- row count of dim_date
+EVALUATE ROW ( "n", COUNTROWS ( 'dim_date' ) )
+
+-- row count of dim_price_band
+EVALUATE ROW ( "n", COUNTROWS ( 'dim_price_band' ) )
+
+-- row count of dim_policy
+EVALUATE ROW ( "n", COUNTROWS ( 'dim_policy' ) )
+
+-- row count of dim_scenario
+EVALUATE ROW ( "n", COUNTROWS ( 'dim_scenario' ) )
+
+-- row count of dim_rfm_segment
+EVALUATE ROW ( "n", COUNTROWS ( 'dim_rfm_segment' ) )
+
+-- row count of p_recovery_rate
+EVALUATE ROW ( "n", COUNTROWS ( 'p_recovery_rate' ) )
+
+-- row count of p_cost
+EVALUATE ROW ( "n", COUNTROWS ( 'p_cost' ) )
+
+-- row count of p_discount
+EVALUATE ROW ( "n", COUNTROWS ( 'p_discount' ) )
+
+-- row count of p_margin
+EVALUATE ROW ( "n", COUNTROWS ( 'p_margin' ) )
+
+-- row count of dim_period
+EVALUATE ROW ( "n", COUNTROWS ( 'dim_period' ) )
+
+-- row count of headline_metrics
+EVALUATE ROW ( "n", COUNTROWS ( 'headline_metrics' ) )
+
+-- row count of f_daily
+EVALUATE ROW ( "n", COUNTROWS ( 'f_daily' ) )
+
+-- row count of f_month_kpi
+EVALUATE ROW ( "n", COUNTROWS ( 'f_month_kpi' ) )
+
+-- row count of f_brand
+EVALUATE ROW ( "n", COUNTROWS ( 'f_brand' ) )
+
+-- row count of f_funnel_stage
+EVALUATE ROW ( "n", COUNTROWS ( 'f_funnel_stage' ) )
+
+-- row count of f_band_funnel
+EVALUATE ROW ( "n", COUNTROWS ( 'f_band_funnel' ) )
+
+-- row count of f_abandon_month
+EVALUATE ROW ( "n", COUNTROWS ( 'f_abandon_month' ) )
+
+-- row count of f_abandon_band
+EVALUATE ROW ( "n", COUNTROWS ( 'f_abandon_band' ) )
+
+-- row count of f_delay_curve
+EVALUATE ROW ( "n", COUNTROWS ( 'f_delay_curve' ) )
+
+-- row count of f_cohort
+EVALUATE ROW ( "n", COUNTROWS ( 'f_cohort' ) )
+
+-- row count of f_repeat_window
+EVALUATE ROW ( "n", COUNTROWS ( 'f_repeat_window' ) )
+
+-- row count of f_rfm_segment
+EVALUATE ROW ( "n", COUNTROWS ( 'f_rfm_segment' ) )
+
+-- row count of f_rfm_band_mix
+EVALUATE ROW ( "n", COUNTROWS ( 'f_rfm_band_mix' ) )
+
+-- row count of f_rfm_rf_grid
+EVALUATE ROW ( "n", COUNTROWS ( 'f_rfm_rf_grid' ) )
+
+-- row count of f_recovery_flow
+EVALUATE ROW ( "n", COUNTROWS ( 'f_recovery_flow' ) )
+
+-- row count of f_recovery_base
+EVALUATE ROW ( "n", COUNTROWS ( 'f_recovery_base' ) )
+
+-- row count of f_scenario
+EVALUATE ROW ( "n", COUNTROWS ( 'f_scenario' ) )
+
+-- row count of f_scenario_band
+EVALUATE ROW ( "n", COUNTROWS ( 'f_scenario_band' ) )
+
+-- row count of f_sensitivity
+EVALUATE ROW ( "n", COUNTROWS ( 'f_sensitivity' ) )
+
+-- row count of f_propensity_decile
+EVALUATE ROW ( "n", COUNTROWS ( 'f_propensity_decile' ) )
+
+-- row count of _measures
+EVALUATE ROW ( "n", COUNTROWS ( '_measures' ) )
+
+-- row count of pbi_checks
+EVALUATE ROW ( "n", COUNTROWS ( 'pbi_checks' ) )
+
+-- measures and their engine state
+SELECT [Name], [State], [ErrorMessage] FROM $SYSTEM.TMSCHEMA_MEASURES
+
+-- model columns
+SELECT [ID], [TableID], [ExplicitName] FROM $SYSTEM.TMSCHEMA_COLUMNS
+
+-- relationships
+SELECT [FromColumnID], [ToColumnID], [IsActive], [CrossFilteringBehavior], [FromCardinality], [ToCardinality] FROM $SYSTEM.TMSCHEMA_RELATIONSHIPS
+
+-- DataRoot parameter
+SELECT [Name], [Expression] FROM $SYSTEM.TMSCHEMA_EXPRESSIONS
+
+-- reconciliation checks
+EVALUATE
+SELECTCOLUMNS (
+    pbi_checks,
+    "check_id", pbi_checks[check_id], "page", pbi_checks[page], "description", pbi_checks[description],
+    "expected", pbi_checks[expected], "expect_blank", pbi_checks[expect_blank], "tolerance", pbi_checks[tolerance],
+    "actual", [Check actual], "status", [Check status]
+)
+ORDER BY [check_id]
+
+-- FAILED: MdxScript(Model) (1, 1) Failed to resolve name 'SYNTAXERROR'. It is not a valid table, variable, or function name.
+
