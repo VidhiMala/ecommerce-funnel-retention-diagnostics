@@ -186,7 +186,7 @@ Column tools → Sort by column:
 
 1. Open **DAX query view**. Paste all of `powerbi/model/measures.dax` and click **Run**.
 2. The first result is the reconciliation table. **Every row must say PASS**, and the second result must read *"96 of 96 reconciliation checks pass"*. If any row fails, stop and send me the table: don't adjust a measure to make it pass.
-3. Click **Update model with changes**. All 134 measures are added to the `_measures` table (125 analytical and check measures plus 9 display-text and colour measures used by card subtitles and the sensitivity matrix; they add no figure).
+3. Click **Update model with changes**. All 139 measures are added to the `_measures` table (125 analytical and check measures, 9 display-text and colour measures used by card subtitles and the sensitivity matrix, and 5 hidden `Check actual part` helpers; none adds a figure).
 4. Set format strings from `powerbi/model/measures.csv`. In Model view, Ctrl-click every measure with the same format, then set it once:
    - `#,0`, `#,0.00`, `0.0%`, `0.00%`, `0.000%`, `0.00`, `0.0`
    - leave text and boolean measures as they are
@@ -452,5 +452,6 @@ If `powerbi/data/` is ever regenerated with different contents, commit it, rerun
 | A check fails | Don't edit the measure. Push `reports/day10_powerbi_desktop_checks/` (or send the failing check ID and the actual value). |
 | The `.pbip` won't open ("unsupported format") | Update Power BI Desktop, or enable the three preview features in §0 step 1 and restart. |
 | `Failed to resolve name 'SYNTAXERROR'` | The engine could not compile a measure and stored it as `SYNTAXERROR`; every query that uses it fails. `run_checks.ps1` names the measure and the engine's message in `summary.md` and `measure_status.csv`. Push that folder; don't edit the measure in Desktop. |
+| `The syntax for '' is incorrect` on a long measure, or "Stored expression length differs" in `summary.md` | The engine holds a shorter expression than the project defines: either it was cut (Desktop compiled only the first 8,192 characters of the old 11,045-character `[Check actual]`; every measure is now ≤ 4,000) or Desktop still has a model opened before the latest `git pull`. Close Desktop without saving, reopen the `.pbip`, Refresh, rerun the script. |
 | `run_checks.ps1` can't connect | Keep the `.pbip` / `.pbix` open in Desktop. If several Desktop windows are open, pass `-Port` (see `%LOCALAPPDATA%\Microsoft\Power BI Desktop\AnalysisServicesWorkspaces\*\Data\msmdsrv.port.txt`). |
 | `run_checks.ps1` can't find ADOMD.NET | It downloads Microsoft's package from nuget.org once; behind a proxy, pass `-AdomdPath` to an existing `Microsoft.AnalysisServices.AdomdClient.dll`. |

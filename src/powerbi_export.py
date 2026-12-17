@@ -18,7 +18,8 @@ It also generates, from the same specification:
   * powerbi/model/power_query.m   - one typed Power Query per table, reading from the DataRoot parameter
   * powerbi/model/measures.dax    - every DAX measure as a DAX query (DEFINE MEASURE ... EVALUATE the
                                     reconciliation table), for Power BI Desktop's DAX query view
-  * powerbi/model/measures.csv    - measure name, page, format string, description
+  * powerbi/model/measures.csv    - measure name, page, format string, description, expression length
+                                    (non-blank characters: run_checks.ps1 compares it with the engine's copy)
   * powerbi/data/pbi_checks.csv   - the reconciliation checks for the dashboard's "About & Checks" page:
                                     each DAX measure under a fixed filter vs the value in the source CSV
 
@@ -987,20 +988,54 @@ def check_dax(filters: dict) -> list[str]:
     return out
 
 
-def check_actual_dax() -> str:
-    branches = []
+# Power BI Desktop compiled only the first 8,192 characters of the original single-SWITCH [Check actual]
+# (11,045 characters): the engine reported "The syntax for '' is incorrect" with the expression cut at
+# exactly 8,192 characters (reports/day10_powerbi_desktop_checks/measure_status.csv, 2026-12-11). Every
+# measure is therefore kept far below that length, and [Check actual] dispatches to short part measures.
+MAX_MEASURE_CHARS = 4000     # hard limit checked by dax_lint and src/powerbi_project.py (observed cut: 8,192)
+CHECK_PART_CHARS = 3000      # target length of one "Check actual part" measure
+
+
+def _check_branches() -> list[tuple[str, str]]:
+    out = []
     for cid, _p, _d, measure, filters, _e in CHECKS:
         f = check_dax(filters)
-        expr = f"CALCULATE ( [{measure}], {', '.join(f)} )" if f else f"[{measure}]"
-        branches.append(f'"{cid}", {expr}')
+        out.append((cid, f"CALCULATE ( [{measure}], {', '.join(f)} )" if f else f"[{measure}]"))
+    return out
+
+
+def _part_dax(branches: list[tuple[str, str]]) -> str:
     resets = ", ".join(f"REMOVEFILTERS ( {t} )" for t in RESET_TABLES)
-    body = ",\n            ".join(branches)
+    body = ",\n            ".join(f'"{cid}", {expr}' for cid, expr in branches)
     return (f"VAR id = SELECTEDVALUE ( pbi_checks[check_id] )\nRETURN\n    CALCULATE (\n        SWITCH ( id,\n            {body}\n        ),\n"
             f"        {resets}\n    )")
 
 
+def check_actual_parts() -> list[list[tuple[str, str]]]:
+    """The checks in id order, cut into consecutive groups whose part measure stays under CHECK_PART_CHARS."""
+    parts: list[list[tuple[str, str]]] = [[]]
+    for br in _check_branches():
+        if parts[-1] and len(_part_dax(parts[-1] + [br])) > CHECK_PART_CHARS:
+            parts.append([])
+        parts[-1].append(br)
+    return parts
+
+
+def check_part_name(k: int) -> str:
+    return f"Check actual part {k}"
+
+
+def check_actual_dax() -> str:
+    """Dispatch on the check id (format Cddd, so text order = id order) to the part that holds it."""
+    arms = [f'id >= "{p[0][0]}" && id <= "{p[-1][0]}", [{check_part_name(k)}]' for k, p in enumerate(check_actual_parts(), 1)]
+    return ("VAR id = SELECTEDVALUE ( pbi_checks[check_id] )\nRETURN\n    SWITCH ( TRUE (),\n        "
+            + ",\n        ".join(arms) + "\n    )")
+
+
 CHECK_MEASURES = [
     ("Check actual", "6", "General", check_actual_dax(), "The DAX measure under the check's filters."),
+    *[(check_part_name(k), "6", "General", _part_dax(p), f"Helper of [Check actual]: checks {p[0][0]}-{p[-1][0]}.")
+      for k, p in enumerate(check_actual_parts(), 1)],
     ("Check status", "6", F_TEXT,
      "VAR a = [Check actual] VAR e = SELECTEDVALUE ( pbi_checks[expected] ) VAR tol = SELECTEDVALUE ( pbi_checks[tolerance] ) "
      "RETURN IF ( SELECTEDVALUE ( pbi_checks[expect_blank] ) = 1, IF ( ISBLANK ( a ), \"PASS\", \"FAIL\" ), "
@@ -1286,9 +1321,15 @@ def measures_dax() -> str:
     return "\n".join(out)
 
 
+def nonblank_chars(expr: str) -> int:
+    """Length of an expression ignoring whitespace (indentation and line endings differ between TMDL and the engine)."""
+    return len(re.sub(r"\s", "", expr))
+
+
 def measures_table() -> pd.DataFrame:
     return pd.DataFrame([{"measure": n, "page": p, "format_string": f or "(text / boolean: leave as is)",
-                          "description": d} for n, p, f, _e, d in all_measures()])
+                          "description": d, "expression_nonblank_chars": nonblank_chars(e)}
+                         for n, p, f, e, d in all_measures()])
 
 
 # ============================================================================ validations
@@ -1328,9 +1369,17 @@ def dax_lint(schema: pd.DataFrame) -> list[str]:
                 errs.append(f"{n}: unknown table {tb}")
         if text.count("(") != text.count(")") or text.count("{") != text.count("}"):
             errs.append(f"{n}: unbalanced brackets")
-    branch_ids = set(re.findall(r'"(C\d{3})"', check_actual_dax()))
-    if branch_ids != {c[0] for c in CHECKS}:
-        errs.append("Check actual: branches differ from the check list")
+    exprs = {n: e for n, _p, _f, e, _d in all_measures()}
+    for n, e in exprs.items():
+        if len(e) > MAX_MEASURE_CHARS:
+            errs.append(f"{n}: expression is {len(e)} characters (limit {MAX_MEASURE_CHARS}; Desktop cut one at 8,192)")
+    parts = check_actual_parts()
+    branch_ids = [cid for k in range(1, len(parts) + 1)
+                  for cid in re.findall(r'^\s*"(C\d{3})", ', exprs[check_part_name(k)], re.M)]
+    if branch_ids != [c[0] for c in CHECKS]:
+        errs.append("Check actual parts: branches differ from the check list (each check exactly once, in order)")
+    if re.findall(r"\[(Check actual part \d+)\]", exprs["Check actual"]) != [check_part_name(k) for k in range(1, len(parts) + 1)]:
+        errs.append("Check actual: does not dispatch to every part exactly once")
     for cid, *_rest in CHECKS:
         if _rest[2] not in names:
             errs.append(f"{cid}: unknown measure {_rest[2]}")

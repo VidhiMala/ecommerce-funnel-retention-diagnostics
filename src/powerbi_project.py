@@ -121,7 +121,8 @@ VISIBLE_NUMERIC = set(COLUMN_FORMATS) | {("pbi_checks", "page"), ("pbi_checks", 
 
 HIDDEN_MEASURES = {"Months in context", "All months in context", "Month filtered", "Price band filtered", "Policy selected",
                    "Recovery base available", "Selected recovery rate bp", "Assumptions at defaults",
-                   "At a published scenario", "Daily bar colour", "Check status colour", "Sensitivity cell colour"}
+                   "At a published scenario", "Daily bar colour", "Check status colour", "Sensitivity cell colour",
+                   *(pe.check_part_name(k) for k in range(1, len(pe.check_actual_parts()) + 1))}
 FOLDERS = {"all": "0 Periods and helpers", "1": "1 Executive overview", "2": "2 Conversion funnel", "3": "3 Cart abandonment",
            "4": "4 Customer analytics", "5": "5 Recovery opportunities", "6": "6 Checks"}
 
@@ -1147,6 +1148,8 @@ def validate(inp: Inputs, pgs: list[Page], files: dict[str, str], fx: dict) -> l
         [] if len(am) == len(measures) and all(f"measure {q(n)} " in files[f"{NAME}.SemanticModel/definition/tables/_measures.tmdl"]
                                                for n, *_ in am) else ["measure set differs"])
     add("hidden helper measures exist", sorted(HIDDEN_MEASURES - measures))
+    add(f"every measure expression is at most {pe.MAX_MEASURE_CHARS} characters (Desktop compiled only the first 8,192 "
+        "characters of a longer one)", [f"{n}: {len(e)}" for n, _p, _f, e, _d in am if len(e) > pe.MAX_MEASURE_CHARS])
     add("hypothetical measure list refers to existing measures", sorted(HYPO_MEASURES - measures))
     add("column formats refer to existing columns", [k for k in COLUMN_FORMATS if k not in cols])
 

@@ -746,6 +746,21 @@ table _measures
 	measure 'Check actual' =
 			VAR id = SELECTEDVALUE ( pbi_checks[check_id] )
 			RETURN
+			    SWITCH ( TRUE (),
+			        id >= "C101" && id <= "C209", [Check actual part 1],
+			        id >= "C210" && id <= "C405", [Check actual part 2],
+			        id >= "C406" && id <= "C512", [Check actual part 3],
+			        id >= "C513" && id <= "C525", [Check actual part 4],
+			        id >= "C526" && id <= "C533", [Check actual part 5]
+			    )
+		formatString: General
+		displayFolder: 6 Checks
+		lineageTag: 52ef1125-5574-5027-84c1-8236dd1f506d
+
+	/// Helper of [Check actual]: checks C101-C209.
+	measure 'Check actual part 1' =
+			VAR id = SELECTEDVALUE ( pbi_checks[check_id] )
+			RETURN
 			    CALCULATE (
 			        SWITCH ( id,
 			            "C101", [Observed revenue],
@@ -774,7 +789,21 @@ table _measures
 			            "C206", [Cart to purchase],
 			            "C207", CALCULATE ( [View to cart], TREATAS ( { "2019-10" }, dim_month[month_key] ) ),
 			            "C208", CALCULATE ( [Price band purchase rate], TREATAS ( { 5 }, dim_price_band[band_order] ) ),
-			            "C209", CALCULATE ( [Rest of sessions purchase rate], TREATAS ( { 5 }, dim_price_band[band_order] ) ),
+			            "C209", CALCULATE ( [Rest of sessions purchase rate], TREATAS ( { 5 }, dim_price_band[band_order] ) )
+			        ),
+			        REMOVEFILTERS ( dim_month ), REMOVEFILTERS ( dim_date ), REMOVEFILTERS ( dim_price_band ), REMOVEFILTERS ( dim_policy ), REMOVEFILTERS ( dim_scenario ), REMOVEFILTERS ( dim_rfm_segment ), REMOVEFILTERS ( p_recovery_rate ), REMOVEFILTERS ( p_cost ), REMOVEFILTERS ( p_discount ), REMOVEFILTERS ( p_margin ), REMOVEFILTERS ( f_funnel_stage ), REMOVEFILTERS ( f_brand ), REMOVEFILTERS ( f_cohort ), REMOVEFILTERS ( f_repeat_window ), REMOVEFILTERS ( f_delay_curve ), REMOVEFILTERS ( f_propensity_decile ), REMOVEFILTERS ( f_sensitivity )
+			    )
+		formatString: General
+		isHidden
+		displayFolder: 6 Checks
+		lineageTag: 77ddfa8d-2fd3-5d3c-85a7-269e0f203ede
+
+	/// Helper of [Check actual]: checks C210-C405.
+	measure 'Check actual part 2' =
+			VAR id = SELECTEDVALUE ( pbi_checks[check_id] )
+			RETURN
+			    CALCULATE (
+			        SWITCH ( id,
 			            "C210", [Cross-session recovery rate],
 			            "C211", CALCULATE ( [Price band purchase rate CI high], TREATAS ( { 2 }, dim_price_band[band_order] ) ),
 			            "C301", [Eligible carts],
@@ -801,7 +830,21 @@ table _measures
 			            "C402", CALCULATE ( [Retention rate], TREATAS ( { "2019-11" }, f_cohort[cohort_month_key] ), TREATAS ( { 2 }, f_cohort[month_offset] ) ),
 			            "C403", CALCULATE ( [Repeat purchase rate], TREATAS ( { 30 }, f_repeat_window[window_days] ) ),
 			            "C404", CALCULATE ( [Repeat purchase rate], TREATAS ( { 60 }, f_repeat_window[window_days] ) ),
-			            "C405", CALCULATE ( [Share of buyers], TREATAS ( { "Champions" }, dim_rfm_segment[segment] ) ),
+			            "C405", CALCULATE ( [Share of buyers], TREATAS ( { "Champions" }, dim_rfm_segment[segment] ) )
+			        ),
+			        REMOVEFILTERS ( dim_month ), REMOVEFILTERS ( dim_date ), REMOVEFILTERS ( dim_price_band ), REMOVEFILTERS ( dim_policy ), REMOVEFILTERS ( dim_scenario ), REMOVEFILTERS ( dim_rfm_segment ), REMOVEFILTERS ( p_recovery_rate ), REMOVEFILTERS ( p_cost ), REMOVEFILTERS ( p_discount ), REMOVEFILTERS ( p_margin ), REMOVEFILTERS ( f_funnel_stage ), REMOVEFILTERS ( f_brand ), REMOVEFILTERS ( f_cohort ), REMOVEFILTERS ( f_repeat_window ), REMOVEFILTERS ( f_delay_curve ), REMOVEFILTERS ( f_propensity_decile ), REMOVEFILTERS ( f_sensitivity )
+			    )
+		formatString: General
+		isHidden
+		displayFolder: 6 Checks
+		lineageTag: 68252a06-4945-5424-a58a-306ef58019eb
+
+	/// Helper of [Check actual]: checks C406-C512.
+	measure 'Check actual part 3' =
+			VAR id = SELECTEDVALUE ( pbi_checks[check_id] )
+			RETURN
+			    CALCULATE (
+			        SWITCH ( id,
 			            "C406", CALCULATE ( [Share of revenue], TREATAS ( { "Champions" }, dim_rfm_segment[segment] ) ),
 			            "C407", [Segment buyers],
 			            "C408", [Segment revenue],
@@ -822,7 +865,21 @@ table _measures
 			            "C509", CALCULATE ( [Break-even recovery rate], TREATAS ( { "daily_bundle" }, dim_policy[policy_key] ) ),
 			            "C510", CALCULATE ( [Break-even recovery rate], TREATAS ( { "per_cart" }, dim_policy[policy_key] ) ),
 			            "C511", CALCULATE ( [Break-even recovery rate], TREATAS ( { "daily_bundle" }, dim_policy[policy_key] ), TREATAS ( { 500 }, p_discount[discount_bp] ) ),
-			            "C512", CALCULATE ( [Net contribution], TREATAS ( { "daily_bundle" }, dim_policy[policy_key] ), TREATAS ( { 750 }, p_recovery_rate[rate_bp] ), TREATAS ( { 500 }, p_cost[cost_key] ) ),
+			            "C512", CALCULATE ( [Net contribution], TREATAS ( { "daily_bundle" }, dim_policy[policy_key] ), TREATAS ( { 750 }, p_recovery_rate[rate_bp] ), TREATAS ( { 500 }, p_cost[cost_key] ) )
+			        ),
+			        REMOVEFILTERS ( dim_month ), REMOVEFILTERS ( dim_date ), REMOVEFILTERS ( dim_price_band ), REMOVEFILTERS ( dim_policy ), REMOVEFILTERS ( dim_scenario ), REMOVEFILTERS ( dim_rfm_segment ), REMOVEFILTERS ( p_recovery_rate ), REMOVEFILTERS ( p_cost ), REMOVEFILTERS ( p_discount ), REMOVEFILTERS ( p_margin ), REMOVEFILTERS ( f_funnel_stage ), REMOVEFILTERS ( f_brand ), REMOVEFILTERS ( f_cohort ), REMOVEFILTERS ( f_repeat_window ), REMOVEFILTERS ( f_delay_curve ), REMOVEFILTERS ( f_propensity_decile ), REMOVEFILTERS ( f_sensitivity )
+			    )
+		formatString: General
+		isHidden
+		displayFolder: 6 Checks
+		lineageTag: c95501ba-6e0e-5db7-af42-ab61cf22b347
+
+	/// Helper of [Check actual]: checks C513-C525.
+	measure 'Check actual part 4' =
+			VAR id = SELECTEDVALUE ( pbi_checks[check_id] )
+			RETURN
+			    CALCULATE (
+			        SWITCH ( id,
 			            "C513", CALCULATE ( [Net contribution], TREATAS ( { "per_cart" }, dim_policy[policy_key] ), TREATAS ( { 200 }, p_recovery_rate[rate_bp] ), TREATAS ( { 5000 }, p_margin[margin_bp] ) ),
 			            "C514", CALCULATE ( [Recovered revenue], TREATAS ( { "daily_bundle" }, dim_policy[policy_key] ), TREATAS ( { 5 }, dim_price_band[band_order] ), TREATAS ( { 300 }, p_recovery_rate[rate_bp] ) ),
 			            "C515", CALCULATE ( [Net contribution], TREATAS ( { "daily_bundle" }, dim_policy[policy_key] ), TREATAS ( { 1 }, dim_price_band[band_order] ), TREATAS ( { 100 }, p_recovery_rate[rate_bp] ) ),
@@ -835,7 +892,21 @@ table _measures
 			            "C522", CALCULATE ( [Net contribution CI high], TREATAS ( { "per_cart" }, dim_policy[policy_key] ), TREATAS ( { 100 }, p_recovery_rate[rate_bp] ) ),
 			            "C523", CALCULATE ( [Recovered revenue CI low], TREATAS ( { "daily_bundle" }, dim_policy[policy_key] ), TREATAS ( { 200 }, p_recovery_rate[rate_bp] ) ),
 			            "C524", CALCULATE ( [Net contribution CI low], TREATAS ( { "daily_bundle" }, dim_policy[policy_key] ), TREATAS ( { 100 }, p_recovery_rate[rate_bp] ), TREATAS ( { 200 }, p_cost[cost_key] ) ),
-			            "C525", CALCULATE ( [Recovered carts], TREATAS ( { 100 }, p_recovery_rate[rate_bp] ) ),
+			            "C525", CALCULATE ( [Recovered carts], TREATAS ( { 100 }, p_recovery_rate[rate_bp] ) )
+			        ),
+			        REMOVEFILTERS ( dim_month ), REMOVEFILTERS ( dim_date ), REMOVEFILTERS ( dim_price_band ), REMOVEFILTERS ( dim_policy ), REMOVEFILTERS ( dim_scenario ), REMOVEFILTERS ( dim_rfm_segment ), REMOVEFILTERS ( p_recovery_rate ), REMOVEFILTERS ( p_cost ), REMOVEFILTERS ( p_discount ), REMOVEFILTERS ( p_margin ), REMOVEFILTERS ( f_funnel_stage ), REMOVEFILTERS ( f_brand ), REMOVEFILTERS ( f_cohort ), REMOVEFILTERS ( f_repeat_window ), REMOVEFILTERS ( f_delay_curve ), REMOVEFILTERS ( f_propensity_decile ), REMOVEFILTERS ( f_sensitivity )
+			    )
+		formatString: General
+		isHidden
+		displayFolder: 6 Checks
+		lineageTag: ee0a91fd-7b9a-5a94-84a3-1692ce92e41a
+
+	/// Helper of [Check actual]: checks C526-C533.
+	measure 'Check actual part 5' =
+			VAR id = SELECTEDVALUE ( pbi_checks[check_id] )
+			RETURN
+			    CALCULATE (
+			        SWITCH ( id,
 			            "C526", CALCULATE ( [Recovered carts], TREATAS ( { "daily_bundle" }, dim_policy[policy_key] ), TREATAS ( { "2019-11" }, dim_month[month_key] ) ),
 			            "C527", CALCULATE ( [Recovered carts], TREATAS ( { "daily_bundle" }, dim_policy[policy_key] ) ),
 			            "C528", CALCULATE ( [Total cost CI high], TREATAS ( { "daily_bundle" }, dim_policy[policy_key] ), TREATAS ( { 500 }, p_recovery_rate[rate_bp] ) ),
@@ -848,8 +919,9 @@ table _measures
 			        REMOVEFILTERS ( dim_month ), REMOVEFILTERS ( dim_date ), REMOVEFILTERS ( dim_price_band ), REMOVEFILTERS ( dim_policy ), REMOVEFILTERS ( dim_scenario ), REMOVEFILTERS ( dim_rfm_segment ), REMOVEFILTERS ( p_recovery_rate ), REMOVEFILTERS ( p_cost ), REMOVEFILTERS ( p_discount ), REMOVEFILTERS ( p_margin ), REMOVEFILTERS ( f_funnel_stage ), REMOVEFILTERS ( f_brand ), REMOVEFILTERS ( f_cohort ), REMOVEFILTERS ( f_repeat_window ), REMOVEFILTERS ( f_delay_curve ), REMOVEFILTERS ( f_propensity_decile ), REMOVEFILTERS ( f_sensitivity )
 			    )
 		formatString: General
+		isHidden
 		displayFolder: 6 Checks
-		lineageTag: 52ef1125-5574-5027-84c1-8236dd1f506d
+		lineageTag: b20291d2-9958-5984-9791-e5735cc88ce0
 
 	/// PASS / FAIL.
 	measure 'Check status' = VAR a = [Check actual] VAR e = SELECTEDVALUE ( pbi_checks[expected] ) VAR tol = SELECTEDVALUE ( pbi_checks[tolerance] ) RETURN IF ( SELECTEDVALUE ( pbi_checks[expect_blank] ) = 1, IF ( ISBLANK ( a ), "PASS", "FAIL" ), IF ( NOT ( ISBLANK ( a ) ) && ABS ( a - e ) <= tol, "PASS", "FAIL" ) )
