@@ -101,7 +101,7 @@ EVALUATE ROW ( "n", COUNTROWS ( '_measures' ) )
 EVALUATE ROW ( "n", COUNTROWS ( 'pbi_checks' ) )
 
 -- measures and their engine state
-SELECT [Name], [State], [ErrorMessage] FROM $SYSTEM.TMSCHEMA_MEASURES
+SELECT [Name], [State], [ErrorMessage], [Expression] FROM $SYSTEM.TMSCHEMA_MEASURES
 
 -- model columns
 SELECT [ID], [TableID], [ExplicitName] FROM $SYSTEM.TMSCHEMA_COLUMNS
@@ -122,5 +122,6 @@ SELECTCOLUMNS (
 )
 ORDER BY [check_id]
 
--- FAILED: MdxScript(Model) (1, 1) Failed to resolve name 'SYNTAXERROR'. It is not a valid table, variable, or function name.
+-- checks summary card
+EVALUATE ROW ( "summary", [Checks summary], "passed", [Checks passed], "total", [Checks total] )
 
