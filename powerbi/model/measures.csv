@@ -127,12 +127,12 @@ Recovered carts subtitle,5,(text / boolean: leave as is),"Display text only (car
 Recovered revenue CI label,5,(text / boolean: leave as is),"Display text only (card subtitle); built from existing measures, no new figure.",201
 Net contribution CI label,5,(text / boolean: leave as is),"Display text only (card subtitle); built from existing measures, no new figure.",199
 Sensitivity cell colour,5,(text / boolean: leave as is),"Formatting only: diverging cell colour (red below 0, grey at 0, blue above).",111
-Check actual,6,General,The DAX measure under the check's filters.,271
-Check actual part 1,6,General,Helper of [Check actual]: checks C101-C209.,2276
-Check actual part 2,6,General,Helper of [Check actual]: checks C210-C405.,2266
-Check actual part 3,6,General,Helper of [Check actual]: checks C406-C512.,2281
-Check actual part 4,6,General,Helper of [Check actual]: checks C513-C525.,2299
-Check actual part 5,6,General,Helper of [Check actual]: checks C526-C533.,1481
+Check actual,6,General,The DAX measure under the check's filters.,403
+Check actual part 1,6,General,Helper of [Check actual]: checks C101-C208.,2213
+Check actual part 2,6,General,Helper of [Check actual]: checks C209-C403.,2213
+Check actual part 3,6,General,Helper of [Check actual]: checks C404-C511.,2312
+Check actual part 4,6,General,Helper of [Check actual]: checks C512-C524.,2405
+Check actual part 5,6,General,Helper of [Check actual]: checks C525-C533.,1580
 Check status,6,(text / boolean: leave as is),PASS / FAIL.,230
 Checks passed,6,"#,0",,45
 Checks total,6,"#,0",,21

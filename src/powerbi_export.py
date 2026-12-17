@@ -995,6 +995,18 @@ def check_dax(filters: dict) -> list[str]:
 MAX_MEASURE_CHARS = 4000     # hard limit checked by dax_lint and src/powerbi_project.py (observed cut: 8,192)
 CHECK_PART_CHARS = 3000      # target length of one "Check actual part" measure
 
+# Power BI Desktop 2.160 (model saved at compatibility level 1606) rejected all six check measures with
+# "The syntax for 'id' is incorrect" when their variable was named `id` (user's Desktop run, 2026-12-17).
+# The check id is therefore held in a descriptive variable, and dax_lint refuses `id` and DAX keywords as
+# variable names in every measure.
+CHECK_VAR = "selected_check"
+FORBIDDEN_VAR_NAMES = {
+    "id", "var", "return", "define", "evaluate", "measure", "column", "table", "function", "order", "by", "asc",
+    "desc", "start", "at", "true", "false", "not", "and", "or", "in", "if", "switch", "blank", "values", "all",
+    "filter", "calculate", "selectedvalue", "date", "time", "year", "month", "day", "hour", "minute", "second",
+    "value", "currency", "integer", "boolean", "string", "double", "decimal", "datetime", "variant", "scalar",
+}
+
 
 def _check_branches() -> list[tuple[str, str]]:
     out = []
@@ -1007,7 +1019,7 @@ def _check_branches() -> list[tuple[str, str]]:
 def _part_dax(branches: list[tuple[str, str]]) -> str:
     resets = ", ".join(f"REMOVEFILTERS ( {t} )" for t in RESET_TABLES)
     body = ",\n            ".join(f'"{cid}", {expr}' for cid, expr in branches)
-    return (f"VAR id = SELECTEDVALUE ( pbi_checks[check_id] )\nRETURN\n    CALCULATE (\n        SWITCH ( id,\n            {body}\n        ),\n"
+    return (f"VAR {CHECK_VAR} = SELECTEDVALUE ( pbi_checks[check_id] )\nRETURN\n    CALCULATE (\n        SWITCH ( {CHECK_VAR},\n            {body}\n        ),\n"
             f"        {resets}\n    )")
 
 
@@ -1027,8 +1039,9 @@ def check_part_name(k: int) -> str:
 
 def check_actual_dax() -> str:
     """Dispatch on the check id (format Cddd, so text order = id order) to the part that holds it."""
-    arms = [f'id >= "{p[0][0]}" && id <= "{p[-1][0]}", [{check_part_name(k)}]' for k, p in enumerate(check_actual_parts(), 1)]
-    return ("VAR id = SELECTEDVALUE ( pbi_checks[check_id] )\nRETURN\n    SWITCH ( TRUE (),\n        "
+    v = CHECK_VAR
+    arms = [f'{v} >= "{p[0][0]}" && {v} <= "{p[-1][0]}", [{check_part_name(k)}]' for k, p in enumerate(check_actual_parts(), 1)]
+    return (f"VAR {v} = SELECTEDVALUE ( pbi_checks[check_id] )\nRETURN\n    SWITCH ( TRUE (),\n        "
             + ",\n        ".join(arms) + "\n    )")
 
 
@@ -1371,6 +1384,16 @@ def dax_lint(schema: pd.DataFrame) -> list[str]:
             errs.append(f"{n}: unbalanced brackets")
     exprs = {n: e for n, _p, _f, e, _d in all_measures()}
     for n, e in exprs.items():
+        declared = re.findall(r"\bVAR\s+([A-Za-z_][A-Za-z0-9_]*)\s*=", e)
+        if len(declared) != len(re.findall(r"\bVAR\b", e)):
+            errs.append(f"{n}: a VAR declaration does not have the form 'VAR name ='")
+        for v in declared:
+            if v.lower() in FORBIDDEN_VAR_NAMES:
+                errs.append(f"{n}: variable name '{v}' is a DAX keyword or was rejected by Power BI Desktop")
+            if v.lower() in tables:
+                errs.append(f"{n}: variable name '{v}' is also a table name")
+            if not re.search(rf"\b{v}\b", re.sub(rf"\bVAR\s+{v}\s*=", "", e)):
+                errs.append(f"{n}: variable '{v}' is declared but never used")
         if len(e) > MAX_MEASURE_CHARS:
             errs.append(f"{n}: expression is {len(e)} characters (limit {MAX_MEASURE_CHARS}; Desktop cut one at 8,192)")
     parts = check_actual_parts()

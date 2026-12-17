@@ -171,7 +171,8 @@ def test_check_actual_dispatches_each_check_to_exactly_one_part():
     exprs = {n: e for n, _p, _f, e, _d in pe.all_measures()}
     parts = pe.check_actual_parts()
     assert len(parts) >= 2
-    arms = re.findall(r'id >= "(C\d{3})" && id <= "(C\d{3})", \[(Check actual part \d+)\]', exprs["Check actual"])
+    v = pe.CHECK_VAR
+    arms = re.findall(rf'{v} >= "(C\d{{3}})" && {v} <= "(C\d{{3}})", \[(Check actual part \d+)\]', exprs["Check actual"])
     assert [a[2] for a in arms] == [pe.check_part_name(k) for k in range(1, len(parts) + 1)]
     ids = [c[0] for c in pe.CHECKS]
     for cid, (cid_, measure, filters) in zip(ids, [(c[0], c[3], c[4]) for c in pe.CHECKS]):
@@ -183,6 +184,36 @@ def test_check_actual_dispatches_each_check_to_exactly_one_part():
                                                          (pe.FILTER_COLUMNS[k] for k in filters))
     for k in range(1, len(parts) + 1):                                # every part keeps the filter resets
         assert all(f"REMOVEFILTERS ( {t} )" in exprs[pe.check_part_name(k)] for t in pe.RESET_TABLES)
+
+
+def test_check_measures_never_use_id_as_a_variable():
+    """Regression, Power BI Desktop 2026-12-17: [Check actual] and its five parts failed with
+    "The syntax for 'id' is incorrect" while declaring VAR id."""
+    import re
+    exprs = {n: e for n, _p, _f, e, _d in pe.all_measures()}
+    check_measures = ["Check actual"] + [pe.check_part_name(k) for k in range(1, len(pe.check_actual_parts()) + 1)]
+    for n in check_measures:
+        e = exprs[n]
+        assert re.findall(r"\bVAR\s+(\w+)", e) == [pe.CHECK_VAR], n
+        assert e.startswith(f"VAR {pe.CHECK_VAR} = SELECTEDVALUE ( pbi_checks[check_id] )"), n
+        assert not re.search(r"\bid\b", re.sub(r"\w+\[\w+\]", "", e), re.I), n   # no bare `id` token left
+    for n, e in exprs.items():
+        assert not re.search(r"\bVAR\s+id\b", e, re.I), n
+    assert pe.CHECK_VAR.lower() not in pe.FORBIDDEN_VAR_NAMES
+
+
+@pytest.mark.parametrize("expr, message", [
+    ("VAR id = 1 RETURN id", "variable name 'id'"),
+    ("VAR ID = 1 RETURN ID", "variable name 'ID'"),
+    ("VAR value = 1 RETURN value", "variable name 'value'"),
+    ("VAR f_daily = 1 RETURN f_daily", "also a table name"),
+    ("VAR unused = 1 RETURN 2", "declared but never used"),
+])
+def test_dax_lint_rejects_unsafe_variable_names(monkeypatch, exported, expr, message):
+    _, _, out = exported
+    schema = pd.read_csv(out / "data" / "_schema.csv")
+    monkeypatch.setattr(pe, "MEASURES", pe.MEASURES + [("Bad var", "1", "", expr, "")])
+    assert any(e.startswith("Bad var:") and message in e for e in pe.dax_lint(schema)), pe.dax_lint(schema)
 
 
 def test_dax_lint_rejects_an_overlong_measure(monkeypatch, exported):
