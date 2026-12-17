@@ -2,3 +2,6 @@ expression DataRoot = "https://raw.githubusercontent.com/VidhiMala/ecommerce-fun
 	lineageTag: 43ba44b8-18cb-53e5-9d41-e7bc773509bf
 
 	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+

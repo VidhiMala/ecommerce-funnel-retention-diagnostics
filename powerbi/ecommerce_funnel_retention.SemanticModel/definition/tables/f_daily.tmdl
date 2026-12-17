@@ -60,3 +60,4 @@ table f_daily
 				    Typed
 
 	annotation PBI_ResultType = Table
+

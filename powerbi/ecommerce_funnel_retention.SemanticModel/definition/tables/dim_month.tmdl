@@ -51,3 +51,6 @@ table dim_month
 				    Typed
 
 	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -48,3 +48,4 @@ table f_recovery_flow
 				    Typed
 
 	annotation PBI_ResultType = Table
+

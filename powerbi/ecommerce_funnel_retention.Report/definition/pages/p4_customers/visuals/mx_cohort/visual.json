@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "mx_cohort",
   "position": {
     "x": 16,
@@ -13,25 +13,6 @@
     "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Rows": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "f_cohort"
-                    }
-                  },
-                  "Property": "cohort_label"
-                }
-              },
-              "queryRef": "f_cohort.cohort_label",
-              "nativeQueryRef": "cohort_label",
-              "displayName": "Cohort"
-            }
-          ]
-        },
         "Columns": {
           "projections": [
             {
@@ -47,7 +28,28 @@
               },
               "queryRef": "f_cohort.offset_label",
               "nativeQueryRef": "offset_label",
+              "active": true,
               "displayName": "Month"
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_cohort"
+                    }
+                  },
+                  "Property": "cohort_label"
+                }
+              },
+              "queryRef": "f_cohort.cohort_label",
+              "nativeQueryRef": "cohort_label",
+              "active": true,
+              "displayName": "Cohort"
             }
           ]
         },

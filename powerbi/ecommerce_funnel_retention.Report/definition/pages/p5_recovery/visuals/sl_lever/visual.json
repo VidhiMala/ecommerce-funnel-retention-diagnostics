@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "sl_lever",
   "position": {
     "x": 424,
@@ -28,6 +28,7 @@
               },
               "queryRef": "f_sensitivity.lever",
               "nativeQueryRef": "lever",
+              "active": true,
               "displayName": "Lever"
             }
           ]
@@ -77,28 +78,13 @@
                   "Value": "false"
                 }
               }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
             }
           }
         }
       ],
       "items": [
         {
-          "properties": {
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
-            }
-          }
+          "properties": {}
         }
       ],
       "general": [

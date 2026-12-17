@@ -6,9 +6,11 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-	annotation __PBI_TimeIntelligenceEnabled = 0
+annotation __PBI_TimeIntelligenceEnabled = 0
 
-	annotation PBI_QueryOrder = ["DataRoot","dim_month","dim_date","dim_price_band","dim_policy","dim_scenario","dim_rfm_segment","p_recovery_rate","p_cost","p_discount","p_margin","dim_period","headline_metrics","f_daily","f_month_kpi","f_brand","f_funnel_stage","f_band_funnel","f_abandon_month","f_abandon_band","f_delay_curve","f_cohort","f_repeat_window","f_rfm_segment","f_rfm_band_mix","f_rfm_rf_grid","f_recovery_flow","f_recovery_base","f_scenario","f_scenario_band","f_sensitivity","f_propensity_decile","_measures","pbi_checks"]
+annotation PBI_QueryOrder = ["DataRoot","dim_month","dim_date","dim_price_band","dim_policy","dim_scenario","dim_rfm_segment","p_recovery_rate","p_cost","p_discount","p_margin","dim_period","headline_metrics","f_daily","f_month_kpi","f_brand","f_funnel_stage","f_band_funnel","f_abandon_month","f_abandon_band","f_delay_curve","f_cohort","f_repeat_window","f_rfm_segment","f_rfm_band_mix","f_rfm_rf_grid","f_recovery_flow","f_recovery_base","f_scenario","f_scenario_band","f_sensitivity","f_propensity_decile","_measures","pbi_checks"]
+
+annotation PBI_ProTooling = ["DevMode"]
 
 ref table dim_month
 ref table dim_date
@@ -43,3 +45,6 @@ ref table f_sensitivity
 ref table f_propensity_decile
 ref table _measures
 ref table pbi_checks
+
+ref cultureInfo en-US
+

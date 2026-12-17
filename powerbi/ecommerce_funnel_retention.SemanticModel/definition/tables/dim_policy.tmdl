@@ -57,3 +57,4 @@ table dim_policy
 				    Typed
 
 	annotation PBI_ResultType = Table
+

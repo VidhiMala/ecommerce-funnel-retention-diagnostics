@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ch_brands",
   "position": {
     "x": 16,
@@ -28,25 +28,8 @@
               },
               "queryRef": "f_brand.brand_label",
               "nativeQueryRef": "brand_label",
+              "active": true,
               "displayName": "Brand"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_measures"
-                    }
-                  },
-                  "Property": "Brand observed revenue"
-                }
-              },
-              "queryRef": "_measures.Brand observed revenue",
-              "nativeQueryRef": "Brand observed revenue"
             }
           ]
         },
@@ -67,6 +50,24 @@
               "nativeQueryRef": "Brand revenue share"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Brand observed revenue"
+                }
+              },
+              "queryRef": "_measures.Brand observed revenue",
+              "nativeQueryRef": "Brand observed revenue"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -84,8 +85,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

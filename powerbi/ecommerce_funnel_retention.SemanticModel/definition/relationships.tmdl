@@ -69,3 +69,4 @@ relationship 0a0de746-a860-582c-b9b4-a856da7e2b59
 relationship c24449d6-7317-594b-a769-9a7057bd4360
 	fromColumn: f_rfm_band_mix.segment_order
 	toColumn: dim_rfm_segment.segment_order
+

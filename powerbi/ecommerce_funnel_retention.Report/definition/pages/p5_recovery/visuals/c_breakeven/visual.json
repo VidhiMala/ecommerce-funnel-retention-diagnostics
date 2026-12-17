@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "c_breakeven",
   "position": {
-    "x": 1060.0,
+    "x": 1060,
     "y": 172,
     "z": 17000,
     "height": 100,
-    "width": 204.0,
+    "width": 204,
     "tabOrder": 14000
   },
   "visual": {

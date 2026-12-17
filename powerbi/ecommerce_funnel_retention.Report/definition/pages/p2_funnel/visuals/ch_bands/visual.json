@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ch_bands",
   "position": {
     "x": 664,
@@ -28,39 +28,8 @@
               },
               "queryRef": "dim_price_band.band_label",
               "nativeQueryRef": "band_label",
+              "active": true,
               "displayName": "Price band"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_measures"
-                    }
-                  },
-                  "Property": "Price band purchase rate"
-                }
-              },
-              "queryRef": "_measures.Price band purchase rate",
-              "nativeQueryRef": "Price band purchase rate"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_measures"
-                    }
-                  },
-                  "Property": "Rest of sessions purchase rate"
-                }
-              },
-              "queryRef": "_measures.Rest of sessions purchase rate",
-              "nativeQueryRef": "Rest of sessions purchase rate"
             }
           ]
         },
@@ -95,6 +64,38 @@
               "nativeQueryRef": "Price band purchase rate CI high"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Price band purchase rate"
+                }
+              },
+              "queryRef": "_measures.Price band purchase rate",
+              "nativeQueryRef": "Price band purchase rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Rest of sessions purchase rate"
+                }
+              },
+              "queryRef": "_measures.Rest of sessions purchase rate",
+              "nativeQueryRef": "Rest of sessions purchase rate"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -112,8 +113,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

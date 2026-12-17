@@ -58,3 +58,4 @@ table f_rfm_band_mix
 				    Typed
 
 	annotation PBI_ResultType = Table
+

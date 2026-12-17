@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ch_delay",
   "position": {
     "x": 848,
@@ -28,6 +28,7 @@
               },
               "queryRef": "f_delay_curve.window_label",
               "nativeQueryRef": "window_label",
+              "active": true,
               "displayName": "Window"
             }
           ]
@@ -66,8 +67,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

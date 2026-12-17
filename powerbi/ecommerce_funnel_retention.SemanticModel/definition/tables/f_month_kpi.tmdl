@@ -310,3 +310,4 @@ table f_month_kpi
 				    Typed
 
 	annotation PBI_ResultType = Table
+

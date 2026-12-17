@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "mx_methods",
   "position": {
     "x": 664,
@@ -13,25 +13,6 @@
     "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Rows": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "f_funnel_stage"
-                    }
-                  },
-                  "Property": "stage_order"
-                }
-              },
-              "queryRef": "f_funnel_stage.stage_order",
-              "nativeQueryRef": "stage_order",
-              "displayName": "Stage"
-            }
-          ]
-        },
         "Columns": {
           "projections": [
             {
@@ -47,7 +28,28 @@
               },
               "queryRef": "f_funnel_stage.funnel_key",
               "nativeQueryRef": "funnel_key",
+              "active": true,
               "displayName": "Funnel"
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_funnel_stage"
+                    }
+                  },
+                  "Property": "stage_order"
+                }
+              },
+              "queryRef": "f_funnel_stage.stage_order",
+              "nativeQueryRef": "stage_order",
+              "active": true,
+              "displayName": "Stage"
             }
           ]
         },

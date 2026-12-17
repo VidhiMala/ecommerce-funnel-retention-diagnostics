@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ch_repeat",
   "position": {
     "x": 432,
@@ -28,25 +28,8 @@
               },
               "queryRef": "f_repeat_window.window_label",
               "nativeQueryRef": "window_label",
+              "active": true,
               "displayName": "Window"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_measures"
-                    }
-                  },
-                  "Property": "Repeat purchase rate"
-                }
-              },
-              "queryRef": "_measures.Repeat purchase rate",
-              "nativeQueryRef": "Repeat purchase rate"
             }
           ]
         },
@@ -81,6 +64,24 @@
               "nativeQueryRef": "Repeat purchase rate CI high"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Repeat purchase rate"
+                }
+              },
+              "queryRef": "_measures.Repeat purchase rate",
+              "nativeQueryRef": "Repeat purchase rate"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -98,8 +99,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

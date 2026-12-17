@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "sl_month",
   "position": {
     "x": 644,
@@ -28,6 +28,7 @@
               },
               "queryRef": "dim_month.month_label",
               "nativeQueryRef": "month_label",
+              "active": true,
               "displayName": "Cart month (UTC)"
             }
           ]
@@ -77,28 +78,13 @@
                   "Value": "true"
                 }
               }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
             }
           }
         }
       ],
       "items": [
         {
-          "properties": {
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
-            }
-          }
+          "properties": {}
         }
       ]
     },

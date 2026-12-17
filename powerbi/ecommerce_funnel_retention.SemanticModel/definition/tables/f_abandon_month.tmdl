@@ -121,3 +121,4 @@ table f_abandon_month
 				    Typed
 
 	annotation PBI_ResultType = Table
+

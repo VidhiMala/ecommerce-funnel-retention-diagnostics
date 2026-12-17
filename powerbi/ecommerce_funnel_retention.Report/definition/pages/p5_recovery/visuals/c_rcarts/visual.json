@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "c_rcarts",
   "position": {
-    "x": 424.0,
+    "x": 424,
     "y": 172,
     "z": 14000,
     "height": 100,
-    "width": 204.0,
+    "width": 204,
     "tabOrder": 11000
   },
   "visual": {

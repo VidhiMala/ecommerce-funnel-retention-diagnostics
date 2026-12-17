@@ -89,3 +89,4 @@ table pbi_checks
 				    Typed
 
 	annotation PBI_ResultType = Table
+

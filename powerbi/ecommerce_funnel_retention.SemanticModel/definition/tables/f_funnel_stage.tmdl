@@ -90,3 +90,4 @@ table f_funnel_stage
 				    Typed
 
 	annotation PBI_ResultType = Table
+

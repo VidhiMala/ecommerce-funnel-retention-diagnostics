@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "mx_sens",
   "position": {
     "x": 424,
@@ -13,25 +13,6 @@
     "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Rows": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "f_sensitivity"
-                    }
-                  },
-                  "Property": "rate_label"
-                }
-              },
-              "queryRef": "f_sensitivity.rate_label",
-              "nativeQueryRef": "rate_label",
-              "displayName": "Recovery rate"
-            }
-          ]
-        },
         "Columns": {
           "projections": [
             {
@@ -47,7 +28,28 @@
               },
               "queryRef": "f_sensitivity.lever_value_label",
               "nativeQueryRef": "lever_value_label",
+              "active": true,
               "displayName": "Lever value"
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_sensitivity"
+                    }
+                  },
+                  "Property": "rate_label"
+                }
+              },
+              "queryRef": "f_sensitivity.rate_label",
+              "nativeQueryRef": "rate_label",
+              "active": true,
+              "displayName": "Recovery rate"
             }
           ]
         },

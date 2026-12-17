@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ch_ab_month",
   "position": {
     "x": 16,
@@ -28,25 +28,8 @@
               },
               "queryRef": "dim_month.month_label",
               "nativeQueryRef": "month_label",
+              "active": true,
               "displayName": "Cart month"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_measures"
-                    }
-                  },
-                  "Property": "Abandonment rate"
-                }
-              },
-              "queryRef": "_measures.Abandonment rate",
-              "nativeQueryRef": "Abandonment rate"
             }
           ]
         },
@@ -95,6 +78,24 @@
               "nativeQueryRef": "Eligible carts"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Abandonment rate"
+                }
+              },
+              "queryRef": "_measures.Abandonment rate",
+              "nativeQueryRef": "Abandonment rate"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -112,8 +113,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

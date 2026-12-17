@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ch_steps",
   "position": {
     "x": 16,
@@ -28,7 +28,40 @@
               },
               "queryRef": "dim_month.month_label",
               "nativeQueryRef": "month_label",
+              "active": true,
               "displayName": "Month"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Session conversion CI low"
+                }
+              },
+              "queryRef": "_measures.Session conversion CI low",
+              "nativeQueryRef": "Session conversion CI low"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Session conversion CI high"
+                }
+              },
+              "queryRef": "_measures.Session conversion CI high",
+              "nativeQueryRef": "Session conversion CI high"
             }
           ]
         },
@@ -77,38 +110,6 @@
               "nativeQueryRef": "Session conversion"
             }
           ]
-        },
-        "Tooltips": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_measures"
-                    }
-                  },
-                  "Property": "Session conversion CI low"
-                }
-              },
-              "queryRef": "_measures.Session conversion CI low",
-              "nativeQueryRef": "Session conversion CI low"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_measures"
-                    }
-                  },
-                  "Property": "Session conversion CI high"
-                }
-              },
-              "queryRef": "_measures.Session conversion CI high",
-              "nativeQueryRef": "Session conversion CI high"
-            }
-          ]
         }
       },
       "sortDefinition": {
@@ -126,8 +127,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

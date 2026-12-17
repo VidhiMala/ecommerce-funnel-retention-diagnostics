@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ch_flow",
   "position": {
     "x": 16,
@@ -28,6 +28,7 @@
               },
               "queryRef": "f_recovery_flow.step",
               "nativeQueryRef": "step",
+              "active": true,
               "displayName": "Step"
             }
           ]
@@ -66,8 +67,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

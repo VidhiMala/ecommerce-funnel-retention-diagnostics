@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ch_messages",
   "position": {
     "x": 16,
@@ -28,6 +28,7 @@
               },
               "queryRef": "dim_policy.policy_label",
               "nativeQueryRef": "policy_label",
+              "active": true,
               "displayName": "Policy"
             }
           ]
@@ -66,8 +67,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

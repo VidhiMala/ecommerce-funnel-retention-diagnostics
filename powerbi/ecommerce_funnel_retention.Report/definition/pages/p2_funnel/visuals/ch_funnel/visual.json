@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ch_funnel",
   "position": {
     "x": 16,
@@ -28,25 +28,8 @@
               },
               "queryRef": "f_funnel_stage.stage",
               "nativeQueryRef": "stage",
+              "active": true,
               "displayName": "Stage"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_measures"
-                    }
-                  },
-                  "Property": "Funnel count"
-                }
-              },
-              "queryRef": "_measures.Funnel count",
-              "nativeQueryRef": "Funnel count"
             }
           ]
         },
@@ -95,6 +78,24 @@
               "nativeQueryRef": "Funnel conversion from first stage"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Funnel count"
+                }
+              },
+              "queryRef": "_measures.Funnel count",
+              "nativeQueryRef": "Funnel count"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -112,8 +113,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

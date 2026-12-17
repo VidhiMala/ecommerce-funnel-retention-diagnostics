@@ -49,3 +49,4 @@ table p_discount
 				    Typed
 
 	annotation PBI_ResultType = Table
+

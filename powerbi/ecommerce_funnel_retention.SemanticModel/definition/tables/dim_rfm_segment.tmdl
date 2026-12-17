@@ -39,3 +39,4 @@ table dim_rfm_segment
 				    Typed
 
 	annotation PBI_ResultType = Table
+

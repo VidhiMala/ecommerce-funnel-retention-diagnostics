@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ch_monthly",
   "position": {
     "x": 840,
@@ -28,25 +28,8 @@
               },
               "queryRef": "dim_month.month_label",
               "nativeQueryRef": "month_label",
+              "active": true,
               "displayName": "Month"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_measures"
-                    }
-                  },
-                  "Property": "Observed revenue"
-                }
-              },
-              "queryRef": "_measures.Observed revenue",
-              "nativeQueryRef": "Observed revenue"
             }
           ]
         },
@@ -95,6 +78,24 @@
               "nativeQueryRef": "Revenue per purchasing session"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Observed revenue"
+                }
+              },
+              "queryRef": "_measures.Observed revenue",
+              "nativeQueryRef": "Observed revenue"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -112,8 +113,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

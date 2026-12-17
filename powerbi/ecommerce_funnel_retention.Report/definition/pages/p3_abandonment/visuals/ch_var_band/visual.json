@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ch_var_band",
   "position": {
     "x": 432,
@@ -28,25 +28,8 @@
               },
               "queryRef": "dim_price_band.band_short",
               "nativeQueryRef": "band_short",
+              "active": true,
               "displayName": "Price band"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_measures"
-                    }
-                  },
-                  "Property": "Value at risk"
-                }
-              },
-              "queryRef": "_measures.Value at risk",
-              "nativeQueryRef": "Value at risk"
             }
           ]
         },
@@ -67,6 +50,24 @@
               "nativeQueryRef": "Share of value at risk"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_measures"
+                    }
+                  },
+                  "Property": "Value at risk"
+                }
+              },
+              "queryRef": "_measures.Value at risk",
+              "nativeQueryRef": "Value at risk"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -84,8 +85,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

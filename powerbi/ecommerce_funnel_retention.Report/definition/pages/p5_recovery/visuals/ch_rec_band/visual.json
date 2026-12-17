@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ch_rec_band",
   "position": {
     "x": 1032,
@@ -28,6 +28,7 @@
               },
               "queryRef": "dim_price_band.band_short",
               "nativeQueryRef": "band_short",
+              "active": true,
               "displayName": "Band"
             }
           ]
@@ -66,8 +67,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {

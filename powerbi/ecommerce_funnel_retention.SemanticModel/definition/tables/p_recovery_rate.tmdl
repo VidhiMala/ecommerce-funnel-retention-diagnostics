@@ -58,3 +58,4 @@ table p_recovery_rate
 				    Typed
 
 	annotation PBI_ResultType = Table
+

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "mx_rf",
   "position": {
     "x": 848,
@@ -13,25 +13,6 @@
     "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Rows": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "f_rfm_rf_grid"
-                    }
-                  },
-                  "Property": "r_label"
-                }
-              },
-              "queryRef": "f_rfm_rf_grid.r_label",
-              "nativeQueryRef": "r_label",
-              "displayName": "Recency"
-            }
-          ]
-        },
         "Columns": {
           "projections": [
             {
@@ -47,7 +28,28 @@
               },
               "queryRef": "f_rfm_rf_grid.f_label",
               "nativeQueryRef": "f_label",
+              "active": true,
               "displayName": "Frequency"
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "f_rfm_rf_grid"
+                    }
+                  },
+                  "Property": "r_label"
+                }
+              },
+              "queryRef": "f_rfm_rf_grid.r_label",
+              "nativeQueryRef": "r_label",
+              "active": true,
+              "displayName": "Recency"
             }
           ]
         },
@@ -86,8 +88,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {
